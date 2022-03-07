@@ -2,11 +2,11 @@
 #
 # Don't forget to add your pipeline to the ITEM_PIPELINES setting
 # See: https://docs.scrapy.org/en/latest/topics/item-pipeline.html
+import csv
 import datetime
-import json
 # useful for handling different item types with a single interface
 from itemadapter import ItemAdapter
-
+from scrapy.exporters import CsvItemExporter
 import hashlib
 from urllib.parse import quote
 
@@ -16,17 +16,24 @@ from scrapy.utils.defer import maybe_deferred_to_future
 
 class BangumiScraperPipeline:
     def open_spider(self, spider):
-        self.file = open('{}_{}.jl'.format(spider.name, datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S")), 'wb')
+        self.file = open('{}_{}.csv'.format(spider.name,
+                                            datetime.datetime.utcnow().strftime(
+                                                "%Y-%m-%dT%H:%M:%S")), 'wb')
+        # quotechar default to " delimiter default to , QUOTE_NONNUMERIC means
+        # integer field no quoting, other than that same as QUOTE_ALL
+        self.exporter = CsvItemExporter(self.file, include_headers_line=True, quoting=csv.QUOTE_NONNUMERIC)
+        self.exporter.fields_to_export = [
+            # 'index_id', 'title', 'author_name', 'fav_cnt', 'created_at', 'description',
+            'index_id', 'subject_id', 'subject_name', 'comment',
+        ]
+        self.exporter.start_exporting()
 
     def close_spider(self, spider):
+        self.exporter.finish_exporting()
         self.file.close()
 
     def process_item(self, item, spider):
-        line = json.dumps(ItemAdapter(item).asdict(), ensure_ascii=False) + "\n"
-        # bc ^ file is opened for writing in byte mode, so has to encode,
-        # if open in `w` mode, encoding and convert to byte is not needed
-        # Honestly I don't know what I am doing
-        self.file.write(bytes(line.encode('utf-8')))
+        self.exporter.export_item(item)
         return item
 
 
