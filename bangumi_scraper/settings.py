@@ -87,3 +87,13 @@ AUTOTHROTTLE_ENABLED = True
 #HTTPCACHE_DIR = 'httpcache'
 #HTTPCACHE_IGNORE_HTTP_CODES = []
 #HTTPCACHE_STORAGE = 'scrapy.extensions.httpcache.FilesystemCacheStorage'
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36",
+    # "Referer": "https://bangumi.tv/index/24629"
+}
+
+FIELDS_TO_EXPORT = {
+    'Index': ['index_id', 'title', 'author_name', 'fav_cnt', 'created_at', 'description'],
+    'IndexSubject': ['index_id', 'subject_id', 'subject_name', 'comment'],
+}
