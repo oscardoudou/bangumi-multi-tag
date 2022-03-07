@@ -21,20 +21,18 @@ class PagesSpider(scrapy.Spider):
 
     def start_requests(self):
         urls = []
-        for i in range(1, 3):
-            urls.append(
-                'https://bangumi.tv/index/browser?orderby=collect&page={}'.format(
-                    i))
+        for i in range(1, 37780):
+            urls.append('https://bangumi.tv/index/{}'.format(i))
         for url in urls:
-            yield scrapy.Request(url=url,
-                                 headers=HEADERS, callback=self.parse)
+            yield scrapy.Request(url=url, cookies=self.cookie,
+                                 headers=HEADERS, callback=self.parse2)
 
-    def parse(self, response):
-        index_urls = response.css('#timeline h3 a::attr(href)').extract()
-        for index_url in index_urls:
-            yield scrapy.Request(url='https://bangumi.tv{}'.format(index_url),
-                                 cookies=self.cookie, headers=HEADERS,
-                                 callback=self.parse2)
+    # def parse(self, response):
+    #     index_urls = response.css('#timeline h3 a::attr(href)').extract()
+    #     for index_url in index_urls:
+    #         yield scrapy.Request(url='https://bangumi.tv{}'.format(index_url),
+    #                              cookies=self.cookie, headers=HEADERS,
+    #                              callback=self.parse2)
 
     def parse2(self, response):
         index_id = response.url.rsplit('/', 1)[-1]
