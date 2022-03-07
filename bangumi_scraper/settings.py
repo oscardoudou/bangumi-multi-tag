@@ -62,9 +62,10 @@ COOKIES_DEBUG = True
 
 # Configure item pipelines
 # See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
-#ITEM_PIPELINES = {
-#    'bangumi_scraper.pipelines.BangumiScraperPipeline': 300,
-#}
+ITEM_PIPELINES = {
+   'bangumi_scraper.pipelines.BangumiScraperPipeline': 300,
+   # 'bangumi_scraper.pipelines.ScreenshotPipeline': 800,
+}
 
 # Enable and configure the AutoThrottle extension (disabled by default)
 # See https://docs.scrapy.org/en/latest/topics/autothrottle.html

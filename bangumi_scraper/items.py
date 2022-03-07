@@ -10,3 +10,14 @@ class BangumiScraperItem(scrapy.Item):
     # define the fields for your item here like:
     # name = scrapy.Field()
     pass
+
+class Index(scrapy.Item):
+    index_id = scrapy.Field()
+    author_name = scrapy.Field()
+    fav_cnt = scrapy.Field()
+    created_at = scrapy.Field()
+    description = scrapy.Field()
+
+
+
+# class IndexSubject(scrapy.Item):
