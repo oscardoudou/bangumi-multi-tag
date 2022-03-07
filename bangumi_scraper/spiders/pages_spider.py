@@ -44,7 +44,7 @@ class PagesSpider(scrapy.Spider):
         # from scrapy.shell import inspect_response
         # inspect_response(response, self)
         page_url = response.url
-        index_id = page_url[page_url.rfind('/') + 1:]
+        index_id = int(page_url[page_url.rfind('/') + 1:])
         author_name = response.xpath('//*[@id="columnSubjectBrowserA"]/div[1]/a').css('a::text').get()
         index_meta = response.xpath('//*[@id="columnSubjectBrowserA"]/div[1]/span/span')
         if len(index_meta) == 2:

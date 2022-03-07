@@ -22,7 +22,7 @@ class BangumiScraperPipeline:
         self.file.close()
 
     def process_item(self, item, spider):
-        line = json.dumps(ItemAdapter(item).asdict()) + "\n"
+        line = json.dumps(ItemAdapter(item).asdict(), ensure_ascii=False) + "\n"
         # bc ^ file is opened for writing in byte mode, so has to encode,
         # if open in `w` mode, encoding and convert to byte is not needed
         # Honestly I don't know what I am doing
