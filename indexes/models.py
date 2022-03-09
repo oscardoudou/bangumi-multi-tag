@@ -6,8 +6,8 @@ class Index(models.Model):
     id = models.IntegerField(primary_key=True)
     title = models.TextField(null=False)
     author_name = models.TextField(null=False)
-    fav_cnt = models.IntegerField(null=False)
-    created_at = models.DateTimeField(auto_now_add=False)
+    fav_cnt = models.IntegerField(null=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=False, db_index=True)
     description = models.TextField()
 
     class Meta:
