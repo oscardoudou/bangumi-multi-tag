@@ -15,8 +15,8 @@ def getCookie():
     return dict
 
 
-class PagesSpider(scrapy.Spider):
-    name = 'pages'
+class IndexSpider(scrapy.Spider):
+    name = 'index'
     cookie = getCookie()
 
     def start_requests(self):
@@ -25,16 +25,9 @@ class PagesSpider(scrapy.Spider):
             urls.append('https://bangumi.tv/index/{}'.format(i))
         for url in urls:
             yield scrapy.Request(url=url, cookies=self.cookie,
-                                 headers=HEADERS, callback=self.parse2)
+                                 headers=HEADERS, callback=self.parse)
 
-    # def parse(self, response):
-    #     index_urls = response.css('#timeline h3 a::attr(href)').extract()
-    #     for index_url in index_urls:
-    #         yield scrapy.Request(url='https://bangumi.tv{}'.format(index_url),
-    #                              cookies=self.cookie, headers=HEADERS,
-    #                              callback=self.parse2)
-
-    def parse2(self, response):
+    def parse(self, response):
         index_id = response.url.rsplit('/', 1)[-1]
         title = response.css('#header h1::text').get()
         author_name = response.xpath('//*[@id="columnSubjectBrowserA"]/div[1]/a').css('a::text').get()
