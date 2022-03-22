@@ -1,0 +1,34 @@
+from django.db import models
+from tags.models import Tag, Category
+
+
+class Marking(models.Model):
+    subject = models.ForeignKey("subjects.Subject", on_delete=models.SET_NULL, null=True)
+    tag = models.ForeignKey("tags.Tag", on_delete=models.SET_NULL, null=True)
+    count = models.IntegerField()
+
+    def __str__(self):
+        return '{} is marked by {} people as {}'.format(
+            self.subject.__represent__, self.count, self.tag.__represent__)
+
+
+class Subject(models.Model):
+    cat = models.IntegerField(null=False, choices=Category.choices)
+    release_date = models.DateTimeField(null=True)
+    ranking = models.IntegerField(null=True)
+    votes = models.IntegerField()
+    rating = models.FloatField()
+    tags = models.ManyToManyField(Tag, through='Marking')
+
+    @property
+    def __represent__(self):
+        return '{} {}'.format(self.cat, self.id)
+
+    def __str__(self):
+        return '{} {} released_at {} ranks {} with rating {} from {} votes'.format(
+            self.get_cat_display(), self.id, self.release_date, self.ranking, self.rating, self.votes
+        )
+
+
+
+
