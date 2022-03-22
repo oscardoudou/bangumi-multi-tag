@@ -12,6 +12,8 @@ ptn=re.compile(r"""(((1\d{3})|(20\d{2}))([./\-\\]|年)( #
 
 def extractDate(bgmdate):
     mt = ptn.search(bgmdate)
+    if mt is None:
+        return
     if mt.groups()[0] is not None: # year, month and date are all matched.
         year = int(mt.groups()[1])
         if mt.groups()[6] is not None: # 1,3,5,...

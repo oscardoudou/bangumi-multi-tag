@@ -1,3 +1,9 @@
+Terminal Saved Output
+*.bak
+*.txt
+*.id
+*.json
+*.jsonlines
 *.csv
 *.jl
 *.box

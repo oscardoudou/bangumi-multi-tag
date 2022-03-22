@@ -74,8 +74,8 @@ class SubjectSpider(scrapy.Spider):
 
 
     def parseTag(self, response):
-        tag_marked_cnt = response.xpath('//*[@id="subject_detail"]/div[2]/div/a').css('small::text').extract()
-        tag_names = response.xpath('//*[@id="subject_detail"]/div[2]/div/a').css('span::text').extract()
+        tag_marked_cnt = response.xpath('//div[@class="subject_tag_section"]/div/a/small/text()').extract()
+        tag_names = response.xpath('//div[@class="subject_tag_section"]/div/a/span/text()').extract()
         tag = {}
         tag_total_cnt = len(tag_names)
         for i in range(tag_total_cnt):
@@ -121,10 +121,10 @@ class SubjectSpider(scrapy.Spider):
             date = response.xpath(
                 u'//span[./text()="开始: "]/following::text()[1]').extract()
 
-        if len(date) == 1:
+        if len(date) >= 1:
             return date[0]
         else:
-            return '1900-01-01'
+            return ''
 
 
 class IndexSpider(scrapy.Spider):
