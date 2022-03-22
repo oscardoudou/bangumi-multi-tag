@@ -1,8 +1,11 @@
 import scrapy
 import os
+import re
 
-from bangumi_scraper.items import Index, IndexSubject
+from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord
 from bangumi_scraper.settings import HEADERS
+from bangumi_scraper.spiders.dbclient import PostgresClient
+from bangumi_scraper.utils import extractDate
 
 
 def getCookie():
@@ -13,6 +16,115 @@ def getCookie():
         x = x.split('=')
         dict[x[0]] = x[1]
     return dict
+
+
+subjectTypeLUT = {
+    'Book': 1,
+    'Anime': 2,
+    'Music': 3,
+    'Game': 4,
+    'Real': 6,
+}
+
+
+class SubjectSpider(scrapy.Spider):
+    name = 'subject'
+    cookie = getCookie()
+    cursor = PostgresClient().execute('select id from subjects where nsfw order by id')
+    # sql result to list, a little complicated
+    nsfw_ids = [i[0] for i in cursor.fetchall()]
+
+    def start_requests(self):
+        urls = []
+        for i in self.nsfw_ids:
+            urls.append('https://bangumi.tv/subject/{}'.format(i))
+        for url in urls:
+            yield scrapy.Request(url=url, cookies=self.cookie, headers=HEADERS,
+                                 callback=self.parse)
+
+    def parse(self, response, **kwargs):
+        subject_id = int(response.url.rsplit('/', 1)[-1])
+        subject_type, subject_type_id = self.parseSubjectTypeId(response)
+        date = self.parseDate(subject_type, response)
+        tag = self.parseTag(response)
+        rating, votes, ranking = self.parseRating(response)
+        yield SubjectTagRecord(subject_id=subject_id,
+                               subject_type_id=subject_type_id,
+                               date=extractDate(date),
+                               tag=tag,
+                               rating=rating,
+                               votes=votes,
+                               ranking=ranking)
+        # print(subject_type_id)
+        # print(date)
+        # print(extractDate(date))
+        # print(tag)
+        # print(rating, votes, ranking)
+
+
+    def parseRating(self, response):
+        dist = response.xpath('//*[@id="ChartWarpper"]/ul/li/a/span[2]/text()').extract()
+        rank = response.xpath('//small[@class="alarm"]/text()').extract()
+        votes = response.xpath('//div[@id="ChartWarpper"]/div/small/span/text()').extract()
+        rating = {}
+        for rate_lvl in range(10, 0, -1):
+            rating[rate_lvl] = int(dist[10-rate_lvl][1:-1])
+        return rating, int(votes[0]), int(rank[0][1:] if len(rank) == 1 else 99999)
+
+
+
+    def parseTag(self, response):
+        tag_marked_cnt = response.xpath('//*[@id="subject_detail"]/div[2]/div/a').css('small::text').extract()
+        tag_names = response.xpath('//*[@id="subject_detail"]/div[2]/div/a').css('span::text').extract()
+        tag = {}
+        tag_total_cnt = len(tag_names)
+        for i in range(tag_total_cnt):
+            tag[tag_names[i]] = int(tag_marked_cnt[i])
+        return tag
+
+    def parseSubjectTypeId(self, response):
+        type_rank_div = response.xpath(
+            '//*[@id="panelInterestWrapper"]/div[1]/div/div[1]/div[2]/div/small[1]').extract()[
+            0]
+        subject_type = re.search('^.*Bangumi (.*) Ranked.*$', type_rank_div,
+                                 re.IGNORECASE).group(1)
+        subject_type_id = subjectTypeLUT[subject_type]
+        return subject_type, subject_type_id
+
+    def parseDate(self, subject_type, response):
+        if subject_type == 'Book':
+            date = response.xpath(
+                u'//span[./text()="发售日: "]/following::text()[1]').extract()
+
+        elif subject_type == 'Anime':
+            date = response.xpath(
+                u'//span[./text()="放送开始: "]/following::text()[1]').extract()
+            # Movie
+            if len(date) == 0:
+                date = response.xpath(
+                    u'//span[./text()="上映年度: "]/following::text()[1]').extract()
+            # OVA/OAD
+            if len(date) == 0:
+                date = response.xpath(
+                    u'//span[./text()="发售日: "]/following::text()[1]').extract()
+
+        elif subject_type == 'Music':
+            date = response.xpath(
+                u'//span[./text()="发售日期: "]/following::text()[1]').extract()
+
+        elif subject_type == 'Game':
+            date = response.xpath(u'//span[./text()="发售日: "]/following::text()[1]').extract()
+            if len(date) == 0:
+                date = response.xpath(u'//span[./text()="发行日期: "]/following::text()[1]').extract()
+
+        elif subject_type == 'Real':
+            date = response.xpath(
+                u'//span[./text()="开始: "]/following::text()[1]').extract()
+
+        if len(date) == 1:
+            return date[0]
+        else:
+            return '1900-01-01'
 
 
 class IndexSpider(scrapy.Spider):

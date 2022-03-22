@@ -26,3 +26,13 @@ class IndexSubject(scrapy.Item):
     subject_id = scrapy.Field()
     subject_name = scrapy.Field()
     comment = scrapy.Field()
+
+
+class SubjectTagRecord(scrapy.Item):
+    subject_id = scrapy.Field()
+    subject_type_id = scrapy.Field()
+    date = scrapy.Field()
+    tag = scrapy.Field()
+    rating = scrapy.Field()
+    votes = scrapy.Field()
+    ranking = scrapy.Field()
