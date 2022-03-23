@@ -12,7 +12,10 @@ class Category(models.IntegerChoices):
 class Tag(models.Model):
     cat = models.IntegerField(null=False, choices=Category.choices)
     name = models.TextField()
-    count = models.IntegerField()
+    count = models.IntegerField(default=0)
+
+    class Meta:
+        unique_together = (('name', 'cat'),)
 
     @property
     def __represent__(self):

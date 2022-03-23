@@ -17,7 +17,7 @@ class Subject(models.Model):
     release_date = models.DateTimeField(null=True)
     ranking = models.IntegerField(null=True)
     votes = models.IntegerField()
-    rating = models.FloatField()
+    rating = models.FloatField(null=True)
     tags = models.ManyToManyField(Tag, through='Marking')
 
     @property

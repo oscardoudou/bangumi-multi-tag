@@ -69,7 +69,7 @@ class SubjectSpider(scrapy.Spider):
         rating = {}
         for rate_lvl in range(10, 0, -1):
             rating[rate_lvl] = int(dist[10-rate_lvl][1:-1])
-        return rating, int(votes[0]), int(rank[0][1:] if len(rank) == 1 else 99999)
+        return rating, int(votes[0]), int(rank[0][1:]) if len(rank) == 1 else None
 
 
 
