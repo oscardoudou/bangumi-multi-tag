@@ -4,6 +4,22 @@
 - [ ] crawled important data from subject page
 - [ ] how to store unicode in db, is importing from csv containing chinese character gonna be a problem?  
 
+### Prerequisite
+Download latest archive data
+```shell
+create table subject (j jsonb)
+# linux could omit -i option
+sed -i.bak -E 's/\\u0000//g' subject.jsonlines
+```
+```postgresql
+\copy subject from subject.jsonlines  csv quote e'\x01' delimiter e'\x02';
+-- create actual multi column subjects table
+create table subjects(id integer primary key, name varchar, name_cn varchar, info_box text, platform integer, summary text, nsfw boolean);
+-- dump to new subjects table from single column subject table
+insert into subjects 
+select id, name, name_cn, infobox, platform, summary, nsfw from subject, jsonb_to_record(j) 
+    as (id int, name varchar, name_cn varchar, infobox text, platform int, summary text, nsfw boolean);
+```
 
 ### Usage
 ```shell
@@ -14,12 +30,19 @@ export POSTGRES_USER=YOUR_USER
 export POSTGRES_PASSWORD=YOUR_PASSWORD
 export POSTGRES_DATABASE=YOUR_DATABASE
 ```
-Cookie is required to crawl NSFW items.  
+Cookie is required to crawl NSFW items.   
+Database credential is required as url to be crawled are generated
+from archived data in `subjects` table
 ```shell
 echo 'export COOKIE=YOUR_COOKIE' > .env
 . .env
 ```
-
+Crawl the items to csv 
 ```shell
 scrapy crawl [index|subject]
+```
+Boostrap the items corresponding model table by parsing csv
+```shell
+cd dbscripts
+python subject_tag_record.py
 ```
