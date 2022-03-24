@@ -129,3 +129,8 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 USE_TZ = False
+
+try:
+    from .local_settings import *
+except:
+    pass

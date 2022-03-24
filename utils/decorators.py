@@ -1,7 +1,8 @@
 from functools import wraps
-
 from rest_framework.response import Response
+import logging
 
+logger = logging.getLogger(__name__)
 
 def required_params(method='GET', params=None):
     """
@@ -18,7 +19,7 @@ def required_params(method='GET', params=None):
         """
         @wraps(view_func)
         def _wrapped_view_func(instance, request, *args, **kwargs):
-            print('preprocessing')
+            logger.debug('preprocessing')
             data = request.query_params if method.upper() == 'GET' else request.data
             missing_params = [
                 required_param
@@ -26,8 +27,8 @@ def required_params(method='GET', params=None):
                 if required_param not in data
             ]
 
-            print('provide_params: {}'.format(list(data.keys())))
-            print('missing_params: {}'.format(missing_params))
+            logger.debug('provide_params: {}'.format(list(data.keys())))
+            logger.debug('missing_params: {}'.format(missing_params))
 
             if missing_params:
                 response = Response({
@@ -36,7 +37,7 @@ def required_params(method='GET', params=None):
             else:
                 response = view_func(instance, request, *args, **kwargs)
 
-            print('postprocessing')
+            logger.debug('postprocessing')
 
             return response
         return _wrapped_view_func

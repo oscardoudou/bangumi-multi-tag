@@ -14,7 +14,7 @@ class TagViewSet(viewsets.GenericViewSet):
     @required_params(params=['cat'])
     def list(self, request):
         cat = request.query_params['cat']
-        tags = request.query_params['tags'].split()
+        tags = [] if 'tags' not in request.query_params else request.query_params['tags'].split()
         if not tags:
             instances = self.queryset.filter(cat=cat).order_by('-count')
         else:
