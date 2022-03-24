@@ -1,7 +1,7 @@
 目录页爬虫
 =======
 - [X] save index object to json file  
-- [ ] crawled important data from subject page
+- [X] crawled important data from subject page
 - [ ] how to store unicode in db, is importing from csv containing chinese character gonna be a problem?  
 
 ### Prerequisite

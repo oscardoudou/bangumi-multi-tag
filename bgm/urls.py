@@ -18,9 +18,11 @@ from django.urls import include, path
 from rest_framework import routers
 
 from indexes.api.views import IndexViewSet
+from tags.api.views import TagViewSet
 
 router = routers.DefaultRouter()
 router.register(r'api/indexes', IndexViewSet, basename='indexes')
+router.register(r'api/tags', TagViewSet, basename='tags')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
