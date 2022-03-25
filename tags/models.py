@@ -15,6 +15,7 @@ class Tag(models.Model):
     count = models.IntegerField(default=0)
 
     class Meta:
+        index_together = (('cat', 'count'),)
         unique_together = (('name', 'cat'),)
 
     @property
