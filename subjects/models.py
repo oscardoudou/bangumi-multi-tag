@@ -14,6 +14,7 @@ class Marking(models.Model):
 
 class Subject(models.Model):
     cat = models.IntegerField(null=False, choices=Category.choices)
+    name = models.TextField(null=True)
     release_date = models.DateTimeField(null=True)
     ranking = models.IntegerField(null=True)
     votes = models.IntegerField()

@@ -15,6 +15,7 @@ with open('../import.csv', 'r') as f:
     for line in reader:
         subject_id = line['subject_id']
         cat = line['subject_type_id']
+        # todo name
         release_date = None if not line['date'] else line['date']
         tag = line['tag']
         rating = line['rating']

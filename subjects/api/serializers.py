@@ -20,7 +20,7 @@ class SubjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subject
         fields = (
-            'id',
+            'name',
             'release_date',
             'ranking',
             'votes',

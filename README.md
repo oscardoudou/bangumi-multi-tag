@@ -46,3 +46,15 @@ Boostrap the items corresponding model table by parsing csv
 cd dbscripts
 python subject_tag_record.py
 ```
+add name column(null=true) and migrate the change
+```shell
+./manage.py makemigrations subjects
+./manage.py migrate subjects
+```
+ update entire subject model tabel with archived data based on id join
+```postgresql
+update subjects_subject ss
+set name = s.name
+from subjects s
+where ss.id = s.id;
+```
