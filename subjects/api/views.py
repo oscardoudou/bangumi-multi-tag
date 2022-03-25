@@ -1,14 +1,14 @@
-import time
-
 from django.db.models import Q, Prefetch, Count
 from rest_framework import viewsets
 from rest_framework.response import Response
-
 from subjects.api.serializers import SubjectSerializer
 from subjects.models import Subject, Marking
 from utils.decorators import required_params
 from utils.paginations import CustomPagination
+import logging
+import time
 
+logger = logging.getLogger(__name__)
 
 class SubjectViewSet(viewsets.GenericViewSet):
     queryset = Subject.objects.all()
@@ -33,9 +33,30 @@ class SubjectViewSet(viewsets.GenericViewSet):
             )
         ))
         t_query_end = time.time()
-        response = Response({'subjects': SubjectSerializer(page, many=True).data}, 200)
+
+        subjects = SubjectSerializer(page, many=True).data
+        t_ser_end = time.time()
+
+        tag_cloud = {}
+        for subject in subjects:
+            for tag in subject['tags']:
+                # tag_cloud[tag['tag_name']] += 1
+                if tag['tag_name'] in tag_cloud:
+                    tag_cloud[tag['tag_name']] += 1
+                else:
+                    tag_cloud[tag['tag_name']] = 1
+        sorted_tag_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)[:10]
+        response = Response({
+            'subjects': subjects,
+            'tag_cloud': sorted_tag_cloud,
+        }, 200)
         t_end = time.time()
-        print('query took {}, ser took {}, total took {}'.
-              format(t_query_end - t_start , t_end - t_query_end, t_end - t_start))
+
+        logger.debug(
+            'query took {}, ser took {}, tag_cloud took {}, total {}'.format(
+                t_query_end - t_start, t_ser_end - t_query_end,
+                t_end - t_ser_end,
+                t_end - t_start)
+        )
         return response
 
