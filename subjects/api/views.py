@@ -1,6 +1,5 @@
-from django.db.models import Q, Prefetch, Count
+from django.db.models import Prefetch, Count
 from rest_framework import viewsets
-from rest_framework.response import Response
 from subjects.api.serializers import SubjectSerializer
 from subjects.models import Subject, Marking
 from utils.decorators import required_params
@@ -46,10 +45,10 @@ class SubjectViewSet(viewsets.GenericViewSet):
                 else:
                     tag_cloud[tag['tag_name']] = 1
         sorted_tag_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)[:10]
-        response = Response({
+        response = self.get_paginated_response({
             'subjects': subjects,
             'tag_cloud': sorted_tag_cloud,
-        }, 200)
+        })
         t_end = time.time()
 
         logger.debug(

@@ -1,7 +1,7 @@
-from rest_framework import viewsets
-from rest_framework.response import Response
 from indexes.api.serializers import IndexSerializer
 from indexes.models import Index
+from rest_framework import viewsets
+from rest_framework.response import Response
 from utils.paginations import CustomPagination
 
 

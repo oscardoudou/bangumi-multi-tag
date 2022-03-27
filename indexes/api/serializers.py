@@ -1,5 +1,5 @@
-from rest_framework import serializers
 from indexes.models import Index
+from rest_framework import serializers
 
 
 class IndexSerializer(serializers.ModelSerializer):
