@@ -1,139 +1,19 @@
 import React from 'react';
 import './App.css';
-import Header from "./header";
-import Footer from "./footer";
-import Dock from "./dock";
+import TagCat from './TagCat';
+import { Switch, Route } from 'react-router-dom';
+import Footer from './footer';
 
 class App extends React.Component{
-  constructor(props){
-      super(props);
-        this.state = {
-            results:[],
-            total_results: 0,
-            total_pages: 0,
-            page_number: 1,
-            has_next_page: false,
-        }
-        // this.fetchTask = this.fetchTask.bind(this)
-  }
-
-  componentDidMount(){
-    this.fetchTask()
-  }
-
-  fetchTask(){
-    console.log('Fetching...')
-    fetch('http://localhost:1000/api/tags/?cat=2&size=100')
-    .then(response => response.json())
-    .then(data => {
-        this.setState({
-          results: data['results'],
-          total_results: data['total_results'],
-          total_pages: data['total_pages'],
-          page_number: data['page_number'],
-          has_next_page: data['has_next_page'],
-        })
-    })
-  }
-
-  render(){
-    var results = this.state.results
-    var total_pages = this.state.total_pages
-    var page_number = this.state.page_number
-    if (results.length == 0) 
-      return null
-    console.log('should only be called once')
-    console.log(results)
+  render() {
     return (
-        <div>
-          {/* meta */}
-        <div id="wrapperNeue" className="wrapperNeue">
-          <Header />
-          <div id="main" className="png_bg"><div id="header">
-              <h1>Bangumi 动画标签</h1>
-            </div>
-            <div className="columns clearit">
-              <div id="columnA" className="column">
-                <div id="tagList">
+      <Switch>
+        <Route path="/:cat/tags" component={TagCat} />
+        <Route path="/footer" component={Footer} />
+      </Switch> 
+            
 
-                
-                {
-                  results.map(function(tag, index){
-                    return(
-                      <>
-                        <a href={'/anime/tag/'+tag.name} className="l level1">{tag.name}</a><small className="grey">({tag.count})</small> &nbsp;
-                      </>
-                    )
-                  })
-                }
-
-                </div>
-                <hr className="board" />
-                <div id="multipage"><div className="page_inner"><strong className="p_cur">1</strong><a href="?page=2" className="p">2</a><a href="?page=3" className="p">3</a><a href="?page=4" className="p">4</a><a href="?page=5" className="p">5</a><a href="?page=6" className="p">6</a><a href="?page=7" className="p">7</a><a href="?page=8" className="p">8</a><a href="?page=9" className="p">9</a><a href="?page=10" className="p">10</a><a href="?page=2" className="p">››</a><a href="?page=999" className="p">›|</a><a className="p_pages" style={{padding: '0px'}}><input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" /></a><span className="p_edge">(&nbsp;{page_number}&nbsp;/&nbsp;{total_pages}&nbsp;)</span></div></div>
-              </div>
-              <div id="columnB" className="column"><div className="SidePanel png_bg" align="left">
-                  <h2>标签搜索</h2>
-                  <form id="tagSearch" name="tagSearch" action="/search/tag" method="POST">
-                    <div className="inner clearit">
-                      <select name="cat" id="siteSearchSelect" className="form">
-                        <option value={2} selected="selected">动画</option>
-                        <option value={1}>书籍</option>
-                        <option value={4}>游戏</option>
-                        <option value={3}>音乐</option>
-                        <option value={6}>三次元</option>		
-                      </select> 
-                      <input type="text" name="search_text" size={19} className="inputtext" />
-                      <div className="search">
-                        <input type="submit" defaultValue="搜索" className="btnPink" />
-                      </div>
-                    </div>
-                  </form>
-                </div><div className="SidePanelLow png_bg">
-                  <h2>分类浏览</h2>
-                  <div className="innerWrapper">
-                    <ul className="cata4c clearit">
-                      <li><a href="/anime/browser" className="l">全部</a></li>    
-                      <li><a href="/anime/browser/tv" className="l ">TV</a></li>
-                      <li><a href="/anime/browser/web" className="l ">WEB</a></li>
-                      <li><a href="/anime/browser/ova" className="l ">OVA</a></li>
-                      <li><a href="/anime/browser/movie" className="l ">剧场版</a></li>
-                      <li><a href="/anime/browser/misc" className="l ">其他</a></li>
-                    </ul>
-                  </div>
-                </div>
-                <div className="SidePanelLow png_bg">
-                  <h2>时间浏览</h2>
-                  <div className="innerWrapper">
-                    <ul id="airTimeMenu" className="cata4c clearit">
-                      <li id="futureAirTime"><a href="#" className="l">来年们</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2022" className="l">2022年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2021" className="l">2021年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2020" className="l">2020年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2019" className="l">2019年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2018" className="l">2018年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2017" className="l">2017年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2016" className="l">2016年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2015" className="l">2015年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2014" className="l">2014年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2013" className="l">2013年</a></li>
-                      <li id="pastAirTime"><a href="#" className="l">往年们</a></li>
-                    </ul>
-                  </div>
-                </div>
-                <div className="menu_inner" align="left">
-                  <a href="/tag" className="l">浏览热门标签</a><br />
-                  <a href="/anime" className="l">返回动画频道</a>
-                </div>
-              </div>
-            </div>
-            <Footer />
-          </div>
-        </div>
-        <div className="homeBg" />
-        <Dock />
-
-      </div>
-    );
+    )
   }
 }
 
