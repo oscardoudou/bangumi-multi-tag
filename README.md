@@ -5,8 +5,9 @@
 - [X] django backend for subject and tag
 - [X] minimal front end with react
 - [ ] remove FXXX uncessary CSS
-- [ ] html format make it not ugly 
-- [ ] get picture url for each subjects(crawl or self-sufficient)
+- [X] html format make it not ugly
+- [ ] get name_cn for each subject
+- [ ] get picture url for each subject (crawl or self-sufficient)
 - [ ] refactor front end(split into multiple components, reusable template)
 - [ ] tag_cloud on the side
 - [ ] what to render on empty search result 

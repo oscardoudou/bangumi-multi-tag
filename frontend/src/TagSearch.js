@@ -73,9 +73,13 @@ class TagSearch extends React.Component{
         console.log('should only be called once')
 
         return (
-            <div>
+            <>
             <div id="wrapperNeue" className="wrapperNeue">
             <Header />
+            <div id="main" class="png_bg">
+            <div id="header">
+            <h1>动画标签: 里番</h1>
+            </div>
             <div className="columns clearit">
 
                 <div id="columnSubjectBrowserA" className="column">
@@ -156,11 +160,97 @@ class TagSearch extends React.Component{
                     </ul>
                     </div>
                   </div>
+                  <div id="columnSubjectBrowserB" class="column">	
+    <div class="sideInner">
+        <h2 class="subtitle">标签搜索</h2>
+        <ul class="grouped clearit">
+            <li>
+            	<form id="tagSearch" name="tagSearch" action="/search/tag" method="POST">
+            	<div class="inner clearit">
+            		<select name="cat" id="siteSearchSelect" class="form">
+            		<option value="2"  selected="selected">动画</option>
+            		<option value="1" >书籍</option>
+            		<option value="4" >游戏</option>
+            		<option value="3" >音乐</option>
+            		<option value="6" >三次元</option>		
+            		</select> 
+            	    <input type="text" name="search_text" size="19" class="inputtext" />
+            	    <div class="search">
+                	    <input type="submit" value="搜索" class="btnPink" />
+            	    </div>
+                </div>
+            	</form>                
+            </li>
+        </ul>
+    
+        <h2 class="subtitle">标签</h2>
+        <ul class="grouped clearit">
+            <li><a href="/anime/tag/%E9%87%8C%E7%95%AA" class="l focus"><span>动画</span></a></li>
+            <li><a href="/book/tag/%E9%87%8C%E7%95%AA" class="l"><span>书籍</span></a></li>
+            <li><a href="/music/tag/%E9%87%8C%E7%95%AA" class="l"><span>音乐</span></a></li>
+            <li><a href="/game/tag/%E9%87%8C%E7%95%AA" class="l"><span>游戏</span></a></li>
+            <li><a href="/real/tag/%E9%87%8C%E7%95%AA" class="l"><span>三次元</span></a></li>
+        </ul>
+    
+        <h2 class="subtitle">时间</h2>
+<ul id="airTimeMenu" class="grouped clearit">
+    <li id="futureAirTime"><a href="javascript:void(0)" class="l">来年们</a></li>
+    <li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2022" class="l">2022年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2021" class="l">2021年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2020" class="l">2020年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2019" class="l">2019年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2018" class="l">2018年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2017" class="l">2017年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2016" class="l">2016年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2015" class="l">2015年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2014" class="l">2014年</a></li>
+<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2013" class="l">2013年</a></li>
+    <li id="pastAirTime"><a href="javascript:void(0)" class="l">往年们</a></li>
+</ul>                  
+        <h2 class="subtitle">拼音筛选</h2> 
+<ul class="grouped clearit">
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=a" class="l">A</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=b" class="l">B</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=c" class="l">C</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=d" class="l">D</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=e" class="l">E</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=f" class="l">F</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=g" class="l">G</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=h" class="l">H</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=i" class="l">I</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=j" class="l">J</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=k" class="l">K</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=l" class="l">L</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=m" class="l">M</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=n" class="l">N</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=o" class="l">O</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=p" class="l">P</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=q" class="l">Q</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=r" class="l">R</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=s" class="l">S</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=t" class="l">T</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=u" class="l">U</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=v" class="l">V</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=w" class="l">W</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=x" class="l">X</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=y" class="l">Y</a></li>
+<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=z" class="l">Z</a></li>
+</ul>        
+        <h2 class="subtitle">更多</h2> 
+        <ul class="grouped clearit">
+        <li><a href="/anime/tag" class="l">浏览全部动画标签</a></li>
+        <li><a href="/anime/browser" class="l">浏览全部动画</a></li>        
+        </ul>
+    </div>   	
+
+                    </div>
             </div>
             <Footer />
             </div>
-            <Dock/>
             </div>
+            <div class="f"></div>
+            <Dock/>
+            </>
         )
     }
 }
