@@ -17,6 +17,7 @@ class SubjectSerializer(serializers.ModelSerializer):
     # source='marking_set' is important, otherwise it get tag.count
     tags = MarkingSerializer(source='marking_set', many=True)
     url = serializers.SerializerMethodField()
+    release_date = serializers.DateTimeField(format='%Y-%m-%d')
 
     class Meta:
         model = Subject
