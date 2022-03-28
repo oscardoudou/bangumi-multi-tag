@@ -107,30 +107,38 @@ class TagSearch extends React.Component{
 
                       {
                           subjects.map(function(subject, index){
-                              let subject_id = subject.url.substring(subject.url.lastIndexOf('/') + 1)
+                              let subject_id = subject.id
                               let has_rank = subject.ranking != null ? true : false
                               let even_odd = index % 2 == 0 ? 'even' : 'odd'
                               let rating_round = Math.round(subject.rating*100)/100
                               let star_level = Math.round(subject.rating)
                               let lt_10 = subject.votes < 10 ? true : false
-
+                              let has_name_cn = subject.name_cn === "" ? false : true
+                              let has_img_url = subject.img_url === "" ? false : true
                               return(
 
                                 <li id={'item_'+subject_id} className={"item "+ even_odd+ " clearit"}>
                                 <a href={'/subject/'+subject_id} className="subjectCover cover ll">
                                 <span className="image">
                                   <img
-                                      src="//lain.bgm.tv/pic/cover/c/6c/f7/7062_fO7hv.jpg"
+                                      src={has_img_url ? subject.img_url : '//bangumi.tv/img/no_img.gif'}
                                       className="cover"/>
                                 </span>
                                 <span className="overlay"></span>
           
                                 </a>
                                 <div className="inner">
-                                  <h3>
-                                    <a href={'/subject/'+subject_id} className="l">{subject.name}</a>
-                                    <small className="grey">{subject.name}</small>
-                                  </h3>
+                                {                                  
+                                    has_name_cn ?
+                                    (<h3>       
+                                        <a href={'/subject/'+subject_id} className="l">{subject.name_cn}</a>
+                                        <small className="grey">{subject.name}</small>
+                                    </h3>)
+                                    : 
+                                    (<h3>  
+                                        <a href={'/subject/'+subject_id} className="l">{subject.name}</a>
+                                    </h3>)
+                                }
                                 {
                                 has_rank ?
                                   (<span className="rank"><small>Rank </small>{subject.ranking}</span>)

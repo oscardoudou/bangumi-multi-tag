@@ -9,8 +9,10 @@
 - [X] get name_cn for each subject
 - [X] get picture url for each subject
 - [ ] add frontend dev steps to devlog
+- [ ] pagination section
 - [ ] refactor front end(split into multiple components, reusable template)
 - [ ] tag_cloud on the side
+- [ ] ranking on options
 - [ ] what to render on empty search result
 ### Prerequisite
 Download latest archive data

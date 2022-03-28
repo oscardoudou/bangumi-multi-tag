@@ -16,20 +16,18 @@ class MarkingSerializer(serializers.ModelSerializer):
 class SubjectSerializer(serializers.ModelSerializer):
     # source='marking_set' is important, otherwise it get tag.count
     tags = MarkingSerializer(source='marking_set', many=True)
-    url = serializers.SerializerMethodField()
     release_date = serializers.DateTimeField(format='%Y-%m-%d')
 
     class Meta:
         model = Subject
         fields = (
-            'url',
+            'id',
             'name',
+            'name_cn',
+            'img_url',
             'release_date',
             'ranking',
             'votes',
             'rating',
             'tags',
         )
-
-    def get_url(self, obj):
-        return 'https://bangumi.tv/subject/{}'.format(obj.id)
