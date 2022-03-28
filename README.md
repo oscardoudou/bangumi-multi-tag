@@ -2,8 +2,15 @@
 =======
 - [X] save index object to json file  
 - [X] crawled important data from subject page
-- [ ] how to store unicode in db, is importing from csv containing chinese character gonna be a problem?  
-
+- [X] django backend for subject and tag
+- [X] minimal front end with react
+- [ ] remove FXXX uncessary CSS
+- [ ] html format make it not ugly 
+- [ ] get picture url for each subjects(crawl or self-sufficient)
+- [ ] refactor front end(split into multiple components, reusable template)
+- [ ] tag_cloud on the side
+- [ ] what to render on empty search result 
+- [ ] add frontend dev steps to devlog
 ### Prerequisite
 Download latest archive data
 ```shell
