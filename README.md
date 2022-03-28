@@ -4,7 +4,7 @@
 - [X] crawled important data from subject page
 - [X] django backend for subject and tag
 - [X] minimal front end with react
-- [ ] remove FXXX uncessary CSS
+- [X] remove FXXX uncessary CSS
 - [X] html format make it not ugly
 - [ ] get name_cn for each subject
 - [ ] get picture url for each subject (crawl or self-sufficient)
