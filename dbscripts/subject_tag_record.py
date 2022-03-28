@@ -15,7 +15,8 @@ with open('../import.csv', 'r') as f:
     for line in reader:
         subject_id = line['subject_id']
         cat = line['subject_type_id']
-        # todo name
+        name = line['name']
+        name_cn = line['name_cn']
         release_date = None if not line['date'] else line['date']
         tag = line['tag']
         rating = line['rating']
@@ -23,14 +24,24 @@ with open('../import.csv', 'r') as f:
         ranking = None if not line['ranking'] else line['ranking']
         tags = ast.literal_eval(tag)
         ratings = ast.literal_eval(rating)
+        img_url = line['img_url']
 
         total = 0
         for k, v in ratings.items():
             total += k * v
         avg_rating = None if votes == 0 else total/votes
 
-        subject = Subject.objects.create(id=subject_id, cat=cat, release_date=release_date,
-                          rating=avg_rating, ranking=ranking, votes=votes)
+        subject = Subject.objects.create(
+            id=subject_id,
+            cat=cat,
+            name=name,
+            name_cn=name_cn,
+            release_date=release_date,
+            rating=avg_rating,
+            ranking=ranking,
+            votes=votes,
+            img_url=img_url,
+        )
         subject.save()
         print(subject)
         markings = []

@@ -43,24 +43,45 @@ class SubjectSpider(scrapy.Spider):
                                  callback=self.parse)
 
     def parse(self, response, **kwargs):
+        # from scrapy.shell import inspect_response
+        # inspect_response(response, self)
         subject_id = int(response.url.rsplit('/', 1)[-1])
         subject_type, subject_type_id = self.parseSubjectTypeId(response)
         date = self.parseDate(subject_type, response)
         tag = self.parseTag(response)
         rating, votes, ranking = self.parseRating(response)
+        name, name_cn = self.parseName(response)
+        img_url = self.parseImageUrl(response)
+
         yield SubjectTagRecord(subject_id=subject_id,
                                subject_type_id=subject_type_id,
+                               name=name,
+                               name_cn=name_cn,
+                               img_url=img_url,
                                date=extractDate(date),
                                tag=tag,
                                rating=rating,
                                votes=votes,
                                ranking=ranking)
+        # print(name)
+        # print(name_cn)
+        # print(img_url)
         # print(subject_type_id)
         # print(date)
         # print(extractDate(date))
         # print(tag)
         # print(rating, votes, ranking)
 
+    def parseImageUrl(self, response):
+        img_url = response.xpath('//div[@id="bangumiInfo"]/div/div/a/img/@src').extract()[0]
+        return img_url
+
+    def parseName(self, response):
+        name = response.xpath('//h1[@class="nameSingle"]/a/text()').extract()[0]
+        infobox_name = response.xpath(u'//span[./text()="中文名: "]/following::text()[1]').extract()
+        name_cn = infobox_name[0] if len(infobox_name) == 1 else None
+
+        return name, name_cn
 
     def parseRating(self, response):
         dist = response.xpath('//*[@id="ChartWarpper"]/ul/li/a/span[2]/text()').extract()

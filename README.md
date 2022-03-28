@@ -6,12 +6,12 @@
 - [X] minimal front end with react
 - [X] remove FXXX uncessary CSS
 - [X] html format make it not ugly
-- [ ] get name_cn for each subject
-- [ ] get picture url for each subject (crawl or self-sufficient)
+- [X] get name_cn for each subject
+- [X] get picture url for each subject
+- [ ] add frontend dev steps to devlog
 - [ ] refactor front end(split into multiple components, reusable template)
 - [ ] tag_cloud on the side
-- [ ] what to render on empty search result 
-- [ ] add frontend dev steps to devlog
+- [ ] what to render on empty search result
 ### Prerequisite
 Download latest archive data
 ```shell
@@ -65,4 +65,10 @@ update subjects_subject ss
 set name = s.name
 from subjects s
 where ss.id = s.id;
+```
+rogue coder
+```postgresql
+truncate tags_tag RESTART IDENTITY CASCADE;
+truncate subjects_subject RESTART IDENTITY CASCADE;
+truncate subjects_marking RESTART IDENTITY CASCADE;
 ```

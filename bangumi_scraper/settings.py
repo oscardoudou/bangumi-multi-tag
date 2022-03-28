@@ -20,7 +20,7 @@ NEWSPIDER_MODULE = 'bangumi_scraper.spiders'
 ROBOTSTXT_OBEY = True
 
 # Configure maximum concurrent requests performed by Scrapy (default: 16)
-#CONCURRENT_REQUESTS = 32
+CONCURRENT_REQUESTS = 5
 
 # Configure a delay for requests for the same website (default: 0)
 # See https://docs.scrapy.org/en/latest/topics/settings.html#download-delay
@@ -96,5 +96,5 @@ HEADERS = {
 FIELDS_TO_EXPORT = {
     'Index': ['index_id', 'title', 'author_name', 'fav_cnt', 'created_at', 'description'],
     'IndexSubject': ['index_id', 'subject_id', 'subject_name', 'comment'],
-    'SubjectTagRecord': ['subject_id', 'subject_type_id', 'date', 'tag', 'rating', 'votes', 'ranking']
+    'SubjectTagRecord': ['subject_id', 'subject_type_id', 'name', 'name_cn', 'date', 'tag', 'rating', 'votes', 'ranking', 'img_url'],
 }

@@ -15,19 +15,21 @@ class Marking(models.Model):
 class Subject(models.Model):
     cat = models.IntegerField(null=False, choices=Category.choices)
     name = models.TextField(null=True)
+    name_cn = models.TextField(null=True)
     release_date = models.DateTimeField(null=True)
     ranking = models.IntegerField(null=True)
     votes = models.IntegerField()
     rating = models.FloatField(null=True)
     tags = models.ManyToManyField(Tag, through='Marking')
+    img_url = models.TextField(null=True)
 
     @property
     def __represent__(self):
         return '{} {}'.format(self.cat, self.id)
 
     def __str__(self):
-        return '{} {} released_at {} ranks {} with rating {} from {} votes'.format(
-            self.get_cat_display(), self.id, self.release_date, self.ranking, self.rating, self.votes
+        return '{}-{} {} released_at {} ranks {} with rating {} from {} votes'.format(
+            self.get_cat_display(), self.id, self.name, self.release_date, self.ranking, self.rating, self.votes
         )
 
 
