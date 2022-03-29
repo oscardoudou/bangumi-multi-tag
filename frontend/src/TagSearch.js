@@ -14,9 +14,18 @@ class TagSearch extends React.Component{
               page_number: 1,
               has_next_page: false,
           }
+        console.log(`props.location.search: ${props.location.search}`)
         this.cat = props.match.params.cat
-        this.query = props.location.search.substring(2)
+        this.query = props.location.search
           // this.fetchTask = this.fetchTask.bind(this)
+        const query_string = new URLSearchParams(this.query)
+        console.log(`query_string: ${query_string}`)
+        this.tags = query_string.get('q')
+        this.page = query_string.get('page') == null ? 1 : query_string.get('page')
+        console.log(`tags: ${this.tags}`)
+        //default page to 1
+        console.log(`page: ${this.page}`)
+          
     }
   
     componentDidMount(){
@@ -33,9 +42,8 @@ class TagSearch extends React.Component{
     fetchTask(){
       console.log('Fetching...')
       let catId = this.getCatId(this.cat)
-      let query = this.query
-      let apiUrl = `http://localhost:1000/api/subjects/?cat=${catId}&tags=${query}&size=20`
-      console.log(apiUrl)
+      let apiUrl = `http://localhost:1000/api/subjects/?size=20&cat=${catId}&tags=${this.tags}&page=${this.page}`
+      console.log(`apiUrl: ${apiUrl}`)
       fetch(apiUrl)
       .then(response => response.json())
       .then(data => {
@@ -60,6 +68,8 @@ class TagSearch extends React.Component{
         var tag_cloud = this.state.tag_cloud
         var total_pages = this.state.total_pages
         var page_number = this.state.page_number
+        var next_page_number = page_number === total_pages ? 1 : parseInt(page_number) + 1 
+        let tags = this.tags
         if (subjects.length == 0) {
             console.log('retrieved subjects length is 0')
             return (
@@ -78,7 +88,7 @@ class TagSearch extends React.Component{
             <Header />
             <div id="main" class="png_bg">
             <div id="header">
-            <h1>{"动画标签:" + decodeURIComponent(this.query)}</h1>
+            <h1>{"动画标签:" + decodeURIComponent(tags)}</h1>
             </div>
             <div className="columns clearit">
 
@@ -167,7 +177,27 @@ class TagSearch extends React.Component{
 
                     </ul>
                     </div>
-                    <div id="multipage"><div className="page_inner"><strong className="p_cur">1</strong><a href="?page=2" className="p">2</a><a href="?page=3" className="p">3</a><a href="?page=4" className="p">4</a><a href="?page=5" className="p">5</a><a href="?page=6" className="p">6</a><a href="?page=7" className="p">7</a><a href="?page=8" className="p">8</a><a href="?page=9" className="p">9</a><a href="?page=10" className="p">10</a><a href="?page=2" className="p">››</a><a href="?page=999" className="p">›|</a><a className="p_pages" style={{padding: '0px'}}><input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" /></a><span className="p_edge">(&nbsp;{page_number}&nbsp;/&nbsp;{total_pages}&nbsp;)</span></div></div>
+                    <div id="multipage"><div className="page_inner">
+                    {   
+                        [...Array(Math.min(10, total_pages)+1).keys()].slice(1).map(function(index){
+                            return (
+                                (
+                                    index == page_number ?
+                                    <strong className="p_cur">{index}</strong> :
+                                    <a href={"?q="+tags+"&page="+index} className="p">{index}</a>
+                                )
+                            )
+                        })
+                    }
+                    {/* todo should be disable when reach end */}
+                    <a href={"?q="+tags+"&page="+next_page_number} className="p">››</a>
+                    {/* todo should be disable when reach end*/}
+                    <a href={"?q="+tags+"&page="+total_pages} className="p">›|</a>
+                    <a className="p_pages" style={{padding: '0px'}}>
+                        <input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" />
+                    </a>
+                    <span className="p_edge">(&nbsp;{page_number}&nbsp;/&nbsp;{total_pages}&nbsp;)</span>
+                    </div></div>
                   </div>
                   <hr className="board" />
                       

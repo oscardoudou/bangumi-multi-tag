@@ -8,8 +8,8 @@ class App extends React.Component{
   render() {
     return (
       <Switch>
-        <Route path="/:cat/tags/q" component={TagSearch} />
-        <Route path="/:cat/tag" component={TagCat} />
+        <Route path="/:cat/tag/" component={TagCat} />
+        <Route path="/:cat/tags/" component={TagSearch} />
       </Switch> 
             
 

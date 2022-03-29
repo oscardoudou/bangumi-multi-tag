@@ -8,10 +8,10 @@
 - [X] html format make it not ugly
 - [X] get name_cn for each subject
 - [X] get picture url for each subject
+- [X] pagination section basic
 - [ ] input on enter key not working
 - [ ] frontend allowed url
 - [ ] add frontend dev steps to devlog
-- [ ] pagination section
 - [ ] refactor front end(split into multiple components, reusable template)
 - [ ] tag_cloud on the side
 - [ ] ranking on options

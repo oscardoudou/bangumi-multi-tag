@@ -16,13 +16,19 @@ class TagCat extends React.Component{
         this.cat = props.match.params.cat
         // this.fetchTask = this.fetchTask.bind(this)
         this.query = props.location.search
-        console.log(props)
+        console.log(`props.location.search: ${props.location.search}`)
+        const query_string = new URLSearchParams(this.query)
+        console.log(`query_string: ${query_string}`)
+        this.page = query_string.get('page') == null ? 1 : query_string.get('page')
+        //default page to 1
+        console.log(`page: ${this.page}`)
        
   }
 
   componentDidMount(){
     this.fetchTask()
   }
+  
   getCatId(cat){
     if(cat == 'book') return 1;
     else if(cat == 'anime') return 2;
@@ -31,20 +37,11 @@ class TagCat extends React.Component{
     else if (cat == 'real') return 6;
   }
 
-  getPageQueryString(){
-    const query_string = new URLSearchParams(this.query)
-    let page_id = query_string.get('page')
-    let page_query_string = this.query === "" ? "" : "&page="+page_id
-    return page_query_string
-  }
-
   fetchTask(){
     console.log('Fetching...')
     console.log(this.cat)
     let catId = this.getCatId(this.cat)
-    let page_query_string = this.getPageQueryString()
-
-    let apiUrl = `http://localhost:1000/api/tags/?cat=${catId}&size=100${page_query_string}`
+    let apiUrl = `http://localhost:1000/api/tags/?size=100&cat=${catId}&page=${this.page}`
     fetch(apiUrl)
     .then(response => response.json())
     .then(data => {
@@ -85,7 +82,7 @@ class TagCat extends React.Component{
                   results.map(function(tag, index){
                     return(
                       <>
-                        <a href={"/"+cat +"/tags/q?="+tag.name} className="l level1">{tag.name}</a><small className="grey">({tag.count})</small> &nbsp;
+                        <a href={"/"+cat +"/tags/?q="+tag.name} className="l level1">{tag.name}</a><small className="grey">({tag.count})</small> &nbsp;
                       </>
                     )
                   })
