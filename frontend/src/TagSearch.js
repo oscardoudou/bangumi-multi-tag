@@ -167,7 +167,11 @@ class TagSearch extends React.Component{
 
                     </ul>
                     </div>
+                    <div id="multipage"><div className="page_inner"><strong className="p_cur">1</strong><a href="?page=2" className="p">2</a><a href="?page=3" className="p">3</a><a href="?page=4" className="p">4</a><a href="?page=5" className="p">5</a><a href="?page=6" className="p">6</a><a href="?page=7" className="p">7</a><a href="?page=8" className="p">8</a><a href="?page=9" className="p">9</a><a href="?page=10" className="p">10</a><a href="?page=2" className="p">››</a><a href="?page=999" className="p">›|</a><a className="p_pages" style={{padding: '0px'}}><input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" /></a><span className="p_edge">(&nbsp;{page_number}&nbsp;/&nbsp;{total_pages}&nbsp;)</span></div></div>
                   </div>
+                  <hr className="board" />
+                      
+            
                   <div id="columnSubjectBrowserB" class="column">	
     <div class="sideInner">
         <h2 class="subtitle">标签搜索</h2>

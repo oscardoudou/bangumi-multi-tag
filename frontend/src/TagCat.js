@@ -15,6 +15,9 @@ class TagCat extends React.Component{
         }
         this.cat = props.match.params.cat
         // this.fetchTask = this.fetchTask.bind(this)
+        this.query = props.location.search
+        console.log(props)
+       
   }
 
   componentDidMount(){
@@ -28,12 +31,21 @@ class TagCat extends React.Component{
     else if (cat == 'real') return 6;
   }
 
+  getPageQueryString(){
+    const query_string = new URLSearchParams(this.query)
+    let page_id = query_string.get('page')
+    let page_query_string = this.query === "" ? "" : "&page="+page_id
+    return page_query_string
+  }
+
   fetchTask(){
     console.log('Fetching...')
     console.log(this.cat)
     let catId = this.getCatId(this.cat)
-    
-    fetch(`http://localhost:1000/api/tags/?cat=${catId}&size=100`)
+    let page_query_string = this.getPageQueryString()
+
+    let apiUrl = `http://localhost:1000/api/tags/?cat=${catId}&size=100${page_query_string}`
+    fetch(apiUrl)
     .then(response => response.json())
     .then(data => {
         this.setState({
@@ -79,7 +91,14 @@ class TagCat extends React.Component{
 
                 </div>
                 <hr className="board" />
-                <div id="multipage"><div className="page_inner"><strong className="p_cur">1</strong><a href="?page=2" className="p">2</a><a href="?page=3" className="p">3</a><a href="?page=4" className="p">4</a><a href="?page=5" className="p">5</a><a href="?page=6" className="p">6</a><a href="?page=7" className="p">7</a><a href="?page=8" className="p">8</a><a href="?page=9" className="p">9</a><a href="?page=10" className="p">10</a><a href="?page=2" className="p">››</a><a href="?page=999" className="p">›|</a><a className="p_pages" style={{padding: '0px'}}><input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" /></a><span className="p_edge">(&nbsp;{page_number}&nbsp;/&nbsp;{total_pages}&nbsp;)</span></div></div>
+                <div id="multipage"><div className="page_inner"><strong className="p_cur">1</strong><a href="?page=2" className="p">2</a><a href="?page=3" className="p">3</a><a href="?page=4" className="p">4</a><a href="?page=5" className="p">5</a><a href="?page=6" className="p">6</a><a href="?page=7" className="p">7</a><a href="?page=8" className="p">8</a><a href="?page=9" className="p">9</a><a href="?page=10" className="p">10</a>
+                <a href="?page=2" className="p">››</a>
+                <a href="?page=999" className="p">›|</a>
+                <a className="p_pages" style={{padding: '0px'}}>
+                    <input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" />
+                </a>
+                <span className="p_edge">(&nbsp;{page_number}&nbsp;/&nbsp;{total_pages}&nbsp;)</span>
+                </div></div>
               </div>
               <div id="columnB" className="column"><div className="SidePanel png_bg" align="left">
                   <h2>标签搜索</h2>
