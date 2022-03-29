@@ -78,7 +78,7 @@ class TagSearch extends React.Component{
             <Header />
             <div id="main" class="png_bg">
             <div id="header">
-            <h1>动画标签: 里番</h1>
+            <h1>{"动画标签:" + decodeURIComponent(this.query)}</h1>
             </div>
             <div className="columns clearit">
 

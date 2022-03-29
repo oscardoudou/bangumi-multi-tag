@@ -62,6 +62,8 @@ class TagCat extends React.Component{
     var results = this.state.results
     var total_pages = this.state.total_pages
     var page_number = this.state.page_number
+    var next_page_number = page_number === total_pages ? 1 : parseInt(page_number) + 1 
+    let cat = this.cat
     if (results.length == 0) 
       return null
     console.log('should only be called once')
@@ -70,7 +72,7 @@ class TagCat extends React.Component{
         <div>
           {/* meta */}
         <div id="wrapperNeue" className="wrapperNeue">
-          <Header />
+          <Header data={cat}/>
           <div id="main" className="png_bg"><div id="header">
               <h1>Bangumi 动画标签</h1>
             </div>
@@ -83,7 +85,7 @@ class TagCat extends React.Component{
                   results.map(function(tag, index){
                     return(
                       <>
-                        <a href={'/anime/tag/'+tag.name} className="l level1">{tag.name}</a><small className="grey">({tag.count})</small> &nbsp;
+                        <a href={"/"+cat +"/tags/q?="+tag.name} className="l level1">{tag.name}</a><small className="grey">({tag.count})</small> &nbsp;
                       </>
                     )
                   })
@@ -91,9 +93,20 @@ class TagCat extends React.Component{
 
                 </div>
                 <hr className="board" />
-                <div id="multipage"><div className="page_inner"><strong className="p_cur">1</strong><a href="?page=2" className="p">2</a><a href="?page=3" className="p">3</a><a href="?page=4" className="p">4</a><a href="?page=5" className="p">5</a><a href="?page=6" className="p">6</a><a href="?page=7" className="p">7</a><a href="?page=8" className="p">8</a><a href="?page=9" className="p">9</a><a href="?page=10" className="p">10</a>
-                <a href="?page=2" className="p">››</a>
-                <a href="?page=999" className="p">›|</a>
+                <div id="multipage"><div className="page_inner">
+                    {   
+                        [...Array(Math.min(10, total_pages)+1).keys()].slice(1).map(function(index){
+                            return (
+                                (
+                                    index == page_number ?
+                                    <strong className="p_cur">{index}</strong> :
+                                    <a href={"?page="+index} className="p">{index}</a>
+                                )
+                            )
+                        })
+                    }
+                <a href={"?page="+next_page_number} className="p">››</a>
+                <a href={"?page="+total_pages} className="p">›|</a>
                 <a className="p_pages" style={{padding: '0px'}}>
                     <input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" />
                 </a>

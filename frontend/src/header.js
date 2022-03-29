@@ -1,6 +1,7 @@
 import React from "react";
 
-function Header(){
+function Header(props){
+    let cat = props.data
     return (
         <div id="headerNeue2">
         <div className="headerNeueInner clearit">
@@ -11,7 +12,12 @@ function Header(){
           <div id="navNeue2">
             <div id="menuNeue">
               <ul id="navMenuNeue" className="clearit">
-                <li><a href="/anime" className="focus chl anime"><span>动画</span></a>
+                <li>
+                  {
+                      cat === 'anime' ?
+                      <a href="/anime" className="focus chl anime"><span>动画</span></a> :
+                      <a href="/anime" className="top chl anime"><span>动画</span></a>
+                  }
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="/anime/chart" className="nav">排行榜</a></li>
@@ -27,7 +33,12 @@ function Header(){
                     <li><a href="/anime/list/ychz/dropped" className="nav">抛弃</a></li>
                   </ul>
                 </li>
-                <li><a href="/book" className="top chl"><span>书籍</span></a>
+                <li>
+                  {
+                    cat === 'book' ?
+                    <a href="/book" className="focus chl"><span>书籍</span></a> :
+                    <a href="/book" className="top chl"><span>书籍</span></a>
+                  }
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="/book/chart" className="nav">排行榜</a></li>
@@ -42,7 +53,12 @@ function Header(){
                     <li><a href="/book/list/ychz/dropped" className="nav">抛弃</a></li>
                   </ul>
                 </li>
-                <li><a href="/music" className="top chl"><span>音乐</span></a>
+                <li>
+                  {
+                  cat === 'music' ?
+                  <a href="/music" className="focus chl"><span>音乐</span></a> :
+                  <a href="/music" className="top chl"><span>音乐</span></a>
+                  }
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="/music/chart" className="nav">排行榜</a></li>
@@ -57,7 +73,12 @@ function Header(){
                     <li><a href="/music/list/ychz/dropped" className="nav">抛弃</a></li>
                   </ul>
                 </li>
-                <li><a href="/game" className="top chl"><span>游戏</span></a>
+                <li>
+                  {
+                    cat === 'game' ? 
+                    <a href="/game" className="focus chl"><span>游戏</span></a> : 
+                    <a href="/game" className="top chl"><span>游戏</span></a>
+                  }
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="/game/chart" className="nav">排行榜</a></li>
@@ -72,7 +93,12 @@ function Header(){
                     <li><a href="/game/list/ychz/dropped" className="nav">抛弃</a></li>
                   </ul>
                 </li>
-                <li><a href="/real" className="top chl real"><span>三次元</span></a>
+                <li>
+                  {
+                    cat === 'real' ?
+                    <a href="/real" className="focus chl real"><span>三次元</span></a> : 
+                    <a href="/real" className="top chl real"><span>三次元</span></a>
+                  }
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="/real/chart" className="nav">排行榜</a></li>
