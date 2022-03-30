@@ -23,6 +23,9 @@ wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-
 sudo apt-get update
 sudo apt-get -y install libpq-dev postgresql postgresql-contrib
 
+# react requires node npm
+curl -sL https://deb.nodesource.com/setup_17.x | sudo -E bash -
+sudo apt-get install -y nodejs
 
 
 if [ ! -f "/usr/bin/pip" ]; then
@@ -43,6 +46,11 @@ pip install --ignore-installed wrapt
 pip install -U pip 
 # 根据 requirements.txt 里的记录安装 pip package，确保所有版本之间的兼容性
 pip install -r requirements.txt 
+
+# build production react folder
+cd frontend/
+npm install
+npm run build
 
 # make sure even whoami return vagrant, you could still run psql
 sudo su postgres -c "echo 'user1           vagrant                 postgres' >> /etc/postgresql/14/main/pg_ident.conf"

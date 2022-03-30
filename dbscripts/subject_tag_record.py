@@ -1,6 +1,6 @@
 import django, os, sys, csv, ast
 # todo require vagrant env
-sys.path.append('/vagrant/')
+sys.path.append(os.path.dirname(sys.path[0]))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
 django.setup()
 

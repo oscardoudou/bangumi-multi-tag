@@ -42,7 +42,7 @@ class TagSearch extends React.Component{
     fetchTask(){
       console.log('Fetching...')
       let catId = this.getCatId(this.cat)
-      let apiUrl = `http://localhost:1000/api/subjects/?size=20&cat=${catId}&tags=${this.tags}&page=${this.page}`
+      let apiUrl = `http://${window.location.host}/api/subjects/?size=20&cat=${catId}&tags=${this.tags}&page=${this.page}`
       console.log(`apiUrl: ${apiUrl}`)
       fetch(apiUrl)
       .then(response => response.json())
@@ -70,6 +70,7 @@ class TagSearch extends React.Component{
         var page_number = this.state.page_number
         var next_page_number = page_number === total_pages ? 1 : parseInt(page_number) + 1 
         let tags = this.tags
+        let cat = this.cat
         if (subjects.length == 0) {
             console.log('retrieved subjects length is 0')
             return (
@@ -249,35 +250,19 @@ class TagSearch extends React.Component{
 <li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2013" class="l">2013年</a></li>
     <li id="pastAirTime"><a href="javascript:void(0)" class="l">往年们</a></li>
 </ul>                  
-        <h2 class="subtitle">拼音筛选</h2> 
+          
+<h2 class="subtitle">当前热门</h2>
 <ul class="grouped clearit">
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=a" class="l">A</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=b" class="l">B</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=c" class="l">C</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=d" class="l">D</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=e" class="l">E</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=f" class="l">F</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=g" class="l">G</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=h" class="l">H</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=i" class="l">I</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=j" class="l">J</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=k" class="l">K</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=l" class="l">L</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=m" class="l">M</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=n" class="l">N</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=o" class="l">O</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=p" class="l">P</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=q" class="l">Q</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=r" class="l">R</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=s" class="l">S</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=t" class="l">T</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=u" class="l">U</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=v" class="l">V</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=w" class="l">W</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=x" class="l">X</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=y" class="l">Y</a></li>
-<li><a href="/anime/tag/%E9%87%8C%E7%95%AA/?orderby=z" class="l">Z</a></li>
-</ul>        
+{
+      tag_cloud.map(function(tag, index){
+        return(
+          <li>
+            <a href={"/"+cat +"/tags/?q="+tags+" " +tag[0]} className="l">{tag[0]}<small className="grey">({tag[1]})</small> &nbsp;</a>
+          </li>
+        )
+      })
+    }
+</ul>
         <h2 class="subtitle">更多</h2> 
         <ul class="grouped clearit">
         <li><a href="/anime/tag" class="l">浏览全部动画标签</a></li>

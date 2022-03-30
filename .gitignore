@@ -3,7 +3,7 @@ Terminal Saved Output
 *.bak
 *.txt
 *.id
-*.json
+*-lock.json
 *.jsonlines
 *.csv
 *.jl

@@ -9,13 +9,18 @@
 - [X] get name_cn for each subject
 - [X] get picture url for each subject
 - [X] pagination section basic
+### frontend
 - [ ] input on enter key not working
-- [ ] frontend allowed url
 - [ ] add frontend dev steps to devlog
 - [ ] refactor front end(split into multiple components, reusable template)
-- [ ] tag_cloud on the side
-- [ ] ranking on options
+- [ ] tag_cloud on the side(reapply same tag cause error, grey out applied tags)
+- [ ] sorting on options 
 - [ ] what to render on empty search result
+### backend 
+- [ ] add sort option for api
+- [ ] check duplicate tags in url in case manual input in url
+- [ ] probably shouldn't return extra applied property along with tag_cloud 
+- [ ] add unit test
 ### Prerequisite
 Download latest archive data
 ```shell
@@ -75,4 +80,14 @@ rogue coder
 truncate tags_tag RESTART IDENTITY CASCADE;
 truncate subjects_subject RESTART IDENTITY CASCADE;
 truncate subjects_marking RESTART IDENTITY CASCADE;
+```
+
+### Deploy
+```bash
+bash provision.sh
+git clone REPO_LINK
+./manage.py migrate
+cd dbscripts
+python subject_tag_record.py
+./manage.py runserver 0.0.0.0:80
 ```
