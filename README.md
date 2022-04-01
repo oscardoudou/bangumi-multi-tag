@@ -21,6 +21,11 @@
 - [ ] check duplicate tags in url in case manual input in url
 - [ ] probably shouldn't return extra applied property along with tag_cloud 
 - [ ] add unit test
+### ops
+- [X] django with gunicorn config
+- [X] collect static file for django api page
+- [ ] install nginx
+- [ ] support https so url could redirect to bgm
 ### Prerequisite
 Download latest archive data
 ```shell
@@ -82,7 +87,7 @@ truncate subjects_subject RESTART IDENTITY CASCADE;
 truncate subjects_marking RESTART IDENTITY CASCADE;
 ```
 
-### Deploy
+### Run locally
 ```bash
 bash provision.sh
 git clone REPO_LINK
@@ -90,4 +95,18 @@ git clone REPO_LINK
 cd dbscripts
 python subject_tag_record.py
 ./manage.py runserver 0.0.0.0:80
+```
+
+### Gunicorn
+```bash
+# Gunicorn can't find static file like django runserver does   
+# set static files' collect destination in settings.py
+STATIC_ROOT=static/ 
+# STATICFILES_DIRS is used to include additional directories for collectstatic 
+# to look for, since we are using react, this should keep referencing react build
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'frontend/build/static')]
+# extract static files(both react and DRF) to STATIC_ROOT
+./manage.py collectstatic
+# ignore all folder under static/ in source control
+gunicorn bgm.wsgi 
 ```

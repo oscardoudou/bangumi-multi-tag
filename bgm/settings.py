@@ -140,3 +140,5 @@ try:
     from .local_settings import *
 except:
     pass
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'static/')
