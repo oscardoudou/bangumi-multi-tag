@@ -110,3 +110,66 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'frontend/build/static')]
 # ignore all folder under static/ in source control
 gunicorn bgm.wsgi 
 ```
+
+### Nginx
+#### local
+install nginx 
+```bash
+systemctl status nginx
+sudo vi /etc/nginx/sites-available/domain.com
+```
+nginx config domain.com on vagrant
+vagrant ip on private newtork: 192.168.33.10
+```
+server {
+  charset utf-8;
+  listen 80;
+  server_name 192.168.33.10; 
+
+  location /static {
+    alias /vagrant/static;
+  }
+
+  location /media {
+    alias /vagrant/media;
+  }
+  location / {
+    proxy_set_header Host $host;
+    proxy_pass http://192.168.33.10:8000; 
+  }
+}
+```
+restart nginx to reflect changes
+```bash
+sudo ln -s /etc/nginx/sites-available/domain.com /etc/nginx/sites-enabled
+sudo systemctl restart nginx
+# start gunicorn, now static files is served via nginx rather than gunicorn
+# website should be available at http://192.168.33.10/book/tag 
+gunicorn --bind 192.168.33.10:8000 bgm.wsgi:application
+```
+#### server
+```
+server {
+  charset utf-8;
+  listen 80;
+  server_name cityhunter.me www.cityhunter.me;
+
+  location /static {
+    alias /home/yz/django/bangumi-multi-tag/static;
+  }
+
+  location /media {
+    alias /home/yz/django/bangumi-multi-tag/media;
+  }
+  location / {
+    proxy_set_header Host $host;
+    proxy_pass http://cityhunter.me:8000; 
+  }
+}
+
+```
+```shell
+sudo ln -s /etc/nginx/sites-available/cityhunter.me /etc/nginx/sites-enabled
+sudo  systemctl restart nginx
+gunicorn --bind cityhunter.me:8000 bgm.wsgi:application
+```

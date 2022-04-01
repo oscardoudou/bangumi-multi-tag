@@ -27,6 +27,8 @@ sudo apt-get -y install libpq-dev postgresql postgresql-contrib
 curl -sL https://deb.nodesource.com/setup_17.x | sudo -E bash -
 sudo apt-get install -y nodejs
 
+# nginx web server
+sudo apt-get install -y nginx
 
 if [ ! -f "/usr/bin/pip" ]; then
   sudo apt-get install -y python3-pip
