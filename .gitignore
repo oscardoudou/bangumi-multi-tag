@@ -1,3 +1,4 @@
+*.pem
 static/
 local_settings.*
 Terminal Saved Output

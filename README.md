@@ -97,6 +97,11 @@ python subject_tag_record.py
 ./manage.py runserver 0.0.0.0:80
 ```
 
+```python
+# flip the sql called by PostgresClient to grab different type of subject
+cursor = PostgresClient().execute('select id from subjects where not nsfw order by id')
+```
+
 ### Gunicorn
 ```bash
 # Gunicorn can't find static file like django runserver does   
@@ -172,4 +177,22 @@ server {
 sudo ln -s /etc/nginx/sites-available/cityhunter.me /etc/nginx/sites-enabled
 sudo  systemctl restart nginx
 gunicorn --bind cityhunter.me:8000 bgm.wsgi:application
+```
+
+### https
+#### local(not integrated with local nginx yet)
+[require django_extension](https://timonweb.com/django/https-django-development-server-ssl-certificate/)
+```shell
+./manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem
+```
+#### server
+[use certbot to communicate with Let's Encrypted server to request a certificate for your domain](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-18-04)
+
+
+### frontend build
+```shell
+cd frontend/
+npm run build
+cd ..
+./manage.py collectstatic
 ```

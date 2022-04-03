@@ -142,3 +142,5 @@ except:
     pass
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'static/')
+if DEBUG:
+    INSTALLED_APPS = INSTALLED_APPS + ['django_extensions',]

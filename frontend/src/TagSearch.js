@@ -42,7 +42,7 @@ class TagSearch extends React.Component{
     fetchTask(){
       console.log('Fetching...')
       let catId = this.getCatId(this.cat)
-      let apiUrl = `http://${window.location.host}/api/subjects/?size=20&cat=${catId}&tags=${this.tags}&page=${this.page}`
+      let apiUrl = `https://${window.location.host}/api/subjects/?size=20&cat=${catId}&tags=${this.tags}&page=${this.page}`
       console.log(`apiUrl: ${apiUrl}`)
       fetch(apiUrl)
       .then(response => response.json())
@@ -129,7 +129,7 @@ class TagSearch extends React.Component{
                               return(
 
                                 <li id={'item_'+subject_id} className={"item "+ even_odd+ " clearit"}>
-                                <a href={'/subject/'+subject_id} className="subjectCover cover ll">
+                                <a href={'//bangumi.tv/subject/'+subject_id} className="subjectCover cover ll">
                                 <span className="image">
                                   <img
                                       src={has_img_url ? subject.img_url : '//bangumi.tv/img/no_img.gif'}
@@ -142,12 +142,12 @@ class TagSearch extends React.Component{
                                 {                                  
                                     has_name_cn ?
                                     (<h3>       
-                                        <a href={'/subject/'+subject_id} className="l">{subject.name_cn}</a>
+                                        <a href={'//bangumi.tv/subject/'+subject_id} className="l">{subject.name_cn}</a>
                                         <small className="grey">{subject.name}</small>
                                     </h3>)
                                     : 
                                     (<h3>  
-                                        <a href={'/subject/'+subject_id} className="l">{subject.name}</a>
+                                        <a href={'//bangumi.tv/subject/'+subject_id} className="l">{subject.name}</a>
                                     </h3>)
                                 }
                                 {

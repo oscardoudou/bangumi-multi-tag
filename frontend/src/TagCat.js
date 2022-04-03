@@ -41,7 +41,7 @@ class TagCat extends React.Component{
     console.log('Fetching...')
     console.log(this.cat)
     let catId = this.getCatId(this.cat)
-    let apiUrl = `http://${window.location.host}/api/tags/?size=100&cat=${catId}&page=${this.page}`
+    let apiUrl = `https://${window.location.host}/api/tags/?size=100&cat=${catId}&page=${this.page}`
     fetch(apiUrl)
     .then(response => response.json())
     .then(data => {
