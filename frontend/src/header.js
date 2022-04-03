@@ -155,21 +155,7 @@ function Header(props){
               </ul>	
             </div>
           </div>
-          <div className="idBadgerNeue">
-            <a className="avatar" href="https://bangumi.tv/user/ychz"><span className="avatarNeue avatarSize32 ll" style={{backgroundImage: 'url("//lain.bgm.tv/pic/user/l/000/27/45/274591.jpg?r=1613367633")'}} /></a>
-            <ul id="badgeUserPanel">
-              <li><a href="https://bangumi.tv/user/ychz">时光机</a></li>
-              <li><a href="https://bangumi.tv/user/ychz/blog">日志</a></li>
-              <li><a href="https://bangumi.tv/user/ychz/mono">人物</a></li>
-              <li><a href="https://bangumi.tv/user/ychz/index">目录</a></li>
-              <li><a href="https://bangumi.tv/user/ychz/timeline">时间胶囊</a></li>
-              <li><a href="https://bangumi.tv/user/ychz/groups">小组</a></li>
-              <li><a href="https://bangumi.tv/user/ychz/friends">好友</a></li>
-              <li><a href="https://bangumi.tv/user/ychz/wiki">维基</a></li>
-              <li className="row"><a href="http://doujin.bangumi.tv/user/ychz">天窗专页</a></li>
-              <li className="row"><a href="https://bangumi.tv/pm">短信</a> | <a href="https://bangumi.tv/settings">设置</a> | <a href="https://bangumi.tv/logout/07215a94">登出</a></li>
-            </ul>
-          </div><div id="headerSearchWrapper">
+          <div id="headerSearchWrapper">
             <div id="headerSearch">
               <form action="/subject_search" method="post">
                 <div className="inner">
