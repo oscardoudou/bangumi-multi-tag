@@ -2,6 +2,7 @@ import React from 'react';
 import Header from "./header";
 import Footer from "./footer";
 import Dock from "./dock";
+import {getCatId, getCatName} from './utils.js'
 
 class TagSearch extends React.Component{
     constructor(props){
@@ -16,6 +17,8 @@ class TagSearch extends React.Component{
           }
         console.log(`props.location.search: ${props.location.search}`)
         this.cat = props.match.params.cat
+        this.catId = getCatId(this.cat)
+        this.catName = getCatName(this.cat)
         this.query = props.location.search
           // this.fetchTask = this.fetchTask.bind(this)
         const query_string = new URLSearchParams(this.query)
@@ -31,18 +34,12 @@ class TagSearch extends React.Component{
     componentDidMount(){
       this.fetchTask()
     }
-    getCatId(cat){
-        if(cat == 'book') return 1;
-        else if(cat == 'anime') return 2;
-        else if(cat == 'music') return 3;
-        else if(cat == 'game') return 4;
-        else if (cat == 'real') return 6;
-      }
+
   
     fetchTask(){
       console.log('Fetching...')
-      let catId = this.getCatId(this.cat)
-      let apiUrl = `https://${window.location.host}/api/subjects/?size=20&cat=${catId}&tags=${this.tags}&page=${this.page}`
+      console.log(this.catId)
+      let apiUrl = `https://${window.location.host}/api/subjects/?size=20&cat=${this.catId}&tags=${this.tags}&page=${this.page}`
       console.log(`apiUrl: ${apiUrl}`)
       fetch(apiUrl)
       .then(response => response.json())
@@ -71,12 +68,13 @@ class TagSearch extends React.Component{
         var next_page_number = page_number === total_pages ? 1 : parseInt(page_number) + 1 
         let tags = this.tags
         let cat = this.cat
+        let catName = this.catName
         if (subjects.length == 0) {
             console.log('retrieved subjects length is 0')
             return (
             
             <div id="wrapperNeue" className="wrapperNeue">
-                <Header />
+                <Header data={cat}/>
             </div>
     
             )
@@ -86,10 +84,10 @@ class TagSearch extends React.Component{
         return (
             <>
             <div id="wrapperNeue" className="wrapperNeue">
-            <Header />
+            <Header data={cat}/>
             <div id="main" class="png_bg">
             <div id="header">
-            <h1>{"动画标签:" + decodeURIComponent(tags)}</h1>
+            <h1>{catName+"标签:" + decodeURIComponent(tags)}</h1>
             </div>
             <div className="columns clearit">
 

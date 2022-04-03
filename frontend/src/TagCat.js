@@ -2,6 +2,7 @@ import React from 'react';
 import Header from "./header";
 import Footer from "./footer";
 import Dock from "./dock";
+import {getCatId, getCatName} from './utils.js'
 
 class TagCat extends React.Component{
   constructor(props){
@@ -14,6 +15,8 @@ class TagCat extends React.Component{
             has_next_page: false,
         }
         this.cat = props.match.params.cat
+        this.catId = getCatId(this.cat)
+        this.catName = getCatName(this.cat)
         // this.fetchTask = this.fetchTask.bind(this)
         this.query = props.location.search
         console.log(`props.location.search: ${props.location.search}`)
@@ -29,19 +32,12 @@ class TagCat extends React.Component{
     this.fetchTask()
   }
   
-  getCatId(cat){
-    if(cat == 'book') return 1;
-    else if(cat == 'anime') return 2;
-    else if(cat == 'music') return 3;
-    else if(cat == 'game') return 4;
-    else if (cat == 'real') return 6;
-  }
 
   fetchTask(){
     console.log('Fetching...')
     console.log(this.cat)
-    let catId = this.getCatId(this.cat)
-    let apiUrl = `https://${window.location.host}/api/tags/?size=100&cat=${catId}&page=${this.page}`
+    console.log(this.catId)
+    let apiUrl = `https://${window.location.host}/api/tags/?size=100&cat=${this.catId}&page=${this.page}`
     fetch(apiUrl)
     .then(response => response.json())
     .then(data => {
@@ -61,6 +57,7 @@ class TagCat extends React.Component{
     var page_number = this.state.page_number
     var next_page_number = page_number === total_pages ? 1 : parseInt(page_number) + 1 
     let cat = this.cat
+    let catName = this.catName
     if (results.length == 0) 
       return null
     console.log('should only be called once')
@@ -71,7 +68,7 @@ class TagCat extends React.Component{
         <div id="wrapperNeue" className="wrapperNeue">
           <Header data={cat}/>
           <div id="main" className="png_bg"><div id="header">
-              <h1>Bangumi 动画标签</h1>
+              <h1>{"Bangumi "+catName+"标签"}</h1>
             </div>
             <div className="columns clearit">
               <div id="columnA" className="column">
