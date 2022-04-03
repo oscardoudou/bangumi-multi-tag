@@ -151,7 +151,6 @@ function Header(props){
                     </li>				
                   </ul>
                 </li>
-                <li className="doujin"><a href="http://doujin.bangumi.tv">天窗联盟</a></li>
               </ul>	
             </div>
           </div>

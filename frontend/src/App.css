@@ -113,8 +113,6 @@ ul.browserTypeSelector li a#full_selector.active{background-position:-25px botto
 #navNeue2 #navMenuNeue li a.top,#navNeue2 #navMenuNeue li a.focus,#navNeue2 #navMenuNeue li a.top_lite{padding:6px 5px 5px 5px;line-height:40px;}
 #navNeue2 #navMenuNeue li:hover a.focus span{background:transparent;}
 #navNeue2 #navMenuNeue li a.top:hover,#navNeue2 #navMenuNeue li a.top_lite:hover,#navNeue2 #navMenuNeue li:hover a.top,#navNeue2 #navMenuNeue li a.focus:hover{line-height:36px;border-top:2px solid #F09199;-moz-box-shadow:none;-webkit-box-shadow:none;box-shadow:none;color:#333;}
-#navNeue2 #navMenuNeue li.doujin{display:block;padding:0;width:80px;height:49px;overflow:hidden;}
-#navNeue2 #navMenuNeue li.doujin a{display:block;text-indent:-9999px;background:url('https://bangumi.tv/img/doujin/logo_doujin.png') no-repeat;width:80px;height:50px;}
 #navNeue2 #navMenuNeue li a.top,#navNeue2 #navMenuNeue li a.focus,#navNeue2 #navMenuNeue li a.top_lite{font-weight:normal;text-shadow:none;}
 #navNeue2 #navMenuNeue li:hover a.top span{text-shadow:none;}
 #navNeue2 #navMenuNeue li a.chl{font-weight:bold;margin:8px 0 0 0;padding:5px 8px;line-height:25px;background-color:#F5F5F5;background:-webkit-gradient(linear, left top, left bottom, from(#F5F5F5), to(#F1F1F1));background:-webkit-linear-gradient(top, #F5F5F5, #F1F1F1);background:-moz-linear-gradient(top, #F5F5F5, #F1F1F1);background:-ms-linear-gradient(top, #F5F5F5, #F1F1F1);background:-o-linear-gradient(top, #F5F5F5, #F1F1F1);}
@@ -188,7 +186,6 @@ a.avatar:hover span.avatarNeue{-moz-box-shadow:inset #0187C5 0px 0px 4px 0px;-we
 #headerSearch input.search{background-image:url('https://bangumi.tv/img/rc2/ico_search_2x.png');background-size:20px 20px;}
 #headerNeue2 div.bg{background-image:url('https://bangumi.tv/img/rc3/bg_musume_2x.png');background-size:280px 75px;}
 #headerNeue2 a.logo{background-image:url('https://bangumi.tv/img/rc3/logo_2x.png');background-size:130px 35px;}
-#navNeue2 #navMenuNeue li.doujin a{background:url('https://bangumi.tv/img/doujin/logo_doujin_2x.png') no-repeat;background-size:80px 50px;}
 }
 @media (max-width: 640px){
 #wrapperNeue{min-width:100%;}
@@ -213,8 +210,6 @@ a.avatar:hover span.avatarNeue{-moz-box-shadow:inset #0187C5 0px 0px 4px 0px;-we
 #navNeue2 #navMenuNeue li a.top:hover,#navNeue2 #navMenuNeue li a.top_lite:hover,#navNeue2 #navMenuNeue li:hover a.top,#navNeue2 #navMenuNeue li a.focus:hover{background:#F09199;color:#FFF;padding:5px 0;border:none;line-height:30px;}
 #navMenuNeue li ul{width:50%;}
 #navMenuNeue li ul li .sep{width:90%;}
-#navNeue2 #navMenuNeue li.doujin{width:auto;height:auto;}
-#navNeue2 #navMenuNeue li.doujin a{width:auto;height:auto;text-indent:0;background:0;}
 #main{width:auto;}
 .columns{width:auto;}
 .column{float:none;}
@@ -336,8 +331,6 @@ div.menu_inner{padding:5px 10px;font-size:12px;margin-bottom:15px;-moz-border-ra
 #navNeue2 #navMenuNeue li a.top,#navNeue2 #navMenuNeue li a.focus,#navNeue2 #navMenuNeue li a.top_lite{padding:6px 5px 5px 5px;line-height:40px;}
 #navNeue2 #navMenuNeue li:hover a.focus span{background:transparent;}
 #navNeue2 #navMenuNeue li a.top:hover,#navNeue2 #navMenuNeue li a.top_lite:hover,#navNeue2 #navMenuNeue li:hover a.top,#navNeue2 #navMenuNeue li a.focus:hover{line-height:36px;border-top:2px solid #F09199;-moz-box-shadow:none;-webkit-box-shadow:none;box-shadow:none;color:#333;}
-#navNeue2 #navMenuNeue li.doujin{display:block;padding:0;width:80px;height:49px;overflow:hidden;}
-#navNeue2 #navMenuNeue li.doujin a{display:block;text-indent:-9999px;background:url('https://bangumi.tv/img/doujin/logo_doujin.png') no-repeat;width:80px;height:50px;}
 #navNeue2 #navMenuNeue li a.top,#navNeue2 #navMenuNeue li a.focus,#navNeue2 #navMenuNeue li a.top_lite{font-weight:normal;text-shadow:none;}
 #navNeue2 #navMenuNeue li:hover a.top span{text-shadow:none;}
 #navNeue2 #navMenuNeue li a.chl{font-weight:bold;margin:8px 0 0 0;padding:5px 8px;line-height:25px;background-color:#F5F5F5;background:-webkit-gradient(linear, left top, left bottom, from(#F5F5F5), to(#F1F1F1));background:-webkit-linear-gradient(top, #F5F5F5, #F1F1F1);background:-moz-linear-gradient(top, #F5F5F5, #F1F1F1);background:-ms-linear-gradient(top, #F5F5F5, #F1F1F1);background:-o-linear-gradient(top, #F5F5F5, #F1F1F1);}
@@ -378,7 +371,6 @@ a.avatar:hover span.avatarNeue{-moz-box-shadow:inset #0187C5 0px 0px 4px 0px;-we
 #headerSearch input.search{background-image:url('https://bangumi.tv/img/rc2/ico_search_2x.png');background-size:20px 20px;}
 #headerNeue2 div.bg{background-image:url('https://bangumi.tv/img/rc3/bg_musume_2x.png');background-size:280px 75px;}
 #headerNeue2 a.logo{background-image:url('https://bangumi.tv/img/rc3/logo_2x.png');background-size:130px 35px;}
-#navNeue2 #navMenuNeue li.doujin a{background:url('https://bangumi.tv/img/doujin/logo_doujin_2x.png') no-repeat;background-size:80px 50px;}
 }
 @media (max-width: 640px){
 #wrapperNeue{min-width:100%;}
@@ -403,8 +395,6 @@ a.avatar:hover span.avatarNeue{-moz-box-shadow:inset #0187C5 0px 0px 4px 0px;-we
 #navNeue2 #navMenuNeue li a.top:hover,#navNeue2 #navMenuNeue li a.top_lite:hover,#navNeue2 #navMenuNeue li:hover a.top,#navNeue2 #navMenuNeue li a.focus:hover{background:#F09199;color:#FFF;padding:5px 0;border:none;line-height:30px;}
 #navMenuNeue li ul{width:50%;}
 #navMenuNeue li ul li .sep{width:90%;}
-#navNeue2 #navMenuNeue li.doujin{width:auto;height:auto;}
-#navNeue2 #navMenuNeue li.doujin a{width:auto;height:auto;text-indent:0;background:0;}
 #main{width:auto;}
 .columns{width:auto;}
 .column{float:none;}
