@@ -25,6 +25,7 @@ class TagSearch extends React.Component{
         console.log(`query_string: ${query_string}`)
         this.tags = query_string.get('q')
         this.page = query_string.get('page') == null ? 1 : query_string.get('page')
+        this.order = query_string.get('order') == null ? '-votes' : query_string.get('order')
         console.log(`tags: ${this.tags}`)
         //default page to 1
         console.log(`page: ${this.page}`)
@@ -39,7 +40,7 @@ class TagSearch extends React.Component{
     fetchTask(){
       console.log('Fetching...')
       console.log(this.catId)
-      let apiUrl = `https://${window.location.host}/api/subjects/?size=20&cat=${this.catId}&tags=${this.tags}&page=${this.page}`
+      let apiUrl = `https://${window.location.host}/api/subjects/?size=20&cat=${this.catId}&tags=${this.tags}&page=${this.page}&order=${this.order}`
       console.log(`apiUrl: ${apiUrl}`)
       fetch(apiUrl)
       .then(response => response.json())
@@ -69,6 +70,7 @@ class TagSearch extends React.Component{
         let tags = this.tags
         let cat = this.cat
         let catName = this.catName
+        let order = this.order
         if (subjects.length == 0) {
             console.log('retrieved subjects length is 0')
             return (
@@ -93,15 +95,17 @@ class TagSearch extends React.Component{
 
                 <div id="columnSubjectBrowserA" className="column">
                   <div id="browserTools" className="clearit">
-                    <a href="/anime/tag/%E9%87%8C%E7%95%AA/?sort=rank"
+                    <a href={"/"+cat+"/tags/?q="+tags+"&order=ranking"}
                        className="l">按排名排序</a>
                         ·
-                    <a href="/anime/tag/%E9%87%8C%E7%95%AA/?sort=date"
+                    <a href={"/"+cat+"/tags/?q="+tags+"&order=-release_date"}
                       className="l">按日期排序</a>
+                         · 
+                    <a href={"/"+cat+"/tags/?q="+tags+"&order=-rating"}
+                      className="l">按评分排序</a>
                        · 
-                    <a href="/anime/tag/%E9%87%8C%E7%95%AA/?sort=title"
-                      className="l">按名称排序</a>
-  
+                    <a href={"/"+cat+"/tags/?q="+tags+"&order=-votes"}
+                      className="l">按评价数排序</a>                      
                     <ul id="browserTypeSelector" className="browserTypeSelector">
                       <li><a href="#"
                              id="list_selector"><span>精简</span></a></li>
@@ -183,15 +187,15 @@ class TagSearch extends React.Component{
                                 (
                                     index == page_number ?
                                     <strong className="p_cur">{index}</strong> :
-                                    <a href={"?q="+tags+"&page="+index} className="p">{index}</a>
+                                    <a href={"?q="+tags+"&page="+index+"&order="+order} className="p">{index}</a>
                                 )
                             )
                         })
                     }
                     {/* todo should be disable when reach end */}
-                    <a href={"?q="+tags+"&page="+next_page_number} className="p">››</a>
+                    <a href={"?q="+tags+"&page="+next_page_number+"&order="+order} className="p">››</a>
                     {/* todo should be disable when reach end*/}
-                    <a href={"?q="+tags+"&page="+total_pages} className="p">›|</a>
+                    <a href={"?q="+tags+"&page="+total_pages+"&order="+order} className="p">›|</a>
                     <a className="p_pages" style={{padding: '0px'}}>
                         <input className="inputtext" style={{width: '30px'}} type="text" name="custompage" onkeydown="if(event.keyCode==13) {window.location='?page='+this.value + ''; return false;}" />
                     </a>
@@ -215,7 +219,7 @@ class TagSearch extends React.Component{
             		<option value="3" >音乐</option>
             		<option value="6" >三次元</option>		
             		</select>  */}
-            	    <input type="text" name="q" size="20" class="inputtext" />
+            	    <input type="text" name="q" size="20" placeholder="使用空格隔开"  class="inputtext" />
             	    <div class="search">
                 	    <input type="submit" value="搜索" class="btnPink" />
             	    </div>
@@ -228,36 +232,36 @@ class TagSearch extends React.Component{
         <ul class="grouped clearit">
             <li>{
               cat === "anime" ?
-              <a href={"/anime/tags/?q="+tags} class="l focus"><span>动画</span></a> :
-              <a href={"/anime/tags/?q="+tags} class="l"><span>动画</span></a>
+              <a href={"/anime/tags/?q="+tags+"&order="+order} class="l focus"><span>动画</span></a> :
+              <a href={"/anime/tags/?q="+tags+"&order="+order} class="l"><span>动画</span></a>
               }
             </li>
             <li>
               {
               cat === "book" ?
-              <a href={"/book/tags/?q="+tags} class="l focus"><span>书籍</span></a> :
-              <a href={"/book/tags/?q="+tags} class="l"><span>书籍</span></a>
+              <a href={"/book/tags/?q="+tags+"&order="+order} class="l focus"><span>书籍</span></a> :
+              <a href={"/book/tags/?q="+tags+"&order="+order} class="l"><span>书籍</span></a>
               }
             </li>
             <li>
               {
               cat === "music" ?
-              <a href={"/music/tags/?q="+tags} class="l focus"><span>音乐</span></a> :
-              <a href={"/music/tags/?q="+tags} class="l"><span>音乐</span></a>
+              <a href={"/music/tags/?q="+tags+"&order="+order} class="l focus"><span>音乐</span></a> :
+              <a href={"/music/tags/?q="+tags+"&order="+order} class="l"><span>音乐</span></a>
               }
             </li>
             <li>
               {
               cat === "game" ?
-              <a href={"/game/tags/?q="+tags} class="l focus"><span>游戏</span></a> :
-              <a href={"/game/tags/?q="+tags} class="l"><span>游戏</span></a>
+              <a href={"/game/tags/?q="+tags+"&order="+order} class="l focus"><span>游戏</span></a> :
+              <a href={"/game/tags/?q="+tags+"&order="+order} class="l"><span>游戏</span></a>
               }
             </li>
             <li>
               {
               cat === "real" ?
-              <a href={"/real/tags/?q="+tags} class="l focus"><span>三次元</span></a> :
-              <a href={"/real/tags/?q="+tags} class="l"><span>三次元</span></a>
+              <a href={"/real/tags/?q="+tags+"&order="+order} class="l focus"><span>三次元</span></a> :
+              <a href={"/real/tags/?q="+tags+"&order="+order} class="l"><span>三次元</span></a>
               }
             </li>
         </ul>
@@ -265,16 +269,16 @@ class TagSearch extends React.Component{
         <h2 class="subtitle">时间</h2>
 <ul id="airTimeMenu" class="grouped clearit">
     <li id="futureAirTime"><a href="javascript:void(0)" class="l">来年们</a></li>
-    <li class="airYear"><a href={"/"+cat+"/tags/?q=2022"+" "+tags} class="l">2022年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2021"+" "+tags} class="l">2021年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2020"+" "+tags} class="l">2020年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2019"+" "+tags} class="l">2019年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2018"+" "+tags} class="l">2018年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2017"+" "+tags} class="l">2017年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2016"+" "+tags} class="l">2016年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2015"+" "+tags} class="l">2015年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2014"+" "+tags} class="l">2014年</a></li>
-<li class="airYear"><a href={"/"+cat+"/tags/?q=2013"+" "+tags} class="l">2013年</a></li>
+    <li class="airYear"><a href={"/"+cat+"/tags/?q=2022"+" "+tags+"&order="+order} class="l">2022年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2021"+" "+tags+"&order="+order} class="l">2021年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2020"+" "+tags+"&order="+order} class="l">2020年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2019"+" "+tags+"&order="+order} class="l">2019年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2018"+" "+tags+"&order="+order} class="l">2018年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2017"+" "+tags+"&order="+order} class="l">2017年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2016"+" "+tags+"&order="+order} class="l">2016年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2015"+" "+tags+"&order="+order} class="l">2015年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2014"+" "+tags+"&order="+order} class="l">2014年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2013"+" "+tags+"&order="+order} class="l">2013年</a></li>
     <li id="pastAirTime"><a href="javascript:void(0)" class="l">往年们</a></li>
 </ul>                  
           
@@ -284,7 +288,7 @@ class TagSearch extends React.Component{
       tag_cloud.map(function(tag, index){
         return(
           <li>
-            <a href={"/"+cat +"/tags/?q="+tags+" " +tag[0]} className="l">{tag[0]}<small className="grey">({tag[1]})</small> &nbsp;</a>
+            <a href={"/"+cat +"/tags/?q="+tags+" " +tag[0]+"&order="+order} className="l">{tag[0]}<small className="grey">({tag[1]})</small> &nbsp;</a>
           </li>
         )
       })

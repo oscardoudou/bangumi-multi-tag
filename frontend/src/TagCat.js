@@ -118,7 +118,7 @@ class TagCat extends React.Component{
                         <option value={3}>音乐</option>
                         <option value={6}>三次元</option>		
                       </select>  */}
-                      <input type="text" name="q" size="20" className="inputtext" />
+                      <input type="text" name="q" size="20" placeholder="使用空格隔开" className="inputtext" />
                       <div className="search">
                         <input type="submit" value="搜索" className="btnPink" />
                       </div>
