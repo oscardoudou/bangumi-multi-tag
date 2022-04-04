@@ -203,19 +203,19 @@ class TagSearch extends React.Component{
             
                   <div id="columnSubjectBrowserB" class="column">	
     <div class="sideInner">
-        <h2 class="subtitle">标签搜索</h2>
+        <h2 class="subtitle">{catName+"标签搜索"}</h2>
         <ul class="grouped clearit">
             <li>
-            	<form id="tagSearch" name="tagSearch" action="/search/tag" method="POST">
+            	<form id="tagSearch" name="tagSearch" action={"/"+cat+"/tags/?q="} method="GET">
             	<div class="inner clearit">
-            		<select name="cat" id="siteSearchSelect" class="form">
+            		{/* <select name="cat" id="siteSearchSelect" class="form">
             		<option value="2"  selected="selected">动画</option>
             		<option value="1" >书籍</option>
             		<option value="4" >游戏</option>
             		<option value="3" >音乐</option>
             		<option value="6" >三次元</option>		
-            		</select> 
-            	    <input type="text" name="search_text" size="19" class="inputtext" />
+            		</select>  */}
+            	    <input type="text" name="q" size="20" class="inputtext" />
             	    <div class="search">
                 	    <input type="submit" value="搜索" class="btnPink" />
             	    </div>
@@ -224,28 +224,57 @@ class TagSearch extends React.Component{
             </li>
         </ul>
     
-        <h2 class="subtitle">标签</h2>
+        <h2 class="subtitle">标签类别</h2>
         <ul class="grouped clearit">
-            <li><a href="/anime/tag/%E9%87%8C%E7%95%AA" class="l focus"><span>动画</span></a></li>
-            <li><a href="/book/tag/%E9%87%8C%E7%95%AA" class="l"><span>书籍</span></a></li>
-            <li><a href="/music/tag/%E9%87%8C%E7%95%AA" class="l"><span>音乐</span></a></li>
-            <li><a href="/game/tag/%E9%87%8C%E7%95%AA" class="l"><span>游戏</span></a></li>
-            <li><a href="/real/tag/%E9%87%8C%E7%95%AA" class="l"><span>三次元</span></a></li>
+            <li>{
+              cat === "anime" ?
+              <a href={"/anime/tags/?q="+tags} class="l focus"><span>动画</span></a> :
+              <a href={"/anime/tags/?q="+tags} class="l"><span>动画</span></a>
+              }
+            </li>
+            <li>
+              {
+              cat === "book" ?
+              <a href={"/book/tags/?q="+tags} class="l focus"><span>书籍</span></a> :
+              <a href={"/book/tags/?q="+tags} class="l"><span>书籍</span></a>
+              }
+            </li>
+            <li>
+              {
+              cat === "music" ?
+              <a href={"/music/tags/?q="+tags} class="l focus"><span>音乐</span></a> :
+              <a href={"/music/tags/?q="+tags} class="l"><span>音乐</span></a>
+              }
+            </li>
+            <li>
+              {
+              cat === "game" ?
+              <a href={"/game/tags/?q="+tags} class="l focus"><span>游戏</span></a> :
+              <a href={"/game/tags/?q="+tags} class="l"><span>游戏</span></a>
+              }
+            </li>
+            <li>
+              {
+              cat === "real" ?
+              <a href={"/real/tags/?q="+tags} class="l focus"><span>三次元</span></a> :
+              <a href={"/real/tags/?q="+tags} class="l"><span>三次元</span></a>
+              }
+            </li>
         </ul>
     
         <h2 class="subtitle">时间</h2>
 <ul id="airTimeMenu" class="grouped clearit">
     <li id="futureAirTime"><a href="javascript:void(0)" class="l">来年们</a></li>
-    <li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2022" class="l">2022年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2021" class="l">2021年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2020" class="l">2020年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2019" class="l">2019年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2018" class="l">2018年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2017" class="l">2017年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2016" class="l">2016年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2015" class="l">2015年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2014" class="l">2014年</a></li>
-<li class="airYear"><a href="/anime/tag/%E9%87%8C%E7%95%AA/airtime/2013" class="l">2013年</a></li>
+    <li class="airYear"><a href={"/"+cat+"/tags/?q=2022"+" "+tags} class="l">2022年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2021"+" "+tags} class="l">2021年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2020"+" "+tags} class="l">2020年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2019"+" "+tags} class="l">2019年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2018"+" "+tags} class="l">2018年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2017"+" "+tags} class="l">2017年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2016"+" "+tags} class="l">2016年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2015"+" "+tags} class="l">2015年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2014"+" "+tags} class="l">2014年</a></li>
+<li class="airYear"><a href={"/"+cat+"/tags/?q=2013"+" "+tags} class="l">2013年</a></li>
     <li id="pastAirTime"><a href="javascript:void(0)" class="l">往年们</a></li>
 </ul>                  
           
@@ -263,8 +292,8 @@ class TagSearch extends React.Component{
 </ul>
         <h2 class="subtitle">更多</h2> 
         <ul class="grouped clearit">
-        <li><a href="/anime/tag" class="l">浏览全部动画标签</a></li>
-        <li><a href="/anime/browser" class="l">浏览全部动画</a></li>        
+        <li><a href={"/"+cat+"/tag"} class="l">{"浏览全部"+catName+"标签"}</a></li>
+        <li><a href={"//bangumi.tv/"+cat+"/browser"} class="l">{"浏览全部"+catName}</a></li>        
         </ul>
     </div>   	
 

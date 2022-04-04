@@ -44,7 +44,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
                     tag_cloud[tag['tag_name']] += 1
                 else:
                     tag_cloud[tag['tag_name']] = 1
-        sorted_tag_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)[:10]
+        sorted_tag_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)[:20]
         response = self.get_paginated_response({
             'subjects': subjects,
             'tag_cloud': sorted_tag_cloud,

@@ -108,23 +108,24 @@ class TagCat extends React.Component{
                 </div></div>
               </div>
               <div id="columnB" className="column"><div className="SidePanel png_bg" align="left">
-                  <h2>标签搜索</h2>
-                  <form id="tagSearch" name="tagSearch" action="/search/tag" method="POST">
+                  <h2>{catName+"标签搜索"}</h2>
+                  <form id="tagSearch" name="tagSearch" action={"/"+cat+"/tags/?q="} method="GET">
                     <div className="inner clearit">
-                      <select name="cat" id="siteSearchSelect" className="form">
+                      {/* <select name="cat" id="siteSearchSelect" className="form">
                         <option value={2} selected="selected">动画</option>
                         <option value={1}>书籍</option>
                         <option value={4}>游戏</option>
                         <option value={3}>音乐</option>
                         <option value={6}>三次元</option>		
-                      </select> 
-                      <input type="text" name="search_text" size={19} className="inputtext" />
+                      </select>  */}
+                      <input type="text" name="q" size="20" className="inputtext" />
                       <div className="search">
-                        <input type="submit" defaultValue="搜索" className="btnPink" />
+                        <input type="submit" value="搜索" className="btnPink" />
                       </div>
                     </div>
                   </form>
-                </div><div className="SidePanelLow png_bg">
+                </div>
+                {/* <div className="SidePanelLow png_bg">
                   <h2>分类浏览</h2>
                   <div className="innerWrapper">
                     <ul className="cata4c clearit">
@@ -136,29 +137,29 @@ class TagCat extends React.Component{
                       <li><a href="/anime/browser/misc" className="l ">其他</a></li>
                     </ul>
                   </div>
-                </div>
+                </div> */}
                 <div className="SidePanelLow png_bg">
                   <h2>时间浏览</h2>
                   <div className="innerWrapper">
                     <ul id="airTimeMenu" className="cata4c clearit">
                       <li id="futureAirTime"><a href="#" className="l">来年们</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2022" className="l">2022年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2021" className="l">2021年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2020" className="l">2020年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2019" className="l">2019年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2018" className="l">2018年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2017" className="l">2017年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2016" className="l">2016年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2015" className="l">2015年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2014" className="l">2014年</a></li>
-                      <li className="airYear"><a href="/anime/browser/airtime/2013" className="l">2013年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2022"} className="l">2022年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2021"} className="l">2021年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2020"} className="l">2020年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2019"} className="l">2019年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2018"} className="l">2018年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2017"} className="l">2017年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2016"} className="l">2016年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2015"} className="l">2015年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2014"} className="l">2014年</a></li>
+                      <li className="airYear"><a href={"/"+cat+"/tags/?q=2013"} className="l">2013年</a></li>
                       <li id="pastAirTime"><a href="#" className="l">往年们</a></li>
                     </ul>
                   </div>
                 </div>
                 <div className="menu_inner" align="left">
-                  <a href="/tag" className="l">浏览热门标签</a><br />
-                  <a href="/anime" className="l">返回动画频道</a>
+                  {/* <a href="//bangumi.tv/tag" className="l">浏览热门标签</a><br /> */}
+                  <a href={"//bangumi.tv/"+cat} className="l">{"返回"+catName+"频道"}</a>
                 </div>
               </div>
             </div>

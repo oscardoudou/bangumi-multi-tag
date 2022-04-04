@@ -10,22 +10,26 @@
 - [X] get picture url for each subject
 - [X] pagination section basic
 ### frontend
-- [ ] input on enter key not working
+- [X] make trivial link working properly or redirect to bgm
+- [ ] pagination input on enter key not working
 - [ ] add frontend dev steps to devlog
 - [ ] refactor front end(split into multiple components, reusable template)
 - [ ] tag_cloud on the side(reapply same tag cause error, grey out applied tags)
 - [ ] sorting on options 
 - [ ] what to render on empty search result
+- [ ] search bar with current tags prepoluated
+- [ ] dark theme css
 ### backend 
 - [ ] add sort option for api
 - [ ] check duplicate tags in url in case manual input in url
 - [ ] probably shouldn't return extra applied property along with tag_cloud 
 - [ ] add unit test
+- [ ] year tag sorting result is inaccurate due wrongly tagged subjects, required query against subject meta data instead of tag
 ### ops
 - [X] django with gunicorn config
 - [X] collect static file for django api page
-- [ ] install nginx
-- [ ] support https so url could redirect to bgm
+- [X] install nginx
+- [X] support https so url could redirect to bgm
 ### Prerequisite
 Download latest archive data
 ```shell
