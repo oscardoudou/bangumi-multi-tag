@@ -18,7 +18,7 @@
 - [ ] sorting on options 
 - [ ] what to render on empty search result
 - [ ] search bar with current tags prepoluated
-- [ ] dark theme css
+- [X] dark theme css
 ### backend 
 - [ ] add sort option for api
 - [ ] check duplicate tags in url in case manual input in url
