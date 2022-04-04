@@ -1,4 +1,4 @@
-from django.db.models import Prefetch, Count
+from django.db.models import Prefetch, Count, F
 from rest_framework import viewsets
 from subjects.api.serializers import SubjectSerializer
 from subjects.models import Subject, Marking
@@ -24,8 +24,14 @@ class SubjectViewSet(viewsets.GenericViewSet):
         subjects = Subject.objects.filter(cat=cat, tags__name__in=tags).annotate(
             cnt=Count('id')
         ).filter(cnt=len(tags))
+        print(request.query_params.keys)
+        ordered_subjects = self._get_ordered_queryset(subjects,
+                                                      request,
+                                                      'order',
+                                                      '-votes',
+          ['-release_date', 'ranking', '-votes', '-rating', 'release_date', '-ranking', 'votes', 'rating', ])
         # use prefetch_related and nested selected_related to avoid N+1 query
-        page = self.paginate_queryset(subjects.prefetch_related(
+        page = self.paginate_queryset(ordered_subjects.prefetch_related(
             Prefetch(
                 'marking_set',
                 queryset=Marking.objects.select_related('tag')
@@ -59,3 +65,16 @@ class SubjectViewSet(viewsets.GenericViewSet):
         )
         return response
 
+    def _get_ordered_queryset(self, queryset, request, order_key, default_key, order_options):
+        order = request.query_params.get(order_key)
+        if order is None or order not in order_options:
+            if default_key[0] == '-':
+                ordered_queryset = queryset.order_by(F(default_key[1:]).desc(nulls_last=True))
+            else:
+                ordered_queryset = queryset.order_by(F(default_key).asc(nulls_last=True))
+        else:
+            if order[0] == '-':
+                ordered_queryset = queryset.order_by(F(order[1:]).desc(nulls_last=True))
+            else:
+                ordered_queryset = queryset.order_by(F(order).asc(nulls_last=True))
+        return ordered_queryset
