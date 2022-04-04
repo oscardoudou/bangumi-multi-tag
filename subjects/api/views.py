@@ -24,7 +24,6 @@ class SubjectViewSet(viewsets.GenericViewSet):
         subjects = Subject.objects.filter(cat=cat, tags__name__in=tags).annotate(
             cnt=Count('id')
         ).filter(cnt=len(tags))
-        print(request.query_params.keys)
         ordered_subjects = self._get_ordered_queryset(subjects,
                                                       request,
                                                       'order',

@@ -135,6 +135,32 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'frontend/build/static')
 ]
 
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'file': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': '/home/yz/django/debug.log',
+        },
+    },
+    'loggers': {
+            'django.db.backends': {
+                'level': 'DEBUG',
+                'handlers': ['file'],
+                'propagate': False,
+            },
+            'tags': {
+                'level': 'DEBUG',
+                'handlers': ['file'],
+            },
+            'subjects': {
+                'level': 'DEBUG',
+                'handlers': ['file'],
+            },
+        }
+}
 
 try:
     from .local_settings import *
