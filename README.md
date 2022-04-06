@@ -188,11 +188,52 @@ gunicorn --bind cityhunter.me:8000 bgm.wsgi:application
 ```
 
 ### https
-#### local(not integrated with local nginx yet)
+#### local without integrated with nginx
 [require django_extension](https://timonweb.com/django/https-django-development-server-ssl-certificate/)
 ```shell
 ./manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem
 ```
+#### local with nginx and gunicorn
+```shell
+cp /vagrant/key.pem /etc/nginx/conf.d
+cp /vagrant/cert.pem /etc/nginx/conf.d
+```
+```text
+server {
+  charset utf-8;
+  listen       443  default ssl;
+  ssl on;
+  ssl_certificate     /etc/nginx/conf.d/cert.pem;
+  ssl_certificate_key /etc/nginx/conf.d/key.pem;
+  server_name 192.168.33.10;  # 改成你的 IP
+
+  location /static {
+    alias /vagrant/static;
+  }
+
+  location /media {
+    alias /vagrant/media;
+  }
+  location / {
+    proxy_set_header Host $host;
+    proxy_pass http://192.168.33.10:8000;  # 改成你的 IP
+  }
+}
+server {
+    if ($host = 192.168.33.10) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+  listen 80;
+  server_name 192.168.33.10;
+    return 404; # managed by Certbot
+
+}
+```
+```shell
+gunicorn --bind 192.168.33.10:8000 bgm.wsgi:application
+```
+
 #### server
 [use certbot to communicate with Let's Encrypted server to request a certificate for your domain](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-18-04)
 
