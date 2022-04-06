@@ -136,30 +136,49 @@ STATICFILES_DIRS = [
 ]
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'file': {
-            'level': 'DEBUG',
-            'class': 'logging.FileHandler',
-            'filename': '/home/yz/django/debug.log',
+    "version": 1,
+    "disable_existing_loggers": False,
+    # if level is DEBUG for root, then log for utils.decorator would be present
+    # even without utils logger below
+    # as handler itself now is DEBUG, which means no restriction on log level
+    # but if handler itself is INFO then, only log >= INFO would survive
+    "root": {"level": "INFO", "handlers": ["file"]},
+    "handlers": {
+        "file": {
+            "level": "DEBUG",
+            "class": "logging.FileHandler",
+            "filename": "/home/yz/django/bangumi-multi-tag/app.log",
+            "formatter": "app",
         },
     },
-    'loggers': {
-            'django.db.backends': {
-                'level': 'DEBUG',
-                'handlers': ['file'],
-                'propagate': False,
-            },
-            'tags': {
-                'level': 'DEBUG',
-                'handlers': ['file'],
-            },
-            'subjects': {
-                'level': 'DEBUG',
-                'handlers': ['file'],
-            },
+    # mean to override the global logging rule set by root
+    "loggers": {
+        "django": {
+            "handlers": ["file"],
+            "level": "INFO",
+            # avoid same message logged by root/parent as well
+            "propagate": True
+        },
+        # 'utils': {
+        #     'level': 'DEBUG',
+        #     'handlers': ['file'],
+        #     'propagate': False
+        # },
+        'gunicorn': {
+            'level': 'INFO',
+            'handlers': ['file'],
+            'propagate': False
         }
+    },
+    "formatters": {
+        "app": {
+            "format": (
+                u"%(asctime)s [%(levelname)-8s] "
+                "(%(module)s.%(funcName)s:%(lineno)d) %(message)s"
+            ),
+            "datefmt": "%Y-%m-%d %H:%M:%S",
+        },
+    },
 }
 
 try:

@@ -56,8 +56,9 @@ class SubjectViewSet(viewsets.GenericViewSet):
         })
         t_end = time.time()
 
-        logger.debug(
-            'query took {}, ser took {}, tag_cloud took {}, total {}'.format(
+        logger.info(
+            'query for tags {} took {}, ser took {}, tag_cloud took {}, total {}'.format(
+                tags,
                 t_query_end - t_start, t_ser_end - t_query_end,
                 t_end - t_ser_end,
                 t_end - t_start)

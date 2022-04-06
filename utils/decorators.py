@@ -27,7 +27,7 @@ def required_params(method='GET', params=None):
                 if required_param not in data
             ]
 
-            logger.debug('provide_params: {}'.format(list(data.keys())))
+            logger.debug('provided_params: {}'.format(list(data.keys())))
             logger.debug('missing_params: {}'.format(missing_params))
 
             if missing_params:

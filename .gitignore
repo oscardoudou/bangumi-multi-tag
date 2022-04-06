@@ -1,6 +1,6 @@
 *.pem
 static/
-local_settings.*
+local_settings.py
 Terminal Saved Output
 *.bak
 *.txt
