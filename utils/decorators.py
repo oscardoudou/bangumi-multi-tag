@@ -1,4 +1,6 @@
 from functools import wraps
+
+from rest_framework import status
 from rest_framework.response import Response
 import logging
 
@@ -31,9 +33,11 @@ def required_params(method='GET', params=None):
             logger.debug('missing_params: {}'.format(missing_params))
 
             if missing_params:
+                params_str = ','.join(missing_params)
                 response = Response({
-                    'message': 'missing {} in request'.format(','.join(missing_params))
-                })
+                    'message': 'missing {} in request'.format(params_str),
+                    'success': False,
+                }, status=status.HTTP_400_BAD_REQUEST)
             else:
                 response = view_func(instance, request, *args, **kwargs)
 

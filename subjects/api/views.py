@@ -1,13 +1,19 @@
 from django.db.models import Prefetch, Count, F
-from rest_framework import viewsets
+from rest_framework import viewsets, status
+from rest_framework.response import Response
 from subjects.api.serializers import SubjectSerializer
 from subjects.models import Subject, Marking
+from tags.models import Category
 from utils.decorators import required_params
 from utils.paginations import CustomPagination
 import logging
 import time
 
 logger = logging.getLogger(__name__)
+order_options = ['-release_date', 'ranking', '-votes', '-rating',
+                 'release_date', '-ranking', 'votes', 'rating', ]
+cat_choices = [t[0] for t in Category.choices]
+
 
 class SubjectViewSet(viewsets.GenericViewSet):
     queryset = Subject.objects.all()
@@ -17,9 +23,18 @@ class SubjectViewSet(viewsets.GenericViewSet):
     def list(self, request):
         tags = request.query_params['tags'].split()
         cat = request.query_params['cat']
-        # instances = self.queryset.filter(Q(tags__name=tags[0]) & Q(tags__name=tags[1]))
+        if len(tags) == 0:
+            return Response({
+                'message': 'tags can not be empty',
+                'success': False,
+            }, status=status.HTTP_400_BAD_REQUEST)
+        if int(cat) not in cat_choices:
+            return Response({
+                'message': 'cat is not one of valid cat: {}'.format(cat_choices),
+                'success': False,
+            }, status=status.HTTP_400_BAD_REQUEST)
+
         t_start = time.time()
-        # subjects = self.queryset.filter(cat=cat, tags__name=tags[0]).filter(tags__name=tags[1]).filter(tags__name=tags[2])
         # todo not sure count is a good way, but this require uniq on marking table
         subjects = Subject.objects.filter(cat=cat, tags__name__in=tags).annotate(
             cnt=Count('id')
@@ -28,7 +43,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
                                                       request,
                                                       'order',
                                                       '-votes',
-          ['-release_date', 'ranking', '-votes', '-rating', 'release_date', '-ranking', 'votes', 'rating', ])
+                                                      order_options)
         # use prefetch_related and nested selected_related to avoid N+1 query
         page = self.paginate_queryset(ordered_subjects.prefetch_related(
             Prefetch(
