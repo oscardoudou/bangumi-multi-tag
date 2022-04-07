@@ -15,7 +15,7 @@
 - [ ] add frontend dev steps to devlog
 - [ ] refactor front end(split into multiple components, reusable template)
 - [ ] tag_cloud on the side(reapply same tag cause error, grey out applied tags)
-- [ ] sorting on options 
+- [X] sorting on options 
 - [ ] what to render on empty search result
 - [ ] search bar with current tags prepoluated
 - [ ] focus when select a ordering
@@ -23,7 +23,7 @@
 - [X] dark theme css
 ### backend 
 - [ ] index for ordering
-- [ ] add sort option for api
+- [X] add sort option for api
 - [ ] check duplicate tags in url in case manual input in url
 - [ ] probably shouldn't return extra applied property along with tag_cloud 
 - [ ] add unit test

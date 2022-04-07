@@ -18,14 +18,14 @@ class Subject(models.Model):
     name_cn = models.TextField(null=True)
     release_date = models.DateTimeField(null=True)
     ranking = models.IntegerField(null=True)
-    votes = models.IntegerField()
+    votes = models.IntegerField(null=True, default=0)
     rating = models.FloatField(null=True)
     tags = models.ManyToManyField(Tag, through='Marking')
     img_url = models.TextField(null=True)
 
     @property
     def __represent__(self):
-        return '{} {}'.format(self.cat, self.id)
+        return '{}-{} {}'.format(self.get_cat_display(), self.id, self.name)
 
     def __str__(self):
         return '{}-{} {} released_at {} ranks {} with rating {} from {} votes'.format(
