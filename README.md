@@ -21,15 +21,13 @@
 - [ ] focus when select a ordering
 - [ ] double click reverse ordering
 - [X] dark theme css
-### backend 
-- [ ] index for ordering
+### backend
 - [X] add sort option for api
 - [ ] check duplicate tags in url in case manual input in url
 - [ ] probably shouldn't return extra applied property along with tag_cloud 
-- [ ] add unit test
+- [X] add unit test
 - [ ] year tag sorting result is inaccurate due wrongly tagged subjects, required query against subject meta data instead of tag
 ### ops
-- [ ] migration for new ordering indexes
 - [X] django with gunicorn config
 - [X] collect static file for django api page
 - [X] install nginx

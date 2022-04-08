@@ -25,6 +25,12 @@ LOGGING = {
             # avoid same message logged by root/parent as well
             "propagate": True
         },
+        "django.db.backends": {
+            "handlers": ["file"],
+            "level": "DEBUG",
+            # avoid same message logged by root/parent as well
+            "propagate": False
+        },
         # 'utils': {
         #     'level': 'DEBUG',
         #     'handlers': ['file'],
