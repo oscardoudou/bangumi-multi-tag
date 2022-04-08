@@ -1,31 +1,18 @@
-import random
-
-from django.test import TestCase as DjangoTestCase
-from rest_framework.test import APIClient
-
-from subjects.models import Subject, Marking
-from tags.models import Tag
+from testing.testcases import TestCase
+from utils.redis_client import RedisClient
 
 
-class TestCase(DjangoTestCase):
-    @property
-    def anonymous_client(self):
-        if hasattr(self, '_anonymous_client'):
-            return self._anonymous_client
-        self._anonymous_client = APIClient()
-        return self._anonymous_client
+class UtilsTest(TestCase):
+    def setUp(self):
+        self.clear_cache()
 
-    def create_subject(self, cat, name=None):
-        if name is None:
-            name = 'default subject name'
-        return Subject.objects.create(cat=cat, name=name)
+    def test_redis_client(self):
+        conn = RedisClient.get_connection()
+        conn.lpush('redis_key', 1)
+        conn.lpush('redis_key', 2)
+        cached_raw_list = conn.lrange('redis_key', 0, -1)
+        self.assertEqual(cached_raw_list, [b'2', b'1'])
 
-    def create_tag(self, cat, name=None):
-        if name is None:
-            name = 'default tag name'
-        return Tag.objects.create(cat=cat, name=name)
-
-    def create_marking(self, subject, tag, count=None):
-        if count is None:
-            count = random.randint(1,10)
-        return Marking.objects.create(subject=subject, tag=tag, count=count)
+        RedisClient.clear()
+        cached_raw_list = conn.lrange('redis_key', 0, -1)
+        self.assertEqual(cached_raw_list, [])

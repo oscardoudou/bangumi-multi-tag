@@ -18,6 +18,7 @@ sudo apt-get install tree
 #sudo DEBIAN_FRONTEND=noninteractivate apt-get install -y mysql-server
 #sudo apt-get install -y libmysqlclient-dev
 
+# postgres 
 sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
 wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
 sudo apt-get update
@@ -29,6 +30,12 @@ sudo apt-get install -y nodejs
 
 # nginx web server
 sudo apt-get install -y nginx
+
+# redis
+curl -fsSL https://packages.redis.io/gpg | sudo gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/redis.list
+sudo apt-get update
+sudo apt-get install -y redis
 
 if [ ! -f "/usr/bin/pip" ]; then
   sudo apt-get install -y python3-pip

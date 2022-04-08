@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.1/ref/settings/
 """
 import os
+import sys
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,6 +25,7 @@ SECRET_KEY = 'i-uvu_hl(@gvb)39ejm1**3%%g@-p=m8e)%&sy&2l=eans5$e2'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
+TESTING = ((" ".join(sys.argv)).find('manage.py test') != -1)
 
 ALLOWED_HOSTS = ['*']
 
@@ -180,6 +182,15 @@ LOGGING = {
         },
     },
 }
+
+
+# Redis
+# see provision.sh and requirments.txt
+REDIS_HOST = '127.0.0.1'
+REDIS_PORT = 6379
+REDIS_DB = 0 if TESTING else 1
+REDIS_KEY_EXPIRE_TIME = 7 * 86400 # 7 days in seconds
+REDIS_LIST_SIZE_LIMIT = 100 if not TESTING else 4
 
 try:
     from .local_settings import *

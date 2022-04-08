@@ -1,6 +1,6 @@
 from subjects.api.serializers import MarkingSerializer
 from subjects.api.views import cat_choices
-from utils.tests import TestCase
+from testing.testcases import TestCase
 
 SUBJECT_LIST_URL = '/api/subjects/?{}'
 
