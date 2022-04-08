@@ -13,11 +13,7 @@ function Header(props){
             <div id="menuNeue">
               <ul id="navMenuNeue" className="clearit">
                 <li>
-                  {
-                      cat === 'anime' ?
-                      <a href="//bangumi.tv/anime" className="focus chl anime"><span>动画</span></a> :
-                      <a href="//bangumi.tv/anime" className="top chl anime"><span>动画</span></a>
-                  }
+                  {<a href="//bangumi.tv/anime" className={(cat === "anime" ? "focus" : "top") + " chl anime"}><span>动画</span></a> }
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="//bangumi.tv/anime/chart" className="nav">排行榜</a></li>
@@ -28,11 +24,7 @@ function Header(props){
                   </ul>
                 </li>
                 <li>
-                  {
-                    cat === 'book' ?
-                    <a href="//bangumi.tv/book" className="focus chl"><span>书籍</span></a> :
-                    <a href="//bangumi.tv/book" className="top chl"><span>书籍</span></a>
-                  }
+                  {<a href="//bangumi.tv/book" className={(cat === "book" ? "focus" : "top") + " chl"}><span>书籍</span></a>}
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="//bangumi.tv/book/chart" className="nav">排行榜</a></li>
@@ -42,11 +34,7 @@ function Header(props){
                   </ul>
                 </li>
                 <li>
-                  {
-                  cat === 'music' ?
-                  <a href="//bangumi.tv/music" className="focus chl"><span>音乐</span></a> :
-                  <a href="//bangumi.tv/music" className="top chl"><span>音乐</span></a>
-                  }
+                  {<a href="//bangumi.tv/music" className={(cat === "music" ? "focus" : "top") + " chl"}><span>音乐</span></a>}
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="//bangumi.tv/music/chart" className="nav">排行榜</a></li>
@@ -56,11 +44,7 @@ function Header(props){
                   </ul>
                 </li>
                 <li>
-                  {
-                    cat === 'game' ? 
-                    <a href="//bangumi.tv/game" className="focus chl"><span>游戏</span></a> : 
-                    <a href="//bangumi.tv/game" className="top chl"><span>游戏</span></a>
-                  }
+                  {<a href="//bangumi.tv/game" className={(cat === "game" ? "focus" : "top") +" chl"}><span>游戏</span></a>}
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="//bangumi.tv/game/chart" className="nav">排行榜</a></li>
@@ -70,11 +54,7 @@ function Header(props){
                   </ul>
                 </li>
                 <li>
-                  {
-                    cat === 'real' ?
-                    <a href="//bangumi.tv/real" className="focus chl real"><span>三次元</span></a> : 
-                    <a href="//bangumi.tv/real" className="top chl real"><span>三次元</span></a>
-                  }
+                  {<a href="//bangumi.tv/real" className={(cat === "real" ? "focus" : "top") +" chl real"}><span>三次元</span></a>}
                   <div className="clear" />
                   <ul className="clearit">
                     <li><a href="//bangumi.tv/real/chart" className="nav">排行榜</a></li>

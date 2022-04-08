@@ -24,9 +24,10 @@
 ### backend
 - [X] add sort option for api
 - [ ] check duplicate tags in url in case manual input in url
+- [ ] empty tags search if year present
 - [ ] probably shouldn't return extra applied property along with tag_cloud 
 - [X] add unit test
-- [ ] year tag sorting result is inaccurate due wrongly tagged subjects, required query against subject meta data instead of tag
+- [X] year tag sorting result is inaccurate due wrongly tagged subjects, required query against subject meta data instead of tag
 ### ops
 - [X] django with gunicorn config
 - [X] collect static file for django api page

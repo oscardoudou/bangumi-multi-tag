@@ -34,9 +34,12 @@ class SubjectViewSet(viewsets.GenericViewSet):
                 'success': False,
             }, status=status.HTTP_400_BAD_REQUEST)
 
+        if 'year' in request.query_params and request.query_params['year'].isdigit():
+            self.queryset = self.queryset.filter(release_date__year=request.query_params['year'])
+
         t_start = time.time()
         # todo not sure count is a good way, but this require uniq on marking table
-        subjects = Subject.objects.filter(cat=cat, tags__name__in=tags).annotate(
+        subjects = self.queryset.filter(cat=cat, tags__name__in=tags).annotate(
             cnt=Count('id')
         ).filter(cnt=len(tags))
         ordered_subjects = self._get_ordered_queryset(subjects,
@@ -56,15 +59,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
         subjects = SubjectSerializer(page, many=True).data
         t_ser_end = time.time()
 
-        tag_cloud = {}
-        for subject in subjects:
-            for tag in subject['tags']:
-                # tag_cloud[tag['tag_name']] += 1
-                if tag['tag_name'] in tag_cloud:
-                    tag_cloud[tag['tag_name']] += 1
-                else:
-                    tag_cloud[tag['tag_name']] = 1
-        sorted_tag_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)[:20]
+        sorted_tag_cloud = self._get_tag_cloud(subjects)
         response = self.get_paginated_response({
             'subjects': subjects,
             'tag_cloud': sorted_tag_cloud,
@@ -93,3 +88,14 @@ class SubjectViewSet(viewsets.GenericViewSet):
             else:
                 ordered_queryset = queryset.order_by(F(order).asc(nulls_last=True))
         return ordered_queryset
+
+    def _get_tag_cloud(self, subjects):
+        tag_cloud = {}
+        for subject in subjects:
+            for tag in subject['tags']:
+                # tag_cloud[tag['tag_name']] += 1
+                if tag['tag_name'] in tag_cloud:
+                    tag_cloud[tag['tag_name']] += 1
+                else:
+                    tag_cloud[tag['tag_name']] = 1
+        return sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)[:20]

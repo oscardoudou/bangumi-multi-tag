@@ -138,7 +138,7 @@ class TagCat extends React.Component{
                     </ul>
                   </div>
                 </div> */}
-                <div className="SidePanelLow png_bg">
+                {/* <div className="SidePanelLow png_bg">
                   <h2>时间浏览</h2>
                   <div className="innerWrapper">
                     <ul id="airTimeMenu" className="cata4c clearit">
@@ -156,7 +156,7 @@ class TagCat extends React.Component{
                       <li id="pastAirTime"><a href="#" className="l">往年们</a></li>
                     </ul>
                   </div>
-                </div>
+                </div> */}
                 <div className="menu_inner" align="left">
                   {/* <a href="//bangumi.tv/tag" className="l">浏览热门标签</a><br /> */}
                   <a href={"//bangumi.tv/"+cat} className="l">{"返回"+catName+"频道"}</a>
