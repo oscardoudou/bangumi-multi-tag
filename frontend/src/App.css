@@ -54,6 +54,7 @@ h2.subtitle{font-weight:300;font-size:18px;padding:0 5px 0 0;line-height:140%;co
 #columnSubjectBrowserB ul.grouped li a{display:block;padding:2px 5px;}
 #columnSubjectBrowserB ul.grouped li a:hover,#columnSubjectBrowserB ul.grouped li a.focus{background:#F09199;color:#FFF;text-decoration:none;-moz-border-radius:5px;-webkit-border-radius:5px;border-radius:5px;}
 #columnSubjectBrowserB ul#airTimeMenu li{font-size:11px;width:50px;}
+#browserTools a.l:hover, #browserTools a.l.focus{background:#F09199;color:#FFF;text-decoration:none;-moz-border-radius:5px;-webkit-border-radius:5px;border-radius:5px;}
 #menuNeue{width:980px;margin:0 auto;padding:0;text-align:center;}
 #navMenuNeue li{float:left;}
 #navMenuNeue li a.top,#navMenuNeue li a.focus,#navMenuNeue li a.top_lite{display:block;font-size:14px;font-weight:bold;text-align:center;text-shadow:1px 1px #eee;float:left;padding:0 15px;line-height:35px;color:#777;}

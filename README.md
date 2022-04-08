@@ -18,7 +18,7 @@
 - [X] sorting on options 
 - [ ] what to render on empty search result
 - [ ] search bar with current tags prepoluated
-- [ ] focus when select a ordering
+- [X] focus when select a ordering
 - [ ] double click reverse ordering
 - [X] dark theme css
 ### backend

@@ -99,16 +99,16 @@ class TagSearch extends React.Component{
                 <div id="columnSubjectBrowserA" className="column">
                   <div id="browserTools" className="clearit">
                     <a href={"/"+cat+"/tags/?q="+tags+"&order=ranking"+year}
-                       className="l">按排名排序</a>
+                       className={"l " + (order==="ranking" ? "focus" : "")}>按排名排序</a>
                         ·
                     <a href={"/"+cat+"/tags/?q="+tags+"&order=-release_date"+year}
-                      className="l">按日期排序</a>
+                      className={"l " + (order==="-release_date" ? "focus" : "")}>按日期排序</a>
                          · 
                     <a href={"/"+cat+"/tags/?q="+tags+"&order=-rating"+year}
-                      className="l">按评分排序</a>
+                      className={"l " + (order==="-rating" ? "focus" : "")}>按评分排序</a>
                        · 
                     <a href={"/"+cat+"/tags/?q="+tags+"&order=-votes"+year}
-                      className="l">按评价数排序</a>                      
+                      className={"l " + (order==="-votes" ? "focus" : "")}>按评价数排序</a>                      
                     <ul id="browserTypeSelector" className="browserTypeSelector">
                       <li><a href="#"
                              id="list_selector"><span>精简</span></a></li>
