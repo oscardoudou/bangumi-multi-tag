@@ -292,3 +292,11 @@ npm run build
 cd ..
 ./manage.py collectstatic
 ```
+
+
+### cron
+should write to files, currently both FEEDS and ITEM_PIPELINS take effect  
+ideally should do one more thing than BangumiScraperPipeline, namely update DB
+```shell
+python cron/update.py 
+```
