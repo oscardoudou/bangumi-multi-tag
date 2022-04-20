@@ -23,8 +23,11 @@ class Spider(SubjectSpider):
     name = 'subjectUpdate'
     cookie = getCookie()
 
+    def __init__(self, subject=None):
+        self.subject = subject
+
     def start_requests(self):
-        urls = ['https://bangumi.tv/subject/70255']
+        urls = ['https://bangumi.tv/subject/{}'.format(self.subject)]
 
         for url in urls:
             yield scrapy.Request(url=url, headers=HEADERS, cookies=self.cookie,
@@ -66,11 +69,9 @@ process = CrawlerProcess(settings={
     'ROBOTSTXT_OBEY': False,
     'LOG_FILE': 'log.txt',
     'LOG_LEVEL': 'INFO',
-    'ITEM_PIPELINES' : {
+    'ITEM_PIPELINES': {
         'cron.pipelines.BangumiUpdateScraperPipeline': 300,
         # 'bangumi_scraper.pipelines.BangumiScraperPipeline': 300
     },
 })
 
-process.crawl(Spider)
-process.start()

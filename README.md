@@ -297,6 +297,21 @@ cd ..
 ### cron
 should write to files, currently both FEEDS and ITEM_PIPELINS take effect  
 ideally should do one more thing than BangumiScraperPipeline, namely update DB
+
+migrate subject(marking) schema change
+
+append following to end of cron/update.py then 
+```python
+process.crawl(Spider, subject=12345)
+process.start()
+```
 ```shell
 python cron/update.py 
+```
+should see db refreshed with latest data on bangumi
+notice old data would persist
+```postgresql
+select t.name, m.count 
+from subjects_marking m, tags_tag t 
+where subject_id = 12345 and m.tag_id = t.id;
 ```

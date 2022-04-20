@@ -5,7 +5,10 @@ from tags.models import Tag, Category
 class Marking(models.Model):
     subject = models.ForeignKey("subjects.Subject", on_delete=models.SET_NULL, null=True)
     tag = models.ForeignKey("tags.Tag", on_delete=models.SET_NULL, null=True)
-    count = models.IntegerField()
+    count = models.IntegerField(null=True, default=0)
+
+    class Meta:
+        unique_together = ('subject', 'tag')
 
     def __str__(self):
         return '{} is marked by {} people as {}'.format(
