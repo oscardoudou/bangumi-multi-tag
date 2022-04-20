@@ -36,48 +36,55 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
 
     def update_tag(self, item):
         tags = item['tag']
-        logger.info('---------------update start---------------')
-        # get existing tag id name mapping for later bulk update
-        existing_tags = Tag.objects.filter(name__in=tags.keys(),
-                                                 cat=item['subject_type_id']).values('id', 'name')
+        cat = item['subject_type_id']
+        subject_id = item['subject_id']
         tag_name_id_lut = {}
         tag_id_name_lut = {}
-        for existing_tag in existing_tags:
-            tag_name_id_lut[existing_tag['name']] = existing_tag['id']
-            tag_id_name_lut[existing_tag['id']] = existing_tag['name']
+        logger.info('---------------update start---------------')
 
+        # get existing tag id name mapping for later bulk update
+        existing_tags = Tag.objects.filter(name__in=tags.keys(), cat=cat).values('id', 'name')
+        for tag in existing_tags:
+            tag_name_id_lut[tag['name']] = tag['id']
+            tag_id_name_lut[tag['id']] = tag['name']
+        logger.info("tag_name_id_lut: {}".format(tag_name_id_lut))
         create_keys = tags.keys() ^ tag_name_id_lut.keys()
+        logger.info("create_keys: {}".format(create_keys))
         update_keys = tags.keys() & tag_name_id_lut.keys()
+        logger.info("update_keys: {}".format(update_keys))
 
-        # update_tag_ids != tag_name_id_lut.values(), as not every existing tag
-        # would be updated(eg, legacy tag that not present on page bc low count)
-        update_tag_ids = [tag_name_id_lut[name] for name in update_keys]
         # bulk create new tags
-        create_tags = [Tag(name=create_key, cat=item['subject_type_id'])
-                       for create_key in create_keys]
-        new_tags = Tag.objects.bulk_create(create_tags)
+        new_tags = Tag.objects.bulk_create([
+            Tag(name=name, cat=cat)
+            for name in create_keys
+        ])
+        logger.info("new_tags: {}".format(new_tags))
+        # bulk create brand new markings from newly created tag
+        brand_new_markings = [
+            Marking(subject_id=subject_id, tag_id=tag.id, count=tags[tag.name])
+            for tag in new_tags
+        ]
+        Marking.objects.bulk_create(brand_new_markings)
 
         # bulk update existing markings
-        # retrieve record order not respect __in list?
-        # existing_markings = Marking.objects.filter(subject_id=item['subject_id'], tag_id__in=tag_name_id_lut.values())
-        existing_markings = Marking.objects.filter(
-            subject_id=item['subject_id'], tag_id__in=update_tag_ids)
-        for existing_marking in existing_markings:
-            existing_marking.count = tags[tag_id_name_lut[existing_marking.tag_id]]
+        # update_tag_ids != tag_name_id_lut.values(), as not every existing tag
+        # would be updated(eg, legacy tag that not present on page bc low count)
+        # bulk_update w/o filter first requires primary key set(marking_id)
+        update_tag_ids = [tag_name_id_lut[name] for name in update_keys]
+        existing_markings = Marking.objects.filter(subject_id=subject_id, tag_id__in=update_tag_ids)
+        actual_update_tag_ids = []
+        for marking in existing_markings:
+            marking.count = tags[tag_id_name_lut[marking.tag_id]]
+            actual_update_tag_ids.append(marking.tag_id)
         Marking.objects.bulk_update(existing_markings, ['count'])
-        # bulk create new marking without filter ?
-        # Marking.objects.bulk_update([Marking(subject_id=item['subject_type_id'],
-        #                                      tag_id=tag_name_id_lut[tag_name],
-        #                                      count=tags[tag_name])
-        #                             for tag_name in update_keys], ['count'])
+        
+        # bulk create new marking from existing tags
+        new_tag_ids = (set(actual_update_tag_ids) ^ set(update_tag_ids))
+        Marking.objects.bulk_create([
+            Marking(subject_id=subject_id, tag_id=tag_id, count=tags[tag_id_name_lut[tag_id]])
+            for tag_id in new_tag_ids
+        ])
 
-        # bulk create new markings
-        # loop through create_keys again would lack id of the new created tag
-        new_markings = [Marking(subject_id=item['subject_id'],
-                                tag_id=tag.id,
-                                count=tags[tag.name])
-                        for tag in new_tags]
-        Marking.objects.bulk_create(new_markings)
         logger.info('---------------update end---------------')
 
 

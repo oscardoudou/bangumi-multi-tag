@@ -1,5 +1,4 @@
 from django.conf import settings
-
 from bangumi_scraper.items import SubjectTagRecord
 from cron.pipelines import BangumiUpdateScraperPipeline
 from cron.update import Spider
@@ -31,6 +30,10 @@ class PipelineTest(TestCase):
         # book1: tag0(4)  tag1(2)                   votes:2
         # book2: tag0(9)  tag1(6)  tag2(3)          votes:3
         # book3: tag0(16) tag1(12) tag2(8) tag3(4)  votes:4
+        self.unmarked_tags = [
+            self.create_tag(cat=1, name='tag{}'.format(i))
+            for i in range(4, 6)
+        ]
 
     def test_process_item(self):
         spider = Spider()
@@ -61,24 +64,24 @@ class PipelineTest(TestCase):
                                ranking=subject.ranking)
 
         # store the state before process_item
-        marking_cnt_before = Marking.objects.get(
+        most_freq_tag_marking_cnt_before = Marking.objects.get(
             subject=self.subjects[len(self.subjects)-1],
             tag=self.tags[0]
         ).count
-        total_tag_cnt_before = Marking.objects.filter(subject=item['subject_id']).count()
+        total_markings_cnt_before = Marking.objects.filter(subject=item['subject_id']).count()
         # mimic item is passed to pipeline
         pipeline.open_spider(spider)
         pipeline.process_item(item, spider)
         pipeline.close_spider(spider)
         # verify the state after process_item
-        marking_cnt_after = Marking.objects.get(
+        most_freq_tag_marking_cnt_after = Marking.objects.get(
             subject=self.subjects[len(self.subjects)-1],
             tag=self.tags[0]
         ).count
-        total_tag_cnt_after = Marking.objects.filter(subject=item['subject_id']).count()
+        total_markings_cnt_after = Marking.objects.filter(subject=item['subject_id']).count()
 
-        self.assertEqual(marking_cnt_before + 1, marking_cnt_after)
-        self.assertEqual(total_tag_cnt_before + 1, total_tag_cnt_after)
+        self.assertEqual(most_freq_tag_marking_cnt_before + 1, most_freq_tag_marking_cnt_after)
+        self.assertEqual(total_markings_cnt_before + 3, total_markings_cnt_after)
         subject.refresh_from_db()
         self.assertEqual(votes_before + 1, subject.votes)
         self.assertEqual('https://img_url.after', subject.img_url)
@@ -87,13 +90,16 @@ class PipelineTest(TestCase):
     def _generate_latest_tags(self, subject):
         markings = Marking.objects.filter(subject=subject).select_related(
             'tag').order_by('count')
-        existing_tags = MarkingSerializer(markings, many=True).data
-        # most freq tag: tag3 now has 1 more person mark it
-        existing_tags[len(self.tags) - 1]['count'] += 1
-        # a new tag: tag4 with count 2 has been added
+        existing_markings = MarkingSerializer(markings, many=True).data
+        # most freq tag: tag0 now has 1 more person mark it
+        existing_markings[len(self.tags) - 1]['count'] += 1
         tags = {}
-        for t in existing_tags:
+        for marking in existing_markings:
             # existing_tags is ReturnList type, list of orderdict
-            tags[t['tag_name']] = t['count']
-        tags['tag4'] = 2
+            tags[marking['tag_name']] = marking['count']
+        # new marking on existing tags
+        tags['tag4'] = 1
+        tags['tag5'] = 2
+        # brand new tag6 with count 2 has been added
+        tags['tag6'] = 2
         return tags
