@@ -1,9 +1,14 @@
+import csv
 import logging
 import os
+import datetime
+
 import django
 # need to reference django models
-
+from bangumi_scraper.settings import FIELDS_TO_EXPORT
 from bangumi_scraper.pipelines import BangumiScraperPipeline
+from scrapy.exporters import CsvItemExporter
+
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
 django.setup()
 from subjects.models import Subject, Marking
@@ -12,6 +17,17 @@ from tags.models import Tag
 logger = logging.getLogger(__name__)
 
 class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
+    def _exporter_for_item(self, item):
+        if item.__class__.__name__ not in self.item_to_exporter:
+            csv_file = open('{}_{}.csv'.format(item.__class__.__name__, datetime.datetime.utcnow().strftime("%Y-%m-%d")), 'ab')
+            # quotechar default to " delimiter default to , QUOTE_NONNUMERIC means
+            # integer field no quoting, other than that same as QUOTE_ALL
+            exporter = CsvItemExporter(csv_file, include_headers_line=False, quoting=csv.QUOTE_NONNUMERIC)
+            exporter.fields_to_export = FIELDS_TO_EXPORT[item.__class__.__name__]
+            exporter.start_exporting()
+            self.item_to_exporter[item.__class__.__name__] = (exporter, csv_file)
+        return self.item_to_exporter[item.__class__.__name__][0]
+
     def process_item(self, item, spider):
         exporter = self._exporter_for_item(item)
         exporter.export_item(item)
@@ -47,43 +63,37 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
         for tag in existing_tags:
             tag_name_id_lut[tag['name']] = tag['id']
             tag_id_name_lut[tag['id']] = tag['name']
-        logger.info("tag_name_id_lut: {}".format(tag_name_id_lut))
-        create_keys = tags.keys() ^ tag_name_id_lut.keys()
-        logger.info("create_keys: {}".format(create_keys))
-        update_keys = tags.keys() & tag_name_id_lut.keys()
-        logger.info("update_keys: {}".format(update_keys))
+        insert_tags_names = tags.keys() ^ tag_name_id_lut.keys()
+        upsert_markings_tag_names = tags.keys() & tag_name_id_lut.keys()
 
         # bulk create new tags
         new_tags = Tag.objects.bulk_create([
             Tag(name=name, cat=cat)
-            for name in create_keys
+            for name in insert_tags_names
         ])
-        logger.info("new_tags: {}".format(new_tags))
-        # bulk create brand new markings from newly created tag
-        brand_new_markings = [
+
+        # prepare(bulk create) brand-new markings from newly created tag
+        marking_for_new_tags = [
             Marking(subject_id=subject_id, tag_id=tag.id, count=tags[tag.name])
             for tag in new_tags
         ]
-        Marking.objects.bulk_create(brand_new_markings)
 
         # bulk update existing markings
-        # update_tag_ids != tag_name_id_lut.values(), as not every existing tag
-        # would be updated(eg, legacy tag that not present on page bc low count)
-        # bulk_update w/o filter first requires primary key set(marking_id)
-        update_tag_ids = [tag_name_id_lut[name] for name in update_keys]
-        existing_markings = Marking.objects.filter(subject_id=subject_id, tag_id__in=update_tag_ids)
-        actual_update_tag_ids = []
-        for marking in existing_markings:
+        upsert_markings_tag_ids = [tag_name_id_lut[name] for name in upsert_markings_tag_names]
+        update_markings = Marking.objects.filter(subject_id=subject_id, tag_id__in=upsert_markings_tag_ids)
+        update_markings_tag_ids = []
+        for marking in update_markings:
             marking.count = tags[tag_id_name_lut[marking.tag_id]]
-            actual_update_tag_ids.append(marking.tag_id)
-        Marking.objects.bulk_update(existing_markings, ['count'])
+            update_markings_tag_ids.append(marking.tag_id)
+        Marking.objects.bulk_update(update_markings, ['count'])
         
-        # bulk create new marking from existing tags
-        new_tag_ids = (set(actual_update_tag_ids) ^ set(update_tag_ids))
-        Marking.objects.bulk_create([
+        # bulk create markings for both new tags and existing tags
+        insert_markings_tag_ids = (set(update_markings_tag_ids) ^ set(upsert_markings_tag_ids))
+        marking_for_existing_tags = [
             Marking(subject_id=subject_id, tag_id=tag_id, count=tags[tag_id_name_lut[tag_id]])
-            for tag_id in new_tag_ids
-        ])
+            for tag_id in insert_markings_tag_ids
+        ]
+        Marking.objects.bulk_create(marking_for_existing_tags + marking_for_new_tags)
 
         logger.info('---------------update end---------------')
 

@@ -1,7 +1,8 @@
 import os
 import sys
 import scrapy
-from scrapy.crawler import CrawlerProcess
+from scrapy.crawler import CrawlerProcess, CrawlerRunner
+from twisted.internet import reactor
 
 sys.path.append(os.path.dirname(sys.path[0]))
 from bangumi_scraper.settings import HEADERS
@@ -55,13 +56,13 @@ class Spider(SubjectSpider):
 
 
 
-process = CrawlerProcess(settings={
-    'FEEDS': {
-        'subjectUpdate.json': {
-            'format': 'json',
-        },
-    },
-    'FEED_EXPORT_ENCODING': 'utf-8',
+runner = CrawlerRunner(settings={
+    # 'FEEDS': {
+    #     'subjectUpdate.json': {
+    #         'format': 'json',
+    #     },
+    # },
+    # 'FEED_EXPORT_ENCODING': 'utf-8',
     # 'DEFAULT_REQUEST_HEADERS': {
     #     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     #     'Accept-Language': 'en',
