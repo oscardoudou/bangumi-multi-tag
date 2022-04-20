@@ -12,7 +12,7 @@ class Category(models.IntegerChoices):
 class Tag(models.Model):
     cat = models.IntegerField(null=False, choices=Category.choices)
     name = models.TextField()
-    count = models.IntegerField(default=0)
+    count = models.IntegerField(null=True, default=1)
 
     class Meta:
         index_together = (('cat', 'count'),)

@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from bangumi_scraper.items import SubjectTagRecord
 from cron.pipelines import BangumiUpdateScraperPipeline
 from cron.update import Spider
@@ -8,6 +10,7 @@ from testing.testcases import TestCase
 
 class PipelineTest(TestCase):
     def setUp(self):
+        settings.DEBUG = True
         self.subjects = [
             self.create_subject(cat=1, name='subject{}'.format(i))
             for i in range(4)
