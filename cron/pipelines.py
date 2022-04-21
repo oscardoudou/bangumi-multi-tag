@@ -5,6 +5,8 @@ import datetime
 
 import django
 # need to reference django models
+from django.db.models import F
+
 from bangumi_scraper.settings import FIELDS_TO_EXPORT
 from bangumi_scraper.pipelines import BangumiScraperPipeline
 from scrapy.exporters import CsvItemExporter
@@ -95,6 +97,8 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
         ]
         Marking.objects.bulk_create(marking_for_existing_tags + marking_for_new_tags)
 
+        # bulk update existing tags subject count
+        Tag.objects.filter(pk__in=insert_markings_tag_ids).update(count=F('count')+1)
         logger.info('---------------update end---------------')
 
 

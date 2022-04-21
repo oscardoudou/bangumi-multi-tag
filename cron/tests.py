@@ -4,6 +4,7 @@ from cron.pipelines import BangumiUpdateScraperPipeline
 from cron.update import Spider
 from subjects.api.serializers import MarkingSerializer
 from subjects.models import Marking
+from tags.models import Tag
 from testing.testcases import TestCase
 
 
@@ -30,58 +31,100 @@ class PipelineTest(TestCase):
         # book1: tag0(4)  tag1(2)                   votes:2
         # book2: tag0(9)  tag1(6)  tag2(3)          votes:3
         # book3: tag0(16) tag1(12) tag2(8) tag3(4)  votes:4
+        # create tag4 tag5 that also exists, but used by book3
         self.unmarked_tags = [
             self.create_tag(cat=1, name='tag{}'.format(i))
             for i in range(4, 6)
         ]
+        for tag in self.unmarked_tags:
+            self.create_marking(subject=self.subjects[0], tag=tag)
 
     def test_process_item(self):
         spider = Spider()
         # pipeline action(process_item) would be run manually by this instance
         pipeline = BangumiUpdateScraperPipeline()
 
-        # pick the subject with most tags attached
-        subject = self.subjects[len(self.subjects)-1]
+        # pick the subject with most tags and overwrite some data for test
+        subject, votes_before = self._preprocess()
+
+        item = self._get_update_page_data(subject)
+
+        state = self._get_state_before_process_item(subject)
+
+        # mimic item is passed to pipeline
+        pipeline.open_spider(spider)
+        pipeline.process_item(item, spider)
+        pipeline.close_spider(spider)
+
+        self._verify_state_after_process_item(subject, votes_before, state)
+
+    # pick the subject with most tags and overwrite some data for test
+    def _preprocess(self):
+        subject = self.subjects[len(self.subjects) - 1]
         avg_rating_before = 5
         votes_before = 9
         subject.votes = votes_before
         subject.rating = avg_rating_before
         subject.save()
-        # mimic some update on tag data
+        return subject, votes_before
+
+    # mimic some update on tag data
+    def _get_update_page_data(self, subject):
         tags = self._generate_latest_tags(subject)
         # create subjectTagRecord item to mimic parse
         # dummy rating avoid none crash in update_subject
-        new_rating = {10: 1, 9: 1, 8: 1, 7: 1, 6: 1, 5: 1, 4: 1, 3: 1, 2: 1, 1: 1}
+        new_rating = {10: 1, 9: 1, 8: 1, 7: 1, 6: 1, 5: 1, 4: 1, 3: 1, 2: 1,
+                      1: 1}
         item = SubjectTagRecord(subject_id=subject.id,
-                               subject_type_id=subject.cat,
-                               name=subject.name,
-                               name_cn=subject.name_cn,
-                               img_url='https://img_url.after',
-                               date=subject.release_date,
-                               tag=tags,
-                               rating=new_rating,
-                               votes=(subject.votes+1),
-                               ranking=subject.ranking)
+                                subject_type_id=subject.cat,
+                                name=subject.name,
+                                name_cn=subject.name_cn,
+                                img_url='https://img_url.after',
+                                date=subject.release_date,
+                                tag=tags,
+                                rating=new_rating,
+                                votes=(subject.votes + 1),
+                                ranking=subject.ranking)
+        return item
 
-        # store the state before process_item
+    # store the state before process_item
+    def _get_state_before_process_item(self, subject):
         most_freq_tag_marking_cnt_before = Marking.objects.get(
-            subject=self.subjects[len(self.subjects)-1],
+            subject=self.subjects[len(self.subjects) - 1],
             tag=self.tags[0]
         ).count
-        total_markings_cnt_before = Marking.objects.filter(subject=item['subject_id']).count()
-        # mimic item is passed to pipeline
-        pipeline.open_spider(spider)
-        pipeline.process_item(item, spider)
-        pipeline.close_spider(spider)
+        total_markings_cnt_before = Marking.objects.filter(
+            subject=subject.id).count()
+        unmarked_tag_before = Tag.objects.filter(
+            name__in=[t.name for t in self.unmarked_tags])
+        tag_subject_count_for_unmarked_tag_before = {}
+        for t in unmarked_tag_before:
+            tag_subject_count_for_unmarked_tag_before[t.name] = t.count
+        return (tag_subject_count_for_unmarked_tag_before,
+                most_freq_tag_marking_cnt_before,
+                total_markings_cnt_before)
+
+    # verify the state after process_item
+    def _verify_state_after_process_item(self, subject, votes_before, state):
+        tag_subject_count_for_unmarked_tag_before = state[0]
+        most_freq_tag_marking_cnt_before = state[1]
+        total_markings_cnt_before = state[2]
         # verify the state after process_item
         most_freq_tag_marking_cnt_after = Marking.objects.get(
-            subject=self.subjects[len(self.subjects)-1],
+            subject=self.subjects[len(self.subjects) - 1],
             tag=self.tags[0]
         ).count
-        total_markings_cnt_after = Marking.objects.filter(subject=item['subject_id']).count()
-
-        self.assertEqual(most_freq_tag_marking_cnt_before + 1, most_freq_tag_marking_cnt_after)
-        self.assertEqual(total_markings_cnt_before + 3, total_markings_cnt_after)
+        total_markings_cnt_after = Marking.objects.filter(
+            subject=subject.id).count()
+        unmarked_tag_after = Tag.objects.filter(
+            name__in=[t.name for t in self.unmarked_tags])
+        for t in unmarked_tag_after:
+            self.assertEqual(
+                tag_subject_count_for_unmarked_tag_before[t.name] + 1, t.count)
+        self.assertEqual(most_freq_tag_marking_cnt_before + 1,
+                         most_freq_tag_marking_cnt_after)
+        self.assertEqual(total_markings_cnt_before + 3,
+                         total_markings_cnt_after)
         subject.refresh_from_db()
         self.assertEqual(votes_before + 1, subject.votes)
         self.assertEqual('https://img_url.after', subject.img_url)
