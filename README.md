@@ -330,3 +330,33 @@ update_task.delay(sub1)
 update_task.delay(sub2)
 ```
 should expect tag and subject data updated accordingly
+
+#### monitor
+1. get some timeline raw html to play with  
+this also strip unnecessary html element before timeline section, which
+helps when using `qlmanage` to preview multipes snapshot(back and forth) on mac   
+`./get_real_timeline.sh`
+
+2. preview the timeline snapshots  
+`qlmanage -p timeline_{1..3}.html`
+
+3. mimic montior with sleep  
+run monitor which output subs_to_be_update, verify the set by manually check the
+subject supposed to be updated between the snapshots  
+`for i in {1..3}; do python cron/monitor/monitor.py $i; sleep 60; done`
+
+4. verify subs_to_be_update  
+`tail -f debug.log`  
+pay attention to log prefixed with **pipelines.fanout_update_task:**  
+comapre it with counterpart from snapshot (1min) before and (1min)after  
+use sth like below to get the stat of the subject from a snapshot to help verify  
+```shell
+echo 'VERTICAL_EXTRACTED_LOG'| awk -F':' '{print $NF}' | sed -E 's/^.*\[(.*)\]$/\1/g'  | tr ',' '\n' | sed 's/^ *//g'  | sed "s/'//g"  
+```
+5. unit test  
+pick some snapshots that failed the manual verification, turn them into test case
+by wrangling extracted log ^ and restore the log back to dict  
+run the test and fix update.py until test passed  
+`./manage.py test cron.monitor.tests.PipelineTest.test_fanout_update_task`  
+For now I tweaked the actual data, so it could pass the test.  
+Some concerns are documented in test as well.
