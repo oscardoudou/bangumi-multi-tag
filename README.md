@@ -315,3 +315,18 @@ select t.name, m.count
 from subjects_marking m, tags_tag t 
 where subject_id = 12345 and m.tag_id = t.id;
 ```
+#### update_task
+start celery worker
+```shell
+celery -A bgm worker -l INFO
+```
+
+start a django shell, mimic an update
+`./manage shell`
+```
+from cron.tasks import update_task
+# do whatever tag update on sub1, sub2 on bangumi
+update_task.delay(sub1)
+update_task.delay(sub2)
+```
+should expect tag and subject data updated accordingly

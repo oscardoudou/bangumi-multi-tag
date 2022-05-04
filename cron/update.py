@@ -68,7 +68,7 @@ runner = CrawlerRunner(settings={
     #     'Accept-Language': 'en',
     # },
     'ROBOTSTXT_OBEY': False,
-    'LOG_FILE': 'log.txt',
+    'LOG_FILE': 'subjectUpdate.log',
     'LOG_LEVEL': 'INFO',
     'ITEM_PIPELINES': {
         'cron.pipelines.BangumiUpdateScraperPipeline': 300,
@@ -76,3 +76,6 @@ runner = CrawlerRunner(settings={
     },
 })
 
+# d = runner.crawl(Spider, subject=139043)
+# d.addBoth(lambda _: reactor.stop())
+# reactor.run()
