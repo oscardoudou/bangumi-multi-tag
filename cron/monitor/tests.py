@@ -81,11 +81,9 @@ class PipelineTest(TestCase):
         }
         pipeline = BangumiMonitorScarperPipepline()
         t0_subs_to_be_updated = pipeline.fanout_update_task(t0_merged_events)
-        print(t0_subs_to_be_updated)
         # his is not quite right, supposedly, should be start exact 1 min after
         # frist crawl, currently, it incur processing time in fanout_update_task
         sleep(60)
         t1_subs_to_be_updated = pipeline.fanout_update_task(t1_merged_events)
-        print(t1_subs_to_be_updated)
-        expected_subs_to_be_updated= ['218712', '56686', '298455',]
+        expected_subs_to_be_updated = ['218712', '56686', '298455',]
         self.assertEqual(t1_subs_to_be_updated, set(expected_subs_to_be_updated))

@@ -2,9 +2,9 @@ import datetime
 import os
 import logging
 from bangumi_scraper.pipelines import BangumiScraperPipeline
+from utils.redis_helpers import RedisHelper
 
 EVENT_KEY = 'event:{user}_{action}_{timestamp}_{platform}'
-REDIS_KEY_EXPIRE_TIME = 90
 from utils.redis_client import RedisClient
 # avoid setting REDIS_HOST, but settings are not configured error
 import django
@@ -31,34 +31,24 @@ class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
     def get_sub_ids_for_key(self, tuple_key, crawled_sub_ids):
         conn = RedisClient.get_connection()
         crawled_set = set(crawled_sub_ids)
-        cached_sublist = []
         # event_key found
         user, action, timestamp, platform = tuple_key
-        base_key = EVENT_KEY.format(user=user, action=action, timestamp=timestamp,
-                               platform=platform)
+        base_key = EVENT_KEY.format(user=user, action=action, timestamp=timestamp, platform=platform)
         # look back 5 min
         for i in range(5):
-            prev_min_key = EVENT_KEY.format(user=user, action=action, timestamp=timestamp - datetime.timedelta(minutes=i),
-                               platform=platform)
+            prev_min_key = EVENT_KEY.format(user=user, action=action, timestamp=timestamp - datetime.timedelta(minutes=i), platform=platform)
             if conn.exists(prev_min_key):
-                cached_raw_sublist = conn.lrange(prev_min_key, 0, -1)
-                for cached_raw_sub in cached_raw_sublist:
-                    cached_sublist.append(cached_raw_sub.decode())
-                cached_set = set(cached_sublist)
-                remained = cached_set & crawled_set
-                added = crawled_set ^ remained
-                self._load_sub_ids_to_cache(prev_min_key, list(remained) + list(added))
-                return added
-        self._load_sub_ids_to_cache(base_key, crawled_sub_ids)
+                return self.get_incremental_sub_ids_and_udpate(prev_min_key, crawled_set)
+        RedisHelper.load_sub_ids_to_cache(base_key, crawled_sub_ids)
         return crawled_set
 
-    def _load_sub_ids_to_cache(self, key, sub_ids):
-        conn = RedisClient.get_connection()
-        serialized_list = []
-        for crawled_sub in sub_ids:
-            serialized_list.append(crawled_sub.encode())
-        conn.rpush(key, *serialized_list)
-        conn.expire(key, REDIS_KEY_EXPIRE_TIME)
+    def get_incremental_sub_ids_and_udpate(self, key, crawled_set):
+        cached_sub_ids = RedisHelper.get_cached_sub_ids(key)
+        cached_set = set(cached_sub_ids)
+        remained = cached_set & crawled_set
+        added = crawled_set ^ remained
+        RedisHelper.load_sub_ids_to_cache(key, list(remained) + list(added))
+        return added
 
 
     def get_merged_events(self, item):
