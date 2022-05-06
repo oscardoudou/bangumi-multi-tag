@@ -38,53 +38,46 @@ class PipelineTest(TestCase):
 
     def test_fanout_update_task(self):
         t0_merged_events = {
-            'event:yyfll_在读_2022-05-03 03:15:00+00:00_web': ['303186'],
-            'event:yyfll_读过_2022-05-03 03:14:00+00:00_web': ['41437'],
-            'event:247173_看过_2022-05-03 03:14:00+00:00_web': ['347887'],
-            'event:jinnan_在看_2022-05-03 03:13:00+00:00_web': ['212005'],
-            'event:553397_抛弃了_2022-05-03 03:12:00+00:00_web': ['361280'],
-            'event:516514_看过_2022-05-03 03:15:00+00:00_web': ['296076', '277954', '278658', '236020'],
-            'event:516514_搁置了_2022-05-03 03:07:00+00:00_web': ['88868'],
-            'event:516514_玩过_2022-05-03 03:07:00+00:00_web': ['283762', '293554', '136802'],
-            'event:516514_抛弃了_2022-05-03 03:06:00+00:00_web': ['293554'],
-            'event:516514_搁置了_2022-05-03 03:06:00+00:00_web': ['276', '233926'],
-            'event:516514_看过_2022-05-03 03:06:00+00:00_web': ['531'],
-            'event:516514_看过_2022-05-03 03:05:00+00:00_web': ['3774'],
-            'event:msm831_想看_2022-05-03 03:04:00+00:00_web': ['361280'],
-            'event:660094_玩过_2022-05-03 03:04:00+00:00_mobile': ['305045'],
-            'event:382858_看过_2022-05-03 03:02:00+00:00_web': ['299434'],
-            'event:605774_想看_2022-05-03 03:02:00+00:00_mobile': ['314638', '247182'],
-            'event:109335_看过_2022-05-03 03:00:00+00:00_web': ['59583'],
-            'event:660094_看过_2022-05-03 02:59:00+00:00_mobile': ['309670'],
-            'event:misaki_rikka_在看_2022-05-03 02:59:00+00:00_mobile': ['379853'],
+            ('user1', '在读', datetime.datetime(2022, 5, 4, 20, 38), 'web'): ['303186'],
+            ('user1', '读过', datetime.datetime(2022, 5, 4, 20, 37), 'web'): ['41437'],
+            ('user2', '看过', datetime.datetime(2022, 5, 4, 20, 36), 'web'): ['347887'],
+            ('user3', '在看', datetime.datetime(2022, 5, 4, 20, 35), 'web'): ['212005'],
+            ('user4', '抛弃了', datetime.datetime(2022, 5, 4, 20, 34), 'web'): ['361280'],
+            ('user5', '看过', datetime.datetime(2022, 5, 4, 20, 37), 'web'): ['296076', '277954', '278658', '236020'],
+            ('user5', '搁置了', datetime.datetime(2022, 5, 4, 20, 29), 'web'): ['88868'],
+            ('user5', '玩过', datetime.datetime(2022, 5, 4, 20, 29), 'web'): ['283762', '293554', '136802'],
+            ('user5', '抛弃了', datetime.datetime(2022, 5, 4, 20, 29), 'web'): ['293554'],
+            ('user5', '搁置了', datetime.datetime(2022, 5, 4, 20, 28), 'web'): ['276', '233926'],
+            ('user5', '看过', datetime.datetime(2022, 5, 4, 20, 28), 'web'): ['531'],
+            ('user5', '看过', datetime.datetime(2022, 5, 4, 20, 27), 'web'): ['3774'],
+            ('user6', '想看', datetime.datetime(2022, 5, 4, 20, 27), 'web'): ['361280'],
+            ('user7', '玩过', datetime.datetime(2022, 5, 4, 20, 26), 'mobile'): ['305045'],
+            ('user8', '看过', datetime.datetime(2022, 5, 4, 20, 24), 'web'): ['299434'],
+            ('user9', '想看', datetime.datetime(2022, 5, 4, 20, 25), 'mobile'): ['314638', '247182'],
+            ('user10', '看过', datetime.datetime(2022, 5, 4, 20, 22), 'web'): ['59583'],
+            ('user7', '看过', datetime.datetime(2022, 5, 4, 20, 22), 'mobile'): ['309670'],
+            ('user11', '在看', datetime.datetime(2022, 5, 4, 20, 22), 'mobile'): ['379853'],
         }
         t1_merged_events = {
-            'event:551598_想看_2022-05-03 03:16:00+00:00_mobile': ['56686'],
-            # this event supposed to be 03:15:00 if no new sub merged to this
-            # event, the ago time refresh, which is why we failed to find key
-            # and treat entire sub_ids of this key to sub_to_be_update
-            'event:yyfll_在读_2022-05-03 03:16:00+00:00_web': ['298455', '303186'],
-            'event:yyfll_读过_2022-05-03 03:14:00+00:00_web': ['41437'],
-            'event:247173_看过_2022-05-03 03:14:00+00:00_web': ['347887'],
-            'event:jinnan_在看_2022-05-03 03:13:00+00:00_web': ['212005'],
-            'event:553397_抛弃了_2022-05-03 03:12:00+00:00_web': ['361280'],
-            # when calculate sub_is for this event key, if time part is 03:16:00
-            # then current test would fail as there is no key for this user at
-            # 03:16, which measn whatever crawl this time is brand new, there
-            # would be 4 more sub to_be_updated
-            'event:516514_看过_2022-05-03 03:15:00+00:00_web': ['296076', '277954', '278658', '236020', '218712'],
-            'event:516514_搁置了_2022-05-03 03:07:00+00:00_web': ['88868'],
-            'event:516514_玩过_2022-05-03 03:07:00+00:00_web': ['283762', '293554', '136802'],
-            'event:516514_抛弃了_2022-05-03 03:06:00+00:00_web': ['293554'],
-            'event:516514_搁置了_2022-05-03 03:06:00+00:00_web': ['276', '233926'],
-            'event:516514_看过_2022-05-03 03:06:00+00:00_web': ['531'],
-            'event:516514_看过_2022-05-03 03:05:00+00:00_web': ['3774'],
-            'event:msm831_想看_2022-05-03 03:04:00+00:00_web': ['361280'],
-            'event:660094_玩过_2022-05-03 03:04:00+00:00_mobile': ['305045'],
-            'event:382858_看过_2022-05-03 03:02:00+00:00_web': ['299434'],
-            'event:605774_想看_2022-05-03 03:02:00+00:00_mobile': ['314638', '247182'],
-            'event:109335_看过_2022-05-03 03:00:00+00:00_web': ['59583'],
-            'event:660094_看过_2022-05-03 02:59:00+00:00_mobile': ['309670'],
+            ('user12', '想看', datetime.datetime(2022, 5, 4, 20, 38), 'mobile'): ['56686'],
+            ('user1', '在读', datetime.datetime(2022, 5, 4, 20, 39), 'web'): ['298455', '303186'],
+            ('user1', '读过', datetime.datetime(2022, 5, 4, 20, 37), 'web'): ['41437'],
+            ('user2', '看过', datetime.datetime(2022, 5, 4, 20, 36), 'web'): ['347887'],
+            ('user3', '在看', datetime.datetime(2022, 5, 4, 20, 35), 'web'): ['212005'],
+            ('user4', '抛弃了', datetime.datetime(2022, 5, 4, 20, 34), 'web'): ['361280'],
+            ('user5', '看过', datetime.datetime(2022, 5, 4, 20, 38), 'web'): ['296076', '277954', '278658', '236020', '218712'],
+            ('user5', '搁置了', datetime.datetime(2022, 5, 4, 20, 29), 'web'): ['88868'],
+            ('user5', '玩过', datetime.datetime(2022, 5, 4, 20, 29), 'web'): ['283762', '293554', '136802'],
+            ('user5', '抛弃了', datetime.datetime(2022, 5, 4, 20, 29), 'web'): ['293554'],
+            ('user5', '搁置了', datetime.datetime(2022, 5, 4, 20, 28), 'web'): ['276', '233926'],
+            ('user5', '看过', datetime.datetime(2022, 5, 4, 20, 28), 'web'): ['531'],
+            ('user5', '看过', datetime.datetime(2022, 5, 4, 20, 27), 'web'): ['3774'],
+            ('user6', '想看', datetime.datetime(2022, 5, 4, 20, 27), 'web'): ['361280'],
+            ('user7', '玩过', datetime.datetime(2022, 5, 4, 20, 26), 'mobile'): ['305045'],
+            ('user8', '看过', datetime.datetime(2022, 5, 4, 20, 24), 'web'): ['299434'],
+            ('user9', '想看', datetime.datetime(2022, 5, 4, 20, 25), 'mobile'): ['314638', '247182'],
+            ('user10', '看过', datetime.datetime(2022, 5, 4, 20, 22), 'web'): ['59583'],
+            ('user7', '看过', datetime.datetime(2022, 5, 4, 20, 22), 'mobile'): ['309670'],
         }
         pipeline = BangumiMonitorScarperPipepline()
         t0_subs_to_be_updated = pipeline.fanout_update_task(t0_merged_events)
@@ -94,5 +87,5 @@ class PipelineTest(TestCase):
         sleep(60)
         t1_subs_to_be_updated = pipeline.fanout_update_task(t1_merged_events)
         print(t1_subs_to_be_updated)
-        expected_subs_to_be_updated= ['218712', '56686', '298455', '303186']
+        expected_subs_to_be_updated= ['218712', '56686', '298455',]
         self.assertEqual(t1_subs_to_be_updated, set(expected_subs_to_be_updated))

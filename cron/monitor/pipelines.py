@@ -1,3 +1,4 @@
+import datetime
 import os
 import logging
 from bangumi_scraper.pipelines import BangumiScraperPipeline
@@ -20,28 +21,35 @@ class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
 
     def fanout_update_task(self, merged_events):
         subs_to_be_updated = set()
-        for key, crawled_sublist in merged_events.items():
-            logger.info('{}: {}'.format(key, crawled_sublist))
-            sub_ids = self.get_sub_ids_for_key(key, crawled_sublist)
+        for tuple_key, crawled_sublist in merged_events.items():
+            logger.info('{}: {}'.format(tuple_key, crawled_sublist))
+            sub_ids = self.get_sub_ids_for_key(tuple_key, crawled_sublist)
             subs_to_be_updated.update(sub_ids)
         logger.info('{}: {}'.format('subs_to_be_updated', subs_to_be_updated))
         return subs_to_be_updated
 
-    def get_sub_ids_for_key(self, key, crawled_sub_ids):
+    def get_sub_ids_for_key(self, tuple_key, crawled_sub_ids):
         conn = RedisClient.get_connection()
         crawled_set = set(crawled_sub_ids)
         cached_sublist = []
         # event_key found
-        if conn.exists(key):
-            cached_raw_sublist = conn.lrange(key, 0, -1)
-            for cached_raw_sub in cached_raw_sublist:
-                cached_sublist.append(cached_raw_sub.decode())
-            cached_set = set(cached_sublist)
-            remained = cached_set & crawled_set
-            added = crawled_set ^ remained
-            self._load_sub_ids_to_cache(key, list(remained) + list(added))
-            return added
-        self._load_sub_ids_to_cache(key, crawled_sub_ids)
+        user, action, timestamp, platform = tuple_key
+        base_key = EVENT_KEY.format(user=user, action=action, timestamp=timestamp,
+                               platform=platform)
+        # look back 5 min
+        for i in range(5):
+            prev_min_key = EVENT_KEY.format(user=user, action=action, timestamp=timestamp - datetime.timedelta(minutes=i),
+                               platform=platform)
+            if conn.exists(prev_min_key):
+                cached_raw_sublist = conn.lrange(prev_min_key, 0, -1)
+                for cached_raw_sub in cached_raw_sublist:
+                    cached_sublist.append(cached_raw_sub.decode())
+                cached_set = set(cached_sublist)
+                remained = cached_set & crawled_set
+                added = crawled_set ^ remained
+                self._load_sub_ids_to_cache(prev_min_key, list(remained) + list(added))
+                return added
+        self._load_sub_ids_to_cache(base_key, crawled_sub_ids)
         return crawled_set
 
     def _load_sub_ids_to_cache(self, key, sub_ids):
@@ -61,15 +69,11 @@ class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
                                                          item['platforms']):
             user = timeline[0]
             subs = timeline[1]
-            key = EVENT_KEY.format(user=user, action=action,
-                                   timestamp=timestamp.replace(second=0,
-                                                               microsecond=0),
-                                   platform=platform)
-            logger.info('{}: {}'.format(key, subs))
-            if key not in merged_events:
-                merged_events[key] = subs
+            tuple_key = (user, action, timestamp.replace(second=0, microsecond=0), platform)
+            if tuple_key not in merged_events:
+                merged_events[tuple_key] = subs
             else:
-                merged_events[key] += subs
+                merged_events[tuple_key] += subs
         return merged_events
 
 

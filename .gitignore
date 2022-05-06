@@ -1,3 +1,4 @@
+*.html
 *.pem
 static/
 local_settings.py
