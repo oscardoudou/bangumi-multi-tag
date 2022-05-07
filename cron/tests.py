@@ -3,7 +3,7 @@ from bangumi_scraper.items import SubjectTagRecord
 from cron.pipelines import BangumiUpdateScraperPipeline
 from cron.update import Spider
 from subjects.api.serializers import MarkingSerializer
-from subjects.models import Marking
+from subjects.models import Marking, Subject
 from tags.models import Tag
 from testing.testcases import TestCase
 
@@ -39,7 +39,33 @@ class PipelineTest(TestCase):
         for tag in self.unmarked_tags:
             self.create_marking(subject=self.subjects[0], tag=tag)
 
-    def test_process_item(self):
+    def test_process_item_create(self):
+        subCnt = Subject.objects.count()
+        maxSubId = Subject.objects.last().id
+        tagCnt = Tag.objects.count()
+        maxTagId = Tag.objects.last().id
+        item = SubjectTagRecord(subject_id=maxSubId+1,
+                                subject_type_id=1,
+                                name='new subject',
+                                name_cn='新条目',
+                                img_url='https://new.subject',
+                                date='2049-10-01',
+                                tag={'tag3': 3, 'tag2': 2, 'tag{}'.format(maxTagId+1): maxTagId+1, 'tag{}'.format(maxTagId+2): maxTagId+2},
+                                rating={10: 1, 9: 1, 8: 1, 7: 1, 6: 1, 5: 1, 4: 1, 3: 1, 2: 1, 1: 1},
+                                votes=maxTagId+2,
+                                ranking=maxTagId)
+        spider = Spider()
+        pipeline = BangumiUpdateScraperPipeline()
+        pipeline.open_spider(spider)
+        pipeline.process_item(item, spider)
+        pipeline.close_spider(spider)
+        self.assertEqual(subCnt+1, Subject.objects.count())
+        self.assertEqual(tagCnt+2, Tag.objects.count())
+        self.assertEqual(4, Marking.objects.filter(subject_id=maxSubId+1).count())
+        subject = Subject.objects.get(id=maxSubId+1)
+        self.assertEqual('new subject', subject.name)
+
+    def test_process_item_update(self):
         spider = Spider()
         # pipeline action(process_item) would be run manually by this instance
         pipeline = BangumiUpdateScraperPipeline()

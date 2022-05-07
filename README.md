@@ -322,7 +322,7 @@ celery -A bgm worker -l INFO
 ```
 
 start a django shell, mimic an update
-`./manage shell`
+`./manage.py shell`
 ```
 from cron.tasks import update_task
 # do whatever tag update on sub1, sub2 on bangumi

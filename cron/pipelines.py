@@ -33,12 +33,43 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
     def process_item(self, item, spider):
         exporter = self._exporter_for_item(item)
         exporter.export_item(item)
-        self.update_subject(item)
-        self.update_tag(item)
+        is_created = False
+        logger.info("---------------create/update subject start---------------")
+        try:
+            subject = Subject.objects.get(id=item['subject_id'])
+            new_subject = self.update_subject(subject, item)
+        except Subject.DoesNotExist:
+            new_subject = self.create_subject(item)
+            is_created = True
+        self.update_tag(item, new_subject, is_created)
         return item
 
-    def update_subject(self, item):
-        subject = Subject.objects.get(id=item['subject_id'])
+    def create_subject(self, item):
+        subject_id = item['subject_id']
+        cat = item['subject_type_id']
+        name = item['name']
+        name_cn = item['name_cn']
+        release_date = None if not item['date'] else item['date']
+        img_url = item['img_url']
+        ranking = None if not item['ranking'] else item['ranking']
+        votes = item['votes']
+        total = 0
+        for k, v in item['rating'].items():
+            total += k * v
+        avg_rating = None if item['votes'] == 0 else total / item['votes']
+        new_subject = Subject.objects.create(id=subject_id,
+                                             cat=cat,
+                                             name=name,
+                                             name_cn=name_cn,
+                                             release_date=release_date,
+                                             rating=avg_rating,
+                                             ranking=ranking,
+                                             votes=votes,
+                                             img_url=img_url,)
+        logger.info("---------------create subject end---------------")
+        return new_subject
+
+    def update_subject(self, subject, item):
         # subject.name = item['name']
         # subject.name_cn = item['name_cn']
         subject.date = None if not item['date'] else item['date']
@@ -51,14 +82,16 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
         avg_rating = None if item['votes'] == 0 else total / item['votes']
         subject.rating = avg_rating
         subject.save()
+        logger.info('---------------update subject start---------------')
+        return subject
 
-    def update_tag(self, item):
+    def update_tag(self, item, subject, is_created):
         tags = item['tag']
         cat = item['subject_type_id']
-        subject_id = item['subject_id']
+        subject_id = subject.id
         tag_name_id_lut = {}
         tag_id_name_lut = {}
-        logger.info('---------------update start---------------')
+        logger.info('---------------update tag & marking start---------------')
 
         # get existing tag id name mapping for later bulk update
         existing_tags = Tag.objects.filter(name__in=tags.keys(), cat=cat).values('id', 'name')
@@ -82,13 +115,14 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
 
         # bulk update existing markings
         upsert_markings_tag_ids = [tag_name_id_lut[name] for name in upsert_markings_tag_names]
-        update_markings = Marking.objects.filter(subject_id=subject_id, tag_id__in=upsert_markings_tag_ids)
         update_markings_tag_ids = []
-        for marking in update_markings:
-            marking.count = tags[tag_id_name_lut[marking.tag_id]]
-            update_markings_tag_ids.append(marking.tag_id)
-        Marking.objects.bulk_update(update_markings, ['count'])
-        
+        if not is_created:
+            update_markings = Marking.objects.filter(subject_id=subject_id, tag_id__in=upsert_markings_tag_ids)
+            for marking in update_markings:
+                marking.count = tags[tag_id_name_lut[marking.tag_id]]
+                update_markings_tag_ids.append(marking.tag_id)
+            Marking.objects.bulk_update(update_markings, ['count'])
+
         # bulk create markings for both new tags and existing tags
         insert_markings_tag_ids = (set(update_markings_tag_ids) ^ set(upsert_markings_tag_ids))
         marking_for_existing_tags = [
@@ -99,7 +133,7 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
 
         # bulk update existing tags subject count
         Tag.objects.filter(pk__in=insert_markings_tag_ids).update(count=F('count')+1)
-        logger.info('---------------update end---------------')
+        logger.info('---------------update tag & marking end---------------')
 
 
 
