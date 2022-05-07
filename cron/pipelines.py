@@ -33,59 +33,27 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
     def process_item(self, item, spider):
         exporter = self._exporter_for_item(item)
         exporter.export_item(item)
-        is_created = False
-        logger.info("---------------create/update subject start---------------")
-        try:
-            subject = Subject.objects.get(id=item['subject_id'])
-            new_subject = self.update_subject(subject, item)
-        except Subject.DoesNotExist:
-            new_subject = self.create_subject(item)
-            is_created = True
-        self.update_tag(item, new_subject, is_created)
+        subject_data = self.get_subject_data(item)
+        instance, created = Subject.objects.update_or_create(defaults=subject_data, id=item['subject_id'], cat=item['subject_type_id'])
+        self.update_tag(item, instance, created)
         return item
 
-    def create_subject(self, item):
-        subject_id = item['subject_id']
-        cat = item['subject_type_id']
-        name = item['name']
-        name_cn = item['name_cn']
-        release_date = None if not item['date'] else item['date']
-        img_url = item['img_url']
-        ranking = None if not item['ranking'] else item['ranking']
-        votes = item['votes']
+    def get_subject_data(self, item):
         total = 0
         for k, v in item['rating'].items():
             total += k * v
         avg_rating = None if item['votes'] == 0 else total / item['votes']
-        new_subject = Subject.objects.create(id=subject_id,
-                                             cat=cat,
-                                             name=name,
-                                             name_cn=name_cn,
-                                             release_date=release_date,
-                                             rating=avg_rating,
-                                             ranking=ranking,
-                                             votes=votes,
-                                             img_url=img_url,)
-        logger.info("---------------create subject end---------------")
-        return new_subject
+        return {
+            'name': item['name'],
+            'name_cn': item['name_cn'],
+            'release_date': None if not item['date'] else item['date'],
+            'img_url': item['img_url'],
+            'rating': avg_rating,
+            'ranking': None if not item['ranking'] else item['ranking'],
+            'votes': item['votes'],
+        }
 
-    def update_subject(self, subject, item):
-        # subject.name = item['name']
-        # subject.name_cn = item['name_cn']
-        subject.date = None if not item['date'] else item['date']
-        subject.img_url = item['img_url']
-        subject.ranking = None if not item['ranking'] else item['ranking']
-        subject.votes = item['votes']
-        total = 0
-        for k, v in item['rating'].items():
-            total += k * v
-        avg_rating = None if item['votes'] == 0 else total / item['votes']
-        subject.rating = avg_rating
-        subject.save()
-        logger.info('---------------update subject start---------------')
-        return subject
-
-    def update_tag(self, item, subject, is_created):
+    def update_tag(self, item, subject, created):
         tags = item['tag']
         cat = item['subject_type_id']
         subject_id = subject.id
@@ -116,7 +84,7 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
         # bulk update existing markings
         upsert_markings_tag_ids = [tag_name_id_lut[name] for name in upsert_markings_tag_names]
         update_markings_tag_ids = []
-        if not is_created:
+        if not created:
             update_markings = Marking.objects.filter(subject_id=subject_id, tag_id__in=upsert_markings_tag_ids)
             for marking in update_markings:
                 marking.count = tags[tag_id_name_lut[marking.tag_id]]
