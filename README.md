@@ -306,7 +306,7 @@ process.crawl(Spider, subject=12345)
 process.start()
 ```
 ```shell
-python cron/update.py 
+python cron/update/spider.py 
 ```
 should see db refreshed with latest data on bangumi
 notice old data would persist
@@ -343,7 +343,7 @@ helps when using `qlmanage` to preview multipes snapshot(back and forth) on mac
 3. mimic montior with sleep  
 run monitor which output subs_to_be_update, verify the set by manually check the
 subject supposed to be updated between the snapshots  
-`for i in {1..3}; do python cron/monitor/monitor.py $i; sleep 60; done`
+`for i in {1..3}; do python cron/monitor/spider.py $i; sleep 60; done`
 
 4. verify subs_to_be_update  
 `tail -f debug.log`  

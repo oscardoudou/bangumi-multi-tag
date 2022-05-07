@@ -4,9 +4,8 @@ from time import sleep
 import pytz
 
 from cron.monitor.items import TimelineSnapshot
-from cron.monitor.pipelines import BangumiMonitorScarperPipepline, EVENT_KEY
+from cron.monitor.pipelines import BangumiMonitorScarperPipepline
 from testing.testcases import TestCase
-# from random import randrange
 
 class PipelineTest(TestCase):
     def setUp(self):

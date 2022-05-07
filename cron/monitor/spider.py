@@ -5,7 +5,7 @@ import pytz
 import scrapy
 from scrapy.crawler import CrawlerProcess
 from os.path import dirname
-# to manually run python cron/monitor/monitor.py from top level folder
+# to manually run python cron/monitor/spider.py from top level folder
 sys.path.append(dirname(dirname(sys.path[0])))
 from bangumi_scraper.settings import HEADERS
 from items import TimelineSnapshot
@@ -18,7 +18,7 @@ class Spider(scrapy.Spider):
         self.page_id = page_id
 
     def start_requests(self):
-        # url = 'https://bangumi.tv/timeline?type=subject&ajax=1'
+        # url = 'https://bangumi.tv/timeline?type=subject'
         url = 'file:///vagrant/timeline_{}.html'.format(self.page_id)
         yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse)
 
@@ -89,7 +89,6 @@ class Spider(scrapy.Spider):
 
 process = CrawlerProcess(settings={
     'ROBOTSTXT_OBEY': False,
-    # 'LOG_FILE': 'log.txt',
     # 'LOG_LEVEL': 'INFO',
     'LOG_FILE': 'timeline.log',
     'LOG_LEVEL': 'INFO',

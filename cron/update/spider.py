@@ -71,7 +71,7 @@ runner = CrawlerRunner(settings={
     'LOG_FILE': 'subjectUpdate.log',
     'LOG_LEVEL': 'INFO',
     'ITEM_PIPELINES': {
-        'cron.pipelines.BangumiUpdateScraperPipeline': 300,
+        'cron.update.pipelines.BangumiUpdateScraperPipeline': 300,
         # 'bangumi_scraper.pipelines.BangumiScraperPipeline': 300
     },
 })

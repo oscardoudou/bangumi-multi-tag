@@ -1,7 +1,7 @@
 from django.conf import settings
 from bangumi_scraper.items import SubjectTagRecord
-from cron.pipelines import BangumiUpdateScraperPipeline
-from cron.update import Spider
+from cron.update.pipelines import BangumiUpdateScraperPipeline
+from cron.update.spider import Spider
 from subjects.api.serializers import MarkingSerializer
 from subjects.models import Marking, Subject
 from tags.models import Tag
