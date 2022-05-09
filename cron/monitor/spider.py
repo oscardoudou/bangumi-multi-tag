@@ -3,12 +3,14 @@ import re
 import datetime
 import pytz
 import scrapy
-from scrapy.crawler import CrawlerProcess
+from scrapy.crawler import CrawlerProcess, CrawlerRunner
 from os.path import dirname
 # to manually run python cron/monitor/spider.py from top level folder
+from twisted.internet import reactor
+
 sys.path.append(dirname(dirname(sys.path[0])))
 from bangumi_scraper.settings import HEADERS
-from items import TimelineSnapshot
+from cron.monitor.items import TimelineSnapshot
 
 
 class Spider(scrapy.Spider):
@@ -87,7 +89,7 @@ class Spider(scrapy.Spider):
 
 
 
-process = CrawlerProcess(settings={
+runner = CrawlerRunner(settings={
     'ROBOTSTXT_OBEY': False,
     # 'LOG_LEVEL': 'INFO',
     'LOG_FILE': 'timeline.log',
@@ -98,5 +100,9 @@ process = CrawlerProcess(settings={
     },
 })
 
-process.crawl(Spider, page_id=sys.argv[1])
-process.start()
+# process.crawl(Spider, page_id=sys.argv[1])
+# process.start()
+
+# d = runner.crawl(Spider, page_id=sys.argv[1])
+# d.addBoth(lambda _: reactor.stop())
+# reactor.run()

@@ -207,6 +207,7 @@ CELERY_TASK_ALWAYS_EAGER = TESTING
 
 CELERY_QUEUES = {
     Queue('default', routing_key='default'),
+    Queue('update', routing_key='update'),
 }
 
 try:

@@ -360,3 +360,28 @@ run the test and fix update.py until test passed
 `./manage.py test cron.monitor.tests.PipelineTest.test_fanout_update_task`  
 For now I tweaked the actual data, so it could pass the test.  
 Some concerns are documented in test as well.
+
+
+### monitor_task
+monitor_task will run update_task async, with monitor_task queue in
+default queue,  while update_task queued in a designated queue: update   
+To control the amount of subject update during test, limit each html
+to only 3 events only, so overall, process should update ~5 subject.
+kick off celery worker, default concurrence is same as cpu #(1)
+```bash
+celery -A bgm worker -l INFO
+```
+```python
+from time import sleep
+from cron.tasks import monitor_task
+for i in range(41,44):
+    monitor_task.delay(i)
+    sleep(60)
+    
+```
+enable port forwarding on localhost for flower web, or simply go to vagrant_ip:flower_port
+```postgresql
+celery -A bgm flower 
+```
+see task failed in both celery log and flower web(more clear as it shows param of tasks) 
+due to exceed timelimit
