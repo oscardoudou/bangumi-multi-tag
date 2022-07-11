@@ -294,7 +294,7 @@ cd ..
 ```
 
 
-### cron
+## cron
 should write to files, currently both FEEDS and ITEM_PIPELINS take effect  
 ideally should do one more thing than BangumiScraperPipeline, namely update DB
 
@@ -315,7 +315,7 @@ select t.name, m.count
 from subjects_marking m, tags_tag t 
 where subject_id = 12345 and m.tag_id = t.id;
 ```
-#### update_task
+### update_task
 start celery worker
 ```shell
 celery -A bgm worker -l INFO
@@ -331,7 +331,7 @@ update_task.delay(sub2)
 ```
 should expect tag and subject data updated accordingly
 
-#### monitor
+### monitor
 1. get some timeline raw html to play with  
 this also strip unnecessary html element before timeline section, which
 helps when using `qlmanage` to preview multipes snapshot(back and forth) on mac   
@@ -385,3 +385,35 @@ celery -A bgm flower
 ```
 see task failed in both celery log and flower web(more clear as it shows param of tasks) 
 due to exceed timelimit
+
+### Update July 8th
+recap monitor and update task by basically reproduce what `cron` section documented   
+
+fix vagrant netwokring issue by adding nameserver 
+`/etc/resolvconf/resolv.conf.d/head`
+### avoid too many update_task
+first of all, subject only comes from 时间线| 收藏 
+
+`url = 'https://bangumi.tv/timeline?type=subject'`
+
+which should have ~10 timeline 收藏 events/ min
+
+average ~15 subject/ min
+
+which means 1 crawl for monitor_task 15 crawl for update_task
+
+each update task(have ~5 sql)
+
+if we decide to update nsfw subject only
+
+then we should have ~3 subject/min, so 4 crawl total vs 16 crawl
+
+total sql 10-20 sql instead of sub 75~90 sql executed per min
+
+but it requires to know which subject is nsfw from monitor_task result
+
+1. add nsfw column to subjects_subject
+2. migrate nsfw from subject to subjects_subject
+3. Subject.objects.filter(id__in=[378159, 374400]).values('id', 'nsfw');
+4. (subs_to_be_updated ^ existing_ids) ⇒ non_existing_ids
+5. for id in non_existing_ids + nsfw_ids: call subject api, if nsfw update_task(id, nsfw=true) else skip;

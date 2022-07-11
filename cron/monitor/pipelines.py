@@ -37,8 +37,10 @@ class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
         # look back 5 min
         for i in range(5):
             prev_min_key = EVENT_KEY.format(user=user, action=action, timestamp=timestamp - datetime.timedelta(minutes=i), platform=platform)
+            # if any derived eventkey found, compute incremental & update redis
             if conn.exists(prev_min_key):
                 return self.get_incremental_sub_ids_and_udpate(prev_min_key, crawled_set)
+        # if non derived event key found, simply write ids to redis
         RedisHelper.load_sub_ids_to_cache(base_key, crawled_sub_ids)
         return crawled_set
 

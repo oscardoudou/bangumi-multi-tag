@@ -20,8 +20,8 @@ class Spider(scrapy.Spider):
         self.page_id = page_id
 
     def start_requests(self):
-        # url = 'https://bangumi.tv/timeline?type=subject'
-        url = 'file:///vagrant/timeline_{}.html'.format(self.page_id)
+        url = 'https://bangumi.tv/timeline?type=subject'
+        # url = 'file:///vagrant/timeline_{}.html'.format(self.page_id)
         yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse)
 
     def parse(self, response, **kwargs):
