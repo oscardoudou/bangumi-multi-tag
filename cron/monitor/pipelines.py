@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
     def process_item(self, item, spider):
         merged_events = self.get_merged_events(item)
-        print(merged_events)
+        logger.debug("merged_events: {}".format(merged_events))
         subs_to_be_updated = self.fanout_update_task(merged_events)
         return subs_to_be_updated
 

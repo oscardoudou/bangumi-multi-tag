@@ -210,6 +210,17 @@ CELERY_QUEUES = {
     Queue('update', routing_key='update'),
 }
 
+# uncomment below when test against local actual db(not test db!) part2
+# in order to run monitor_task in django shell
+CELERY_BEAT_SCHEDULE = {
+    'context': {
+        'task': 'cron.tasks.monitor_task',
+        'schedule': 60.0,
+    }
+}
+
+NSFW_TOKEN = os.getenv('NSFW_TOKEN')
+
 try:
     from .local_settings import *
 except:

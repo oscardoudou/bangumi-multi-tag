@@ -96,5 +96,5 @@ HEADERS = {
 FIELDS_TO_EXPORT = {
     'Index': ['index_id', 'title', 'author_name', 'fav_cnt', 'created_at', 'description'],
     'IndexSubject': ['index_id', 'subject_id', 'subject_name', 'comment'],
-    'SubjectTagRecord': ['subject_id', 'subject_type_id', 'name', 'name_cn', 'date', 'tag', 'rating', 'votes', 'ranking', 'img_url'],
+    'SubjectTagRecord': ['subject_id', 'subject_type_id', 'name', 'name_cn', 'date', 'tag', 'rating', 'votes', 'ranking', 'img_url', 'nsfw'],
 }

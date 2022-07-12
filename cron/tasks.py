@@ -1,14 +1,11 @@
 import logging
-import os
-
-import requests
-from bangumi_scraper.settings import HEADERS
 from celery import shared_task
 from scrapy import signals
 from twisted.internet import reactor
 
 from cron.monitor.spider import Spider as MonitorSpider
 from cron.update.spider import Spider as UpdateSpider
+from cron.services import CronService
 from scrapy.signalmanager import dispatcher
 from subjects.models import Subject
 
@@ -28,7 +25,7 @@ def update_task(subject_id, nsfw):
 
 
 @shared_task(routing_key='default', time_limit=5)
-def monitor_task(page_id):
+def monitor_task(page_id=None):
     results = []
     def crawler_results(signal, sender, item, response, spider):
         results.append(item)
@@ -52,24 +49,16 @@ def monitor_task(page_id):
     non_existing_sub_ids = subs_to_be_updated ^ existing_sub_ids
 
     for sub in non_existing_sub_ids:
-        if is_subject_nsfw(sub):
+        if CronService.is_subject_nsfw(sub):
             nsfw_sub_ids.add(sub)
 
     # non_nsfw_sub_ids = subs_to_be_updated ^ nsfw_sub_ids
     #
     # for sub in non_nsfw_sub_ids:
-    #     update_task.delay(sub)
+    #     update_task.delay(sub, False)
 
     logger.info('nsfw_sub_ids: {}'.format(nsfw_sub_ids))
     for sub in nsfw_sub_ids:
         logger.debug('update_task.delay({})'.format(sub))
         update_task.delay(sub, True)
     return nsfw_sub_ids
-
-
-def is_subject_nsfw(sub):
-    api_url = 'https://api.bgm.tv/v0/subjects/{}'.format(sub)
-    headers = HEADERS
-    headers['Authorization'] = 'Bearer {}'.format(os.getenv('nsfw_token'))
-    response = requests.get(api_url, headers=headers)
-    return response.json()['nsfw']

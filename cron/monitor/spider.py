@@ -1,6 +1,9 @@
+import logging
 import sys
 import re
 import datetime
+import traceback
+import subprocess
 import pytz
 import scrapy
 from scrapy.crawler import CrawlerProcess, CrawlerRunner
@@ -12,33 +15,41 @@ sys.path.append(dirname(dirname(sys.path[0])))
 from bangumi_scraper.settings import HEADERS
 from cron.monitor.items import TimelineSnapshot
 
+logger = logging.getLogger(__name__)
 
 class Spider(scrapy.Spider):
     name = 'timeline'
 
     def __init__(self, page_id=None):
-        self.page_id = page_id
+        self.url = 'https://bangumi.tv/timeline?type=subject'
+        # uncomment below when test against local actual db(not test db!) part1
+        # self.url = 'file:///vagrant/timeline_{}.html'.format(page_id)
 
     def start_requests(self):
-        url = 'https://bangumi.tv/timeline?type=subject'
-        # url = 'file:///vagrant/timeline_{}.html'.format(self.page_id)
-        yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse)
+        yield scrapy.Request(url=self.url, headers=HEADERS, callback=self.parse)
 
     def parse(self, response, **kwargs):
         # from scrapy.shell import inspect_response
         # inspect_response(response, self)
         crawl_time = datetime.datetime.now(tz=pytz.UTC)
-        print(crawl_time)
-        links = response.css('#timeline ul li .info.clearit .l::attr(href)').extract()
-        timelines = self.process_links(links)
-        texts = response.css('#timeline ul li .info.clearit::text').extract()
-        actions = self.process_texts(texts)
-        dates = response.css('#timeline ul li .date::text').extract()
-        timestamps, platforms = self.process_dates(dates, crawl_time)
-        yield TimelineSnapshot(timelines=timelines,
-                               actions=actions,
-                               timestamps=timestamps,
-                               platforms=platforms,)
+        try:
+            logger.info("crawl_time: {}".format(crawl_time))
+            links = response.css('#timeline ul li .info.clearit .l::attr(href)').extract()
+            timelines = self.process_links(links)
+            texts = response.css('#timeline ul li .info.clearit::text').extract()
+            actions = self.process_texts(texts)
+            dates = response.css('#timeline ul li .date::text').extract()
+            timestamps, platforms = self.process_dates(dates, crawl_time)
+            yield TimelineSnapshot(timelines=timelines,
+                                   actions=actions,
+                                   timestamps=timestamps,
+                                   platforms=platforms,)
+        except Exception as e:
+            logger.error('Failed to parse timeline: {}'.format(''.join(traceback.format_exception(etype=type(e), value=e, tb=e.__traceback__))))
+            with open('timeline_problematic_{}.html'.format(crawl_time), 'w') as snapshot_file:
+                capture_page = ['curl', 'https://bangumi.tv/timeline?type=subject' ]
+                subprocess.run(capture_page, stdout=snapshot_file)
+
 
     def process_dates(self, dates, crawl_time):
         timestamps = []
