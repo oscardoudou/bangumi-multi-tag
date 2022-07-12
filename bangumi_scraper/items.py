@@ -39,3 +39,4 @@ class SubjectTagRecord(scrapy.Item):
     votes = scrapy.Field()
     ranking = scrapy.Field()
     img_url = scrapy.Field()
+    nsfw = scrapy.Field()

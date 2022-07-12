@@ -53,7 +53,8 @@ class PipelineTest(TestCase):
                                 tag={'tag3': 3, 'tag2': 2, 'tag{}'.format(maxTagId+1): maxTagId+1, 'tag{}'.format(maxTagId+2): maxTagId+2},
                                 rating={10: 1, 9: 1, 8: 1, 7: 1, 6: 1, 5: 1, 4: 1, 3: 1, 2: 1, 1: 1},
                                 votes=maxTagId+2,
-                                ranking=maxTagId)
+                                ranking=maxTagId,
+                                nsfw=False)
         spider = Spider()
         pipeline = BangumiUpdateScraperPipeline()
         pipeline.open_spider(spider)
@@ -110,7 +111,8 @@ class PipelineTest(TestCase):
                                 tag=tags,
                                 rating=new_rating,
                                 votes=(subject.votes + 1),
-                                ranking=subject.ranking)
+                                ranking=subject.ranking,
+                                nsfw=False)
         return item
 
     # store the state before process_item

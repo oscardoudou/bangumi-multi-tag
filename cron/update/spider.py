@@ -24,8 +24,9 @@ class Spider(SubjectSpider):
     name = 'subjectUpdate'
     cookie = getCookie()
 
-    def __init__(self, subject=None):
+    def __init__(self, subject=None, nsfw=None):
         self.subject = subject
+        self.nsfw = nsfw
 
     def start_requests(self):
         urls = ['https://bangumi.tv/subject/{}'.format(self.subject)]
@@ -52,7 +53,8 @@ class Spider(SubjectSpider):
                                tag=tag,
                                rating=rating,
                                votes=votes,
-                               ranking=ranking)
+                               ranking=ranking,
+                               nsfw=self.nsfw)
 
 
 

@@ -51,6 +51,7 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
             'rating': avg_rating,
             'ranking': None if not item['ranking'] else item['ranking'],
             'votes': item['votes'],
+            'nsfw': item['nsfw'],
         }
 
     def update_tag(self, item, subject, created):

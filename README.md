@@ -417,3 +417,16 @@ but it requires to know which subject is nsfw from monitor_task result
 3. Subject.objects.filter(id__in=[378159, 374400]).values('id', 'nsfw');
 4. (subs_to_be_updated ^ existing_ids) ⇒ non_existing_ids
 5. for id in non_existing_ids + nsfw_ids: call subject api, if nsfw update_task(id, nsfw=true) else skip;
+
+introduce new env variable for api call: nsfw_token, required for celery task to be able to talk to bgm api  
+
+caveat:  
+currently it only update nsfw task, but some subject though indeed nsfw, but not marked as nsfw in bangumi_data dump(eg. 204432)   
+
+todo:  
+make update nsfw subject only or all subject switchable. 
+add unit test to this change
+how to make part timeline_{1..40}.html into integration test?     
+Main problem is how we make crawled url switcheable during test, instead    
+point to actual bgm site, point to a local file.  
+Also the subject id in those html should be replaced with test database id, instead of actual ones.   

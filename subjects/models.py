@@ -25,6 +25,7 @@ class Subject(models.Model):
     rating = models.FloatField(null=True)
     tags = models.ManyToManyField(Tag, through='Marking')
     img_url = models.TextField(null=True)
+    nsfw = models.BooleanField(null=True, default=False)
 
     @property
     def __represent__(self):
