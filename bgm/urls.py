@@ -34,6 +34,7 @@ urlpatterns = [
     # path('', TemplateView.as_view(template_name='index.html')),
     re_path('^(anime|book|music|game|real)/tag.*$', TemplateView.as_view(template_name='index.html'), name='tag'),
     path('footer/', TemplateView.as_view(template_name='index.html')),
+    path('dialogue/', TemplateView.as_view(template_name='index.html')),
     path('', include(router.urls)),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

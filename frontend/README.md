@@ -1,3 +1,38 @@
+Frontend code change chore:
+
+<img width="613" alt="image" src="https://user-images.githubusercontent.com/17885952/179270890-63d591f2-d337-4699-be6c-18406367d2d6.png">
+
+1. add which url to which page route in django `urls.py`
+    
+    otherwise you get 
+    
+    <img width="860" alt="image" src="https://user-images.githubusercontent.com/17885952/179270906-2a49f106-d92b-47ca-bacc-ad284c0631a0.png">
+    
+    <img width="797" alt="image" src="https://user-images.githubusercontent.com/17885952/179270925-7c1edb8e-c8d8-4adb-a1e3-79f7cca2ba14.png">
+    
+    now you should get an empty page, bc that’s what index.html is, an empty page with a empty root div
+    
+2. add your frontend route to react app and you actual logic for the new page you want to add
+    
+    <img width="674" alt="image" src="https://user-images.githubusercontent.com/17885952/179270946-9727e001-2a15-400a-a15b-b2aa296926cc.png">
+    
+    <img width="676" alt="image" src="https://user-images.githubusercontent.com/17885952/179270963-c8b3ac9f-da7d-4101-9459-117cf6be4f1a.png">
+    
+3. build react app for production again
+    
+    ```shell
+    cd frontend/
+    npm run build
+    ```
+    
+4. make sure django static have the new frontend change(in this case only new js)
+    
+    `./manage.py collectstatic`
+    
+5. restart the gunicorn 
+    
+    `gunicorn --bind 192.168.33.10:8000 bgm.wsgi:application`
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
