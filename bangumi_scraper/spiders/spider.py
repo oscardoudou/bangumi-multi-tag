@@ -30,9 +30,9 @@ subjectTypeLUT = {
 class SubjectSpider(scrapy.Spider):
     name = 'subject'
     cookie = getCookie()
-    cursor = PostgresClient().execute('select id from subjects where nsfw order by id')
-    # sql result to list, a little complicated
-    nsfw_ids = [i[0] for i in cursor.fetchall()]
+    # cursor = PostgresClient().execute('select id from subjects where nsfw order by id')
+    # # sql result to list, a little complicated
+    # nsfw_ids = [i[0] for i in cursor.fetchall()]
 
     def start_requests(self):
         urls = []

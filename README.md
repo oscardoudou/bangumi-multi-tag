@@ -425,6 +425,10 @@ task to be able to talk to bgm api
 caveat:  
 currently it only update nsfw task, but some subject though indeed nsfw, but not marked as nsfw in bangumi_data dump(eg. 204432)   
 
+schedule monitor_task run periodically  
+
+`celery -A bgm worker -l INFO --beat`
+
 #### todo:  
 make update nsfw subject only or all subject switchable.   
 
