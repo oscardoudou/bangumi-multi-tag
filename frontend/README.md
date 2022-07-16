@@ -33,6 +33,16 @@ Frontend code change chore:
     
     `gunicorn --bind 192.168.33.10:8000 bgm.wsgi:application`
 
+# Elasticsearch Connector
+```shell
+npm install --save @elastic/react-search-ui
+npm install --save @elastic/search-ui-elasticsearch-connector
+```
+
+# to visit kibana from host machine
+change `server.host: "0.0.0.0"` in `/etc/kibana/kibana.yml` 
+
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
