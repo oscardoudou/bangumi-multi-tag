@@ -37,6 +37,17 @@ echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://pack
 sudo apt-get update
 sudo apt-get install -y redis
 
+
+# jdk 11
+sudo apt install -y default-jre
+sudo apt install -y default-jdk
+
+# elasticsearch
+curl -fsSL https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
+echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
+sudo apt update
+sudo apt install -y elasticsearch
+
 if [ ! -f "/usr/bin/pip" ]; then
   sudo apt-get install -y python3-pip
   sudo apt-get install -y python-setuptools
@@ -44,6 +55,9 @@ if [ ! -f "/usr/bin/pip" ]; then
 else
   echo "pip3 已安装"
 fi
+
+# jq
+sudo apt-get install -y jq
 
 # 升级pip，目前存在问题，read timed out，看脸，有时候可以，但大多时候不行
 # python -m pip install --upgrade pip
