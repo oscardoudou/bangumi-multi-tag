@@ -33,6 +33,10 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # path('', TemplateView.as_view(template_name='index.html')),
     re_path('^(anime|book|music|game|real)/tag.*$', TemplateView.as_view(template_name='index.html'), name='tag'),
+    # overwrite / to a template page rather than api root
+    re_path('^$', TemplateView.as_view(template_name='index.html')),
+    # set api root to a dedicated url
+    re_path('^api-root/', router.get_api_root_view()),
     path('footer/', TemplateView.as_view(template_name='index.html')),
     path('dialogue/', TemplateView.as_view(template_name='index.html')),
     path('movie/', TemplateView.as_view(template_name='index.html')),
