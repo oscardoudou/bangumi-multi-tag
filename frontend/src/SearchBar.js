@@ -1,27 +1,26 @@
 import React from 'react';
-
 import AsyncCreatableSelect from 'react-select/async-creatable';
-import { ColourOption, colourOptions } from './data.ts';
 
-
-const filterColors = (inputValue) => {
+const fetchPrefixTag = (inputValue) => {
       if (!inputValue){
+          // if no input at all, current no suggestion
           return null
       }
-      console.log('Fetching...')
-      let apiUrl = `https://${window.location.host}/api/subjects/?size=20&cat=1&tags=${inputValue}&page=1`
+      console.log('Fetching tags based on prefix')
+      let apiUrl = `https://${window.location.host}/api/tags/?size=10&cat=2&prefix=${inputValue}`
       console.log(`apiUrl: ${apiUrl}`)
       var res = [];
       return fetch(apiUrl)
           .then(response => response.json())
           .then(data => {
-          var tag_cloud = data['results']['tag_cloud'];
-          console.log(tag_cloud);
-          console.log(tag_cloud.length);
-          for(var i = 0; i < tag_cloud.length; i++){
+          var suggestion = data['results'];
+          console.log(suggestion);
+          console.log(suggestion.length);
+          for(var i = 0; i < suggestion.length; i++){
               var dict = {};
-              dict['value'] = tag_cloud[i][0];
-              dict['label'] = tag_cloud[i][0];
+              dict['value'] = suggestion[i]['name'];
+              dict['label'] = suggestion[i]['name'];
+              dict['count'] = suggestion[i]['count'];
               res.push(dict);
           }
           console.log(res);
@@ -32,7 +31,7 @@ const filterColors = (inputValue) => {
 const promiseOptions = (inputValue) =>
   new Promise((resolve) => {
     setTimeout(() => {
-      resolve(filterColors(inputValue));
+      resolve(fetchPrefixTag(inputValue));
     }, 1000);
   });
 
