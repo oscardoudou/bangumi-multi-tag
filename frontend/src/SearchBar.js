@@ -3,7 +3,9 @@ import AsyncCreatableSelect from 'react-select/async-creatable';
 import debounce from "debounce-promise";
 
 class SearchBar extends React.Component {
-  state =  { inputValue: '' };
+
+  state =  { inputValue: '' , selectOptions: null};
+
    fetchOptions = (inputValue) => {
       if (!inputValue){
           // if no input at all, current no suggestion
@@ -45,14 +47,33 @@ class SearchBar extends React.Component {
     this.setState({ inputValue });
     return inputValue;
   };
+  handleChange = (e) => {
+      var tags = []
+      for(var i = 0; i < e.length; i++){
+          console.log(e[i]['value'])
+          tags.push(e[i]['value'])
+      }
+      let multiTags = tags.join(' ')
+      console.log(multiTags)
+      this.setState({selectOptions: multiTags})
+      //https://stackoverflow.com/questions/30782948/why-does-calling-react-setstate-method-not-mutate-the-state-immediately
+      console.log(this.state.selectOptions)
+  }
+  handleSubmit = (e) => {
+      this.props.history.push('/anime/tags/?q='+this.state.selectOptions)
+  }
   render() {
     return (
+    <form id="tagSearch" name="tagSearch" onSubmit={this.handleSubmit} method="GET">
       <AsyncCreatableSelect
         isMulti
         cacheOptions
         defaultOptions
         loadOptions={this.debouncedLoadOptions}
+        onChange={this.handleChange}
       />
+        <input type="submit" value="Search" className="btnPink"/>
+    </form>
     );
   }
 }
