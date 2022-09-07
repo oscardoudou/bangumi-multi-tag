@@ -1,7 +1,10 @@
 import React from 'react';
 import AsyncCreatableSelect from 'react-select/async-creatable';
+import debounce from "debounce-promise";
 
-const fetchPrefixTag = (inputValue) => {
+class SearchBar extends React.Component {
+  state =  { inputValue: '' };
+   fetchOptions = (inputValue) => {
       if (!inputValue){
           // if no input at all, current no suggestion
           return null
@@ -28,15 +31,15 @@ const fetchPrefixTag = (inputValue) => {
       })
 };
 
-const promiseOptions = (inputValue) =>
+ promiseOptions = (inputValue) =>
   new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(fetchPrefixTag(inputValue));
-    }, 1000);
+      resolve(this.fetchOptions(inputValue));
   });
 
-class SearchBar extends React.Component {
-  state =  { inputValue: '' };
+ debouncedLoadOptions = debounce((searchTerm, callback) => {
+    return this.promiseOptions(searchTerm)
+}, 250, {trailing: true})
+
   handleInputChange = (newValue) => {
     const inputValue = newValue.replace(/\W/g, '');
     this.setState({ inputValue });
@@ -48,7 +51,7 @@ class SearchBar extends React.Component {
         isMulti
         cacheOptions
         defaultOptions
-        loadOptions={promiseOptions}
+        loadOptions={this.debouncedLoadOptions}
       />
     );
   }
