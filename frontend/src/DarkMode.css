@@ -50,6 +50,7 @@ html[data-theme='dark'] #dock ul li.last{border-right:none;}
 html[data-theme='dark'] #headerNeue2 .menuCompact{background:#5c5c5c;color:#c6c6c6;}
 html[data-theme='dark'] #navMenuNeueToggle:checked~#navNeue2{background:rgba(80,80,80,0.7);}
 html[data-theme='dark'] #navMenuNeueToggle:checked~#headerSearchWrapper{background:#2d2e2f;}
+html[data-theme='dark'] .removable{color:#FFFFFF; margin-left: 5px;}
 /* Custom Dark Mode Toggle Element */
 .toggle-theme-wrapper {display: flex;flex-direction: row;align-items: center;gap: 4px;}
 .toggle-theme-wrapper span {font-size: 14px;}

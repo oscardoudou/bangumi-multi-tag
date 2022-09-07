@@ -12,6 +12,9 @@ small{-webkit-text-size-adjust:none;text-size-adjust:none;}
 .clearit:after{content:".";display:block;height:0;clear:both;visibility:hidden;}
 .clearit{zoom:1;}
 .ll{float:left;}
+.currentSelectTags{display: flex; flex-direction: row}
+.removable{color:#000000; margin-left: 5px;}
+.removable:hover{color:#02A3FB;text-decoration:underline}
 ::-moz-focus-inner{border:none;padding:0;}
 a:link,a:active,a:visited{text-decoration:none;color:#444;}
 a:hover{text-decoration:none;color:#02A3FB;}

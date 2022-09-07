@@ -27,17 +27,18 @@ class TagSearch extends React.Component{
         this.page = query_string.get('page') == null ? 1 : query_string.get('page')
         this.order = query_string.get('order') == null ? '-votes' : query_string.get('order')
         this.year = query_string.get('year') == null ? '' : `&year=${query_string.get('year')}`
+        this.tagButtonTexts = decodeURIComponent(this.tags).split(' ')
         console.log(`tags: ${this.tags}`)
         //default page to 1
         console.log(`page: ${this.page}`)
-          
+        this.removeTagAndRefresh = this.removeTagAndRefresh.bind(this)
     }
   
     componentDidMount(){
       this.fetchTask()
     }
 
-  
+
     fetchTask(){
       console.log('Fetching...')
       console.log(this.catId)
@@ -59,7 +60,34 @@ class TagSearch extends React.Component{
       })
     }
 
+    removableTagButtons(){
+        console.log("rendering removableTagButtons")
+        var tagButtons = []
+        for(var i = 0; i< this.tagButtonTexts.length; i++){
+            tagButtons.push(<a className='removable' onClick={this.removeTagAndRefresh}>{this.tagButtonTexts[i]}</a>)
+        }
+        // return decodeURIComponent(tags).split(' ').map(function (tagButtonText, index) {
+        //         return <a class='l'>{tagButtonText}</a>
+        //     })
+        //div here is necessary
+        return (<div>{tagButtons}</div>)
+    }
 
+    removeTagAndRefresh = (event) => {
+        console.log(event)
+        // event.target.value is undefined use innerHTML
+        console.log(`tagButtonTexts: ${this.tagButtonTexts}`)
+        let newTagButtonTexts = this.tagButtonTexts.filter(item => item !== event.target.innerHTML)
+        let tagsAfterRemoval = newTagButtonTexts.join(' ')
+        console.log(tagsAfterRemoval)
+        console.log(`this.props.history: ${this.props.history}`)
+        let path = '/' + this.cat + '/tags/?q=' + tagsAfterRemoval + '&order=' + this.order
+        window.location.href = path
+        // this.props.history.push(path)
+        // to other page(different route) is fine
+        // this.props.history.push('/'+this.cat+'/tag')
+        // this.fetchTask()
+    }
 
 
     render(){
@@ -92,7 +120,10 @@ class TagSearch extends React.Component{
             <Header data={cat}/>
             <div id="main" class="png_bg">
             <div id="header">
-            <h1>{catName+"标签:" + decodeURIComponent(tags)}</h1>
+            <h1><div className='currentSelectTags'>
+                <div>{catName+"标签:"}</div>
+                {this.removableTagButtons(this.tags)}
+            </div></h1>
             </div>
             <div className="columns clearit">
 
