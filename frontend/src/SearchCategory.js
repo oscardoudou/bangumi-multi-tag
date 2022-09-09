@@ -3,31 +3,36 @@ import React from "react";
 class SearchCategory extends React.Component{
     constructor(props) {
         super(props);
-
+        this.state = { cat: 'anime'}
         this.handleClick = this.handleClick.bind(this)
     }
 
     handleClick(e){
       e.preventDefault();
-      console.log(`e.target.parentNode.value: ${e.target.parentNode.getAttribute('value')}`)
-      console.log(`e.target.value: ${e.target.getAttribute('value')}`)
-        this.props.liftState({selectValue:  e.target.getAttribute('value')})
+        let updatedCat = e.target.getAttribute('value')
+        if (this.state.cat === updatedCat){
+            console.log('category did not change')
+            return
+        }
+        this.props.liftState({selectValue: updatedCat})
+        this.setState({cat: updatedCat})
     }
 
 
     render() {
+        let cat = this.state.cat
         return (
         <div>
             <ul id="navMenuNeue" className="clearit">
-            <li><a value="anime" className="top chl anime" onClick={this.handleClick}><span value="anime">动画</span></a>
+            <li><a href='#' value="anime" className={(cat === 'anime'? 'focus' : 'top') + " chl anime"} onClick={this.handleClick}><span value="anime">动画</span></a>
             </li>
-            <li><a value="book" className="top chl" onClick={this.handleClick}><span value="book">书籍</span></a>
+            <li><a href='#' value="book" className={(cat === 'book'? 'focus' : 'top') + " chl"} onClick={this.handleClick}><span value="book">书籍</span></a>
             </li>
-            <li><a value="music" className="top chl" onClick={this.handleClick}><span value="music">音乐</span></a>
+            <li><a href='#' value="music" className={(cat === 'music'? 'focus' : 'top') + " chl"} onClick={this.handleClick}><span value="music">音乐</span></a>
             </li>
-            <li><a value="game" className="top chl" onClick={this.handleClick}><span value="game">游戏</span></a>
+            <li><a href='#' value="game" className={(cat === 'game'? 'focus' : 'top') + " chl"} onClick={this.handleClick}><span value="game">游戏</span></a>
             </li>
-            <li><a value="real" className="top chl real" onClick={this.handleClick}><span value="real">三次元</span></a>
+            <li><a href='#' value="real" className={(cat === 'real'? 'focus' : 'top') + " chl real"} onClick={this.handleClick}><span value="real">三次元</span></a>
             </li>
             </ul>
         </div>
