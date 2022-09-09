@@ -8,10 +8,12 @@ class SearchCategory extends React.Component{
     }
 
     handleClick(e){
-      e.preventDefault();
         let updatedCat = e.target.getAttribute('value')
         if (this.state.cat === updatedCat){
+            //if cat is same don't liftState, therefore searchBar won't rerender
             console.log('category did not change')
+            //prevent changing focus from searchbar when clicking same cat
+            e.stopPropagation()
             return
         }
         this.props.liftState({selectValue: updatedCat})

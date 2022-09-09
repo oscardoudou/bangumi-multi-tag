@@ -210,8 +210,8 @@ http.cors.allow-headers: X-Requested-With, X-Auth-Token, Content-Type, Content-L
 - [X] fix bug that only matching second last keystroke outcome  using `debounce-promise`
 - [x] wrap searchbox in a form and connect to TagSearch on submit or enter
 - [x] improve TagSearch by adding removable tag filter button, any removal will trigger search again
-- [ ] able to search different category not just anime, create SearchCategory and SearchHome
-
+- [X] able to search different categories not just anime, create SearchCategory and SearchHome
+- [X] abel to get tag suggestion from different categories 
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

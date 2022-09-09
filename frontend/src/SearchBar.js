@@ -2,19 +2,30 @@ import React from 'react';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import debounce from "debounce-promise";
 import {withRouter} from "react-router-dom";
+import {getCatId} from "./utils";
 
 class SearchBar extends React.Component {
 
   state =  { inputValue: '' , selectOptions: null};
     stateRef = React.createRef()
+    asyncSelectRef = React.createRef()
 
-   fetchOptions = (inputValue) => {
+    componentWillReceiveProps(nextProps,context) {
+        if (nextProps.cat !== this.props.cat) {
+            console.log(`nextProps.cat: ${nextProps.cat} vs this.props.cat: ${this.props.cat}`)
+        }
+        this.asyncSelectRef.current.focus()
+        // this.asyncSelectRef.current.loadOptions = this.debouncedLoadOptions
+    }
+
+   fetchOptions = (inputValue, cat) => {
       if (!inputValue){
           // if no input at all, current no suggestion
           return null
       }
-      console.log('Fetching tags based on prefix')
-      let apiUrl = `https://${window.location.host}/api/tags/?size=10&cat=2&prefix=${inputValue}`
+       let catId = getCatId(cat)
+       console.log(`Fetching ${cat} tags based on prefix`)
+      let apiUrl = `https://${window.location.host}/api/tags/?size=20&cat=${catId}&prefix=${inputValue}`
       console.log(`apiUrl: ${apiUrl}`)
       var res = [];
       return fetch(apiUrl)
@@ -35,20 +46,15 @@ class SearchBar extends React.Component {
       })
 };
 
- promiseOptions = (inputValue) =>
+ promiseOptions = (inputValue, cat) =>
   new Promise((resolve) => {
-      resolve(this.fetchOptions(inputValue));
+      resolve(this.fetchOptions(inputValue, cat));
   });
 
  debouncedLoadOptions = debounce((searchTerm, callback) => {
-    return this.promiseOptions(searchTerm)
+    return this.promiseOptions(searchTerm, this.stateRef.current)
 }, 250, {trailing: true})
 
-  handleInputChange = (newValue) => {
-    const inputValue = newValue.replace(/\W/g, '');
-    this.setState({ inputValue });
-    return inputValue;
-  };
   handleChange = (e) => {
       var tags = []
       for(var i = 0; i < e.length; i++){
@@ -74,11 +80,14 @@ class SearchBar extends React.Component {
     {/*<div hidden={true}>{this.props.cat}</div>*/}
     <form id="tagSearch" name="tagSearch" onSubmit={this.handleSubmit} method="GET">
       <AsyncCreatableSelect
+        autoFocus
         isMulti
-        cacheOptions
+        //have multi search category, cache options will lead to wrong suggestions
+        cacheOptions={false}
         defaultOptions
         loadOptions={this.debouncedLoadOptions}
         onChange={this.handleChange}
+        ref={this.asyncSelectRef}
       />
         <input type="submit" value="Search" className="btnPink"/>
     </form>
