@@ -3,6 +3,7 @@ import Header from "./header";
 import Footer from "./footer";
 import Dock from "./dock";
 import {getCatId, getCatName} from './utils.js'
+import SearchBar from "./SearchBar";
 
 class TagCat extends React.Component{
   constructor(props){
@@ -109,21 +110,7 @@ class TagCat extends React.Component{
               </div>
               <div id="columnB" className="column"><div className="SidePanel png_bg" align="left">
                   <h2>{catName+"标签搜索"}</h2>
-                  <form id="tagSearch" name="tagSearch" action={"/"+cat+"/tags/?q="} method="GET">
-                    <div className="inner clearit">
-                      {/* <select name="cat" id="siteSearchSelect" className="form">
-                        <option value={2} selected="selected">动画</option>
-                        <option value={1}>书籍</option>
-                        <option value={4}>游戏</option>
-                        <option value={3}>音乐</option>
-                        <option value={6}>三次元</option>		
-                      </select>  */}
-                      <input type="text" name="q" size="20" placeholder="使用空格隔开" className="inputtext" />
-                      <div className="search">
-                        <input type="submit" value="搜索" className="btnPink" />
-                      </div>
-                    </div>
-                  </form>
+                  <SearchBar cat={cat}/>
                 </div>
                 {/* <div className="SidePanelLow png_bg">
                   <h2>分类浏览</h2>

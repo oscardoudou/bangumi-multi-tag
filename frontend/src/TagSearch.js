@@ -3,6 +3,7 @@ import Header from "./header";
 import Footer from "./footer";
 import Dock from "./dock";
 import {getCatId, getCatName} from './utils.js'
+import SearchBar from "./SearchBar";
 
 class TagSearch extends React.Component{
     constructor(props){
@@ -36,6 +37,12 @@ class TagSearch extends React.Component{
   
     componentDidMount(){
       this.fetchTask()
+    }
+
+      componentDidUpdate(prevProps) {
+        console.log(`componentDidUpdate`)
+        console.log(`this.props.location: ${JSON.stringify(this.props.location)}`)
+        console.log(`prevProps.location: ${JSON.stringify(prevProps.location)}`)
     }
 
 
@@ -81,12 +88,10 @@ class TagSearch extends React.Component{
         let tagsAfterRemoval = newTagButtonTexts.join(' ')
         console.log(tagsAfterRemoval)
         console.log(`this.props.history: ${this.props.history}`)
-        let path = '/' + this.cat + '/tags/?q=' + tagsAfterRemoval + '&order=' + this.order
-        window.location.href = path
-        // this.props.history.push(path)
-        // to other page(different route) is fine
-        // this.props.history.push('/'+this.cat+'/tag')
-        // this.fetchTask()
+        var path = '/' + this.cat + '/tags/?q=' + tagsAfterRemoval + '&order=' + this.order
+        if (newTagButtonTexts.length === 0)
+            path = '/' + this.cat + '/tag'
+        this.props.history.push(path)
     }
 
 
@@ -244,21 +249,7 @@ class TagSearch extends React.Component{
         <h2 class="subtitle">{catName+"标签搜索"}</h2>
         <ul class="grouped clearit">
             <li>
-            	<form id="tagSearch" name="tagSearch" action={"/"+cat+"/tags/?q="} method="GET">
-            	<div class="inner clearit">
-            		{/* <select name="cat" id="siteSearchSelect" class="form">
-            		<option value="2"  selected="selected">动画</option>
-            		<option value="1" >书籍</option>
-            		<option value="4" >游戏</option>
-            		<option value="3" >音乐</option>
-            		<option value="6" >三次元</option>		
-            		</select>  */}
-            	    <input type="text" name="q" size="20" placeholder="使用空格隔开"  class="inputtext" />
-            	    <div class="search">
-                	    <input type="submit" value="搜索" class="btnPink" />
-            	    </div>
-                </div>
-            	</form>                
+            	<SearchBar cat={cat}/>
             </li>
         </ul>
     

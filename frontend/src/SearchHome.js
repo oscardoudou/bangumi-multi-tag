@@ -6,7 +6,7 @@ class SearchHome extends React.Component{
     constructor(props) {
         super(props);
         this.state = {
-            //this guarantee if user not select a category in SearchCategroy
+            //this guarantee if user not select a category in SearchCategory
             //it will pick search anime by default
             selectValue: 'anime'
         }
