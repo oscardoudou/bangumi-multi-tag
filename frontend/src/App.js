@@ -6,6 +6,7 @@ import TagSearch from './TagSearch';
 import Dialogue from './Dialogue';
 import Movie from './Movie';
 import SearchBar from './SearchBar';
+import SearchHome from './SearchHome'
 
 class App extends React.Component{
   render() {
@@ -15,7 +16,7 @@ class App extends React.Component{
         <Route path="/:cat/tags/" component={TagSearch} />
         <Route path="/dialogue/" component={Dialogue} />
         <Route path="/movie/" component={Movie} />
-        <Route path="/" component={SearchBar} />
+        <Route path="/" component={SearchHome} />
       </Switch> 
             
 

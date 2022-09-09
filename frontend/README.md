@@ -201,6 +201,16 @@ http.cors.allow-headers: X-Requested-With, X-Auth-Token, Content-Type, Content-L
 ```
 <img width="1044" alt="image" src="https://user-images.githubusercontent.com/17885952/187830781-79857e98-7439-40a7-b33d-a369c5d61dc1.png">
 
+# Search Page
+- [X] point domain root url to searchbar page instead of django API root
+- [X] create SearchBar using `react-select` bc of its multi creatable option support, and of course async
+- [X] connect search bar to a random backend and tweak the api result to fit option "value & label" pattern
+- [X] provide search prefix matched result from actual tag /list api
+- [X] use `debounce` to wait user input stop after predefined time
+- [X] fix bug that only matching second last keystroke outcome  using `debounce-promise`
+- [x] wrap searchbox in a form and connect to TagSearch on submit or enter
+- [x] improve TagSearch by adding removable tag filter button, any removal will trigger search again
+- [ ] able to search different category not just anime, create SearchCategory and SearchHome
 
 # Getting Started with Create React App
 

@@ -1,10 +1,12 @@
 import React from 'react';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import debounce from "debounce-promise";
+import {withRouter} from "react-router-dom";
 
 class SearchBar extends React.Component {
 
   state =  { inputValue: '' , selectOptions: null};
+    stateRef = React.createRef()
 
    fetchOptions = (inputValue) => {
       if (!inputValue){
@@ -60,10 +62,16 @@ class SearchBar extends React.Component {
       console.log(this.state.selectOptions)
   }
   handleSubmit = (e) => {
-      this.props.history.push('/anime/tags/?q='+this.state.selectOptions)
+      console.log(this.state.selectOptions)
+      this.props.history.push('/'+this.stateRef.current+'/tags/?q='+this.state.selectOptions)
   }
   render() {
+    console.log(`this.props.cat: ${this.props.cat}`)
+      this.stateRef.current = this.props.cat
+      console.log(`this.stateRef.current :${this.stateRef.current}`)
     return (
+    <div>
+    {/*<div hidden={true}>{this.props.cat}</div>*/}
     <form id="tagSearch" name="tagSearch" onSubmit={this.handleSubmit} method="GET">
       <AsyncCreatableSelect
         isMulti
@@ -74,7 +82,8 @@ class SearchBar extends React.Component {
       />
         <input type="submit" value="Search" className="btnPink"/>
     </form>
+    </div>
     );
   }
 }
-export default SearchBar
+export default withRouter(SearchBar)
