@@ -80,6 +80,7 @@ class SearchBar extends React.Component {
     {/*<div hidden={true}>{this.props.cat}</div>*/}
     <form id="tagSearch" name="tagSearch" onSubmit={this.handleSubmit} method="GET">
       <AsyncCreatableSelect
+        placeholder="输入标签，自动补全，可多标签"
         autoFocus
         isMulti
         //have multi search category, cache options will lead to wrong suggestions
@@ -89,7 +90,7 @@ class SearchBar extends React.Component {
         onChange={this.handleChange}
         ref={this.asyncSelectRef}
       />
-        <input type="submit" value="Search" className="btnPink"/>
+        <input type="submit" value="搜索" className="btnPink"/>
     </form>
     </div>
     );

@@ -247,12 +247,7 @@ class TagSearch extends React.Component{
                   <div id="columnSubjectBrowserB" class="column">	
     <div class="sideInner">
         <h2 class="subtitle">{catName+"标签搜索"}</h2>
-        <ul class="grouped clearit">
-            <li>
-            	<SearchBar cat={cat}/>
-            </li>
-        </ul>
-    
+        <SearchBar cat={cat}/>
         <h2 class="subtitle">标签类别</h2>
         <ul class="grouped clearit">
             <li>

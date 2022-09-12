@@ -1,6 +1,8 @@
 import React from 'react'
 import SearchCategory from './SearchCategory'
 import SearchBar from "./SearchBar";
+import NavBar from "./Navbar";
+
 
 class SearchHome extends React.Component{
     constructor(props) {
@@ -18,9 +20,12 @@ class SearchHome extends React.Component{
 
     render() {
         return (
-            <div>
+            <div id="wrapperNeue" className="wrapperNeue">
+            <NavBar/>
+                <div id="main" className="png_bg">
                 <SearchCategory liftState={this.handleSelectValue}/>
                 <SearchBar cat={this.state.selectValue}/>
+                </div>
             </div>
         );
     }
