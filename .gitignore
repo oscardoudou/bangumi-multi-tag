@@ -147,4 +147,6 @@ dmypy.json
 .idea/
 .pycharm_helpers
 .DS_Store
-
+.system.env
+missing_dates/*.json
+missing_dates/*.sql

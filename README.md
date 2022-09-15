@@ -441,3 +441,11 @@ for now has to uncomment the actual timeline url to adopt file url and disable C
 unfortunately, uncomment both still won't make this test against 3 timeline.html into a unit test.   
 
 Also the subject id in those html should be replaced with test database id, instead of actual ones.   
+
+
+## celery dev service file
+require a .system.env under /vagrant
+```yaml
+COOKIE=FROM_BROWSER_IF_RECALL_CORRECTLY
+NSFW_TOKEN=https://next.bgm.tv/demo/access-token(https://bangumi.github.io/api/#/)
+```
