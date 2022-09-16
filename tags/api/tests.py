@@ -4,6 +4,7 @@ TAG_LIST_URL = '/api/tags/?{}'
 
 class TagAPITests(TestCase):
     def setUp(self):
+        self.clear_cache()
         self.tags = [
             self.create_tag(cat=1, name='{}'.format('foo'[:(i+1)]))
             for i in range(len('foo'))

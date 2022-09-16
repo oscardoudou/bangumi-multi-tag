@@ -2,9 +2,9 @@ import datetime
 import os
 import logging
 from bangumi_scraper.pipelines import BangumiScraperPipeline
+from utils.cache import EVENT_KEY
 from utils.redis_helpers import RedisHelper
 
-EVENT_KEY = 'event:{user}_{action}_{timestamp}_{platform}'
 from utils.redis_client import RedisClient
 # avoid setting REDIS_HOST, but settings are not configured error
 import django

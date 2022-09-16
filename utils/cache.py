@@ -1,0 +1,6 @@
+# TAG_SEARCH_PATTERN = 'query:{cat}_{tags}_{year}_{order}'
+# MARKING_PATTERN = 'marking:{subject}'
+# OBJECT_PATTERN = '{}:{object_id}'
+TAG_CAT_PATTERN = 'TAG:{}'
+TAG_CAT_PREFIX_PATTERN = 'TAG_{}:{}'
+EVENT_KEY = 'event:{user}_{action}_{timestamp}_{platform}'

@@ -449,3 +449,13 @@ require a .system.env under /vagrant
 COOKIE=FROM_BROWSER_IF_RECALL_CORRECTLY
 NSFW_TOKEN=https://next.bgm.tv/demo/access-token(https://bangumi.github.io/api/#/)
 ```
+
+## naive cache tag prefix results
+1. modify /list to get from redis cache, currently pass `cat` and `prefix` as well as queryset to service class method `get_cached_tags` (ideally only cat and prefix should be passed)
+2. implement TagService to handle tag cache logic without pagination
+3. check in redis helper methods for object to git that previously abandoned in temp/redis_helper.py, comment out those push related in both helper and service
+4. the reason push related logic is commented is bc until tag could be fetch in page, invalidated cache doesn't make much sense. 
+   
+   As eventually new tag(the trigger of invalidating cache) will fill up the limited retrieval size(20 tags result for each prefix) 
+5. add test for `get_cached_tags`
+6. put event key into cache.py as well
