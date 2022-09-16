@@ -15,8 +15,8 @@ html[data-theme='dark'] h2.subtitle{color:#dedede;}
 html[data-theme='dark'] #header h1{color:#FFF;}
 html[data-theme='dark'] #columnSubjectBrowserB .sideInner{background-color:#3d3d3f;border:1px solid #444;}
 html[data-theme='dark'] #columnSubjectBrowserB .sideInner h2{background-color:#303030;}
-html[data-theme='dark'] #navMenuNeue li a.top,html[data-theme='dark'] #navMenuNeue li a.focus,html[data-theme='dark'] #navMenuNeue li a.top_lite{color:#c6c6c6;}
-html[data-theme='dark'] #navMenuNeue li a.top:hover,html[data-theme='dark'] #navMenuNeue li a.top_lite:hover,html[data-theme='dark'] #navMenuNeue li:hover a.top{color:#e9e9e9;}
+html[data-theme='dark'] #navMenuNeue li a.top,html[data-theme='dark'] #navMenuNeue li a.focus,html[data-theme='dark'] #navMenuNeue li a.top_lite{color:#c6c6c6; text-shadow: None}
+html[data-theme='dark'] #navMenuNeue li a.top:hover,html[data-theme='dark'] #navMenuNeue li a.top_lite:hover,html[data-theme='dark'] #navMenuNeue li:hover a.top{color:#e9e9e9;  text-shadow: None}
 html[data-theme='dark'] #navMenuNeue li a.focus,html[data-theme='dark'] #navMenuNeue li a.top_lite:hover{color:#369CF8;}
 html[data-theme='dark'] #navMenuNeue li ul li .sep{background-color:#5c5c5c;color:#dcdcdc;border-bottom:1px rgba(255, 255, 255, 0.1) solid;}
 html[data-theme='dark'] #navMenuNeue li ul{background:rgba(80, 80, 80, 0.7);}
@@ -54,7 +54,6 @@ html[data-theme='dark'] .removable{color:#FFFFFF; margin-left: 5px;}
 html[data-theme='dark'] .site-title {color:#fff;}
 html[data-theme='dark'] .site-link {color:#fff;}
 html[data-theme='dark'] #nav {background:#37393b;border-bottom:1px solid #333;box-shadow:0px 0 0px 1px rgba(0, 0, 0, 0.4);background-color:#37393b;background:-webkit-gradient(linear, left top, left bottom, from(#37393b), to(#333));background:-webkit-linear-gradient(top, #37393b, #333);background:-moz-linear-gradient(top, #37393b, #333);background:-ms-linear-gradient(top, #37393b, #333);background:-o-linear-gradient(top, #37393b, #333);}
-
 /*https://stackoverflow.com/questions/63212723/using-dark-mode-in-react-select*/
 html[data-theme='dark'] .my-react-select-container .my-react-select__control {
     background-color:#6e6e6e;

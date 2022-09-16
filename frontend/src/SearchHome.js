@@ -2,6 +2,7 @@ import React from 'react'
 import SearchCategory from './SearchCategory'
 import SearchBar from "./SearchBar";
 import NavBar from "./Navbar";
+import Dock from "./dock";
 
 
 class SearchHome extends React.Component{
@@ -26,6 +27,8 @@ class SearchHome extends React.Component{
                 <SearchCategory liftState={this.handleSelectValue}/>
                 <SearchBar cat={this.state.selectValue}/>
                 </div>
+                <div className="f"></div>
+                <Dock/>
             </div>
         );
     }
