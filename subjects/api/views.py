@@ -59,7 +59,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
         subjects = SubjectSerializer(page, many=True).data
         t_ser_end = time.time()
 
-        sorted_tag_cloud = self._get_tag_cloud(subjects)
+        sorted_tag_cloud = self._get_tag_cloud(subjects, tags)
         response = self.get_paginated_response({
             'subjects': subjects,
             'tag_cloud': sorted_tag_cloud,
@@ -89,7 +89,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
                 ordered_queryset = queryset.order_by(F(order).asc(nulls_last=True))
         return ordered_queryset
 
-    def _get_tag_cloud(self, subjects):
+    def _get_tag_cloud(self, subjects, tags):
         tag_cloud = {}
         for subject in subjects:
             for tag in subject['tags']:
@@ -98,4 +98,5 @@ class SubjectViewSet(viewsets.GenericViewSet):
                     tag_cloud[tag['tag_name']] += 1
                 else:
                     tag_cloud[tag['tag_name']] = 1
-        return sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)[:20]
+        sorted_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)
+        return [tag_info for tag_info in sorted_cloud if tag_info[0] not in tags][:20]

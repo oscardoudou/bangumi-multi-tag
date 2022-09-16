@@ -114,15 +114,11 @@ class SubjectAPITests(TestCase):
 
         # verify tag_cloud
         tag_cloud = data['results']['tag_cloud']
-        self.assertEqual(len(tag_cloud), 4)
-        self.assertEqual(tag_cloud[0][0], 'tag0')
-        self.assertEqual(tag_cloud[1][0], 'tag1')
-        self.assertEqual(tag_cloud[2][0], 'tag2')
-        self.assertEqual(tag_cloud[3][0], 'tag3')
+        self.assertEqual(len(tag_cloud), 2)
+        self.assertEqual(tag_cloud[0][0], 'tag2')
+        self.assertEqual(tag_cloud[1][0], 'tag3')
         self.assertEqual(tag_cloud[0][1], 2)
-        self.assertEqual(tag_cloud[1][1], 2)
-        self.assertEqual(tag_cloud[2][1], 2)
-        self.assertEqual(tag_cloud[3][1], 1)
+        self.assertEqual(tag_cloud[1][1], 1)
 
         # verify page2
         page_number = 2
