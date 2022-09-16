@@ -12,7 +12,7 @@ class SearchBar extends React.Component {
 
     componentWillReceiveProps(nextProps,context) {
         if (nextProps.cat !== this.props.cat) {
-            console.log(`nextProps.cat: ${nextProps.cat} vs this.props.cat: ${this.props.cat}`)
+            //console.log(`nextProps.cat: ${nextProps.cat} vs this.props.cat: ${this.props.cat}`)
         }
         this.asyncSelectRef.current.focus()
         // this.asyncSelectRef.current.loadOptions = this.debouncedLoadOptions
@@ -24,16 +24,16 @@ class SearchBar extends React.Component {
           return null
       }
        let catId = getCatId(cat)
-       console.log(`Fetching ${cat} tags based on prefix`)
+       //console.log(`Fetching ${cat} tags based on prefix`)
       let apiUrl = `https://${window.location.host}/api/tags/?size=20&cat=${catId}&prefix=${inputValue}`
-      console.log(`apiUrl: ${apiUrl}`)
+      //console.log(`apiUrl: ${apiUrl}`)
       var res = [];
       return fetch(apiUrl)
           .then(response => response.json())
           .then(data => {
           var suggestion = data['results'];
-          console.log(suggestion);
-          console.log(suggestion.length);
+          //console.log(suggestion);
+          //console.log(suggestion.length);
           for(var i = 0; i < suggestion.length; i++){
               var dict = {};
               dict['value'] = suggestion[i]['name'];
@@ -41,7 +41,7 @@ class SearchBar extends React.Component {
               dict['count'] = suggestion[i]['count'];
               res.push(dict);
           }
-          console.log(res);
+          //console.log(res);
           return res;
       })
 };
@@ -58,23 +58,23 @@ class SearchBar extends React.Component {
   handleChange = (e) => {
       var tags = []
       for(var i = 0; i < e.length; i++){
-          console.log(e[i]['value'])
+          //console.log(e[i]['value'])
           tags.push(e[i]['value'])
       }
       let multiTags = tags.join(' ')
-      console.log(multiTags)
+      //console.log(multiTags)
       this.setState({selectOptions: multiTags})
       //https://stackoverflow.com/questions/30782948/why-does-calling-react-setstate-method-not-mutate-the-state-immediately
-      console.log(this.state.selectOptions)
+      //console.log(this.state.selectOptions)
   }
   handleSubmit = (e) => {
-      console.log(this.state.selectOptions)
+      //console.log(this.state.selectOptions)
       this.props.history.push('/'+this.stateRef.current+'/tags/?q='+this.state.selectOptions)
   }
   render() {
-    console.log(`this.props.cat: ${this.props.cat}`)
+    //console.log(`this.props.cat: ${this.props.cat}`)
       this.stateRef.current = this.props.cat
-      console.log(`this.stateRef.current :${this.stateRef.current}`)
+      //console.log(`this.stateRef.current :${this.stateRef.current}`)
     return (
     <div>
     {/*<div hidden={true}>{this.props.cat}</div>*/}

@@ -16,22 +16,22 @@ class TagSearch extends React.Component{
               page_number: 1,
               has_next_page: false,
           }
-        console.log(`props.location.search: ${props.location.search}`)
+        //console.log(`props.location.search: ${props.location.search}`)
         this.cat = props.match.params.cat
         this.catId = getCatId(this.cat)
         this.catName = getCatName(this.cat)
         this.query = props.location.search
           // this.fetchTask = this.fetchTask.bind(this)
         const query_string = new URLSearchParams(this.query)
-        console.log(`query_string: ${query_string}`)
+        //console.log(`query_string: ${query_string}`)
         this.tags = query_string.get('q')
         this.page = query_string.get('page') == null ? 1 : query_string.get('page')
         this.order = query_string.get('order') == null ? '-votes' : query_string.get('order')
         this.year = query_string.get('year') == null ? '' : `&year=${query_string.get('year')}`
         this.tagButtonTexts = decodeURIComponent(this.tags).split(' ')
-        console.log(`tags: ${this.tags}`)
+        //console.log(`tags: ${this.tags}`)
         //default page to 1
-        console.log(`page: ${this.page}`)
+        //console.log(`page: ${this.page}`)
         this.removeTagAndRefresh = this.removeTagAndRefresh.bind(this)
     }
   
@@ -41,17 +41,17 @@ class TagSearch extends React.Component{
     }
 
       componentDidUpdate(prevProps) {
-        console.log(`componentDidUpdate`)
-        console.log(`this.props.location: ${JSON.stringify(this.props.location)}`)
-        console.log(`prevProps.location: ${JSON.stringify(prevProps.location)}`)
+        //console.log(`componentDidUpdate`)
+        //console.log(`this.props.location: ${JSON.stringify(this.props.location)}`)
+        //console.log(`prevProps.location: ${JSON.stringify(prevProps.location)}`)
     }
 
 
     fetchTask(){
-      console.log('Fetching...')
-      console.log(this.catId)
+      //console.log('Fetching...')
+      //console.log(this.catId)
       let apiUrl = `https://${window.location.host}/api/subjects/?size=20&cat=${this.catId}&tags=${this.tags}&page=${this.page}&order=${this.order}${this.year}`
-      console.log(`apiUrl: ${apiUrl}`)
+      //console.log(`apiUrl: ${apiUrl}`)
       fetch(apiUrl)
       .then(response => response.json())
       .then(data => {
@@ -63,13 +63,13 @@ class TagSearch extends React.Component{
             page_number: data['page_number'],
             has_next_page: data['has_next_page'],
           })
-          console.log(this.state.subjects)
-          console.log(this.state.tag_cloud)
+          //console.log(this.state.subjects)
+          //console.log(this.state.tag_cloud)
       })
     }
 
     removableTagButtons(){
-        console.log("rendering removableTagButtons")
+        //console.log("rendering removableTagButtons")
         var tagButtons = []
         for(var i = 0; i< this.tagButtonTexts.length; i++){
             tagButtons.push(<a className='removable' onClick={this.removeTagAndRefresh}>{this.tagButtonTexts[i]}</a>)
@@ -79,13 +79,13 @@ class TagSearch extends React.Component{
     }
 
     removeTagAndRefresh = (event) => {
-        console.log(event)
+        //console.log(event)
         // event.target.value is undefined use innerHTML
-        console.log(`tagButtonTexts: ${this.tagButtonTexts}`)
+        //console.log(`tagButtonTexts: ${this.tagButtonTexts}`)
         let newTagButtonTexts = this.tagButtonTexts.filter(item => item !== event.target.innerHTML)
         let tagsAfterRemoval = newTagButtonTexts.join(' ')
-        console.log(tagsAfterRemoval)
-        console.log(`this.props.history: ${this.props.history}`)
+        //console.log(tagsAfterRemoval)
+        //console.log(`this.props.history: ${this.props.history}`)
         var path = '/' + this.cat + '/tags/?q=' + tagsAfterRemoval + '&order=' + this.order
         if (newTagButtonTexts.length === 0)
             path = '/' + this.cat + '/tag'
@@ -106,7 +106,7 @@ class TagSearch extends React.Component{
         let currYear = parseInt(new Date().getFullYear())
         let year = this.year
         if (subjects.length == 0) {
-            console.log('retrieved subjects length is 0')
+            //console.log('retrieved subjects length is 0')
             return (
             
             <div id="wrapperNeue" className="wrapperNeue">
@@ -115,7 +115,7 @@ class TagSearch extends React.Component{
     
             )
         }
-        console.log('should only be called once')
+        //console.log('should only be called once')
 
         return (
             <>

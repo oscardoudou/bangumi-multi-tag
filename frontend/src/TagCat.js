@@ -20,12 +20,12 @@ class TagCat extends React.Component{
         this.catName = getCatName(this.cat)
         // this.fetchTask = this.fetchTask.bind(this)
         this.query = props.location.search
-        console.log(`props.location.search: ${props.location.search}`)
+        //console.log(`props.location.search: ${props.location.search}`)
         const query_string = new URLSearchParams(this.query)
-        console.log(`query_string: ${query_string}`)
+        //console.log(`query_string: ${query_string}`)
         this.page = query_string.get('page') == null ? 1 : query_string.get('page')
         //default page to 1
-        console.log(`page: ${this.page}`)
+        //console.log(`page: ${this.page}`)
        
   }
 
@@ -36,9 +36,9 @@ class TagCat extends React.Component{
   
 
   fetchTask(){
-    console.log('Fetching...')
-    console.log(this.cat)
-    console.log(this.catId)
+    //console.log('Fetching...')
+    //console.log(this.cat)
+    //console.log(this.catId)
     let apiUrl = `https://${window.location.host}/api/tags/?size=100&cat=${this.catId}&page=${this.page}`
     fetch(apiUrl)
     .then(response => response.json())
@@ -62,8 +62,8 @@ class TagCat extends React.Component{
     let catName = this.catName
     if (results.length == 0) 
       return null
-    console.log('should only be called once')
-    console.log(results)
+    //console.log('should only be called once')
+    //console.log(results)
     return (
         <div>
           {/* meta */}
