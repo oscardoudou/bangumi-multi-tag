@@ -459,3 +459,10 @@ NSFW_TOKEN=https://next.bgm.tv/demo/access-token(https://bangumi.github.io/api/#
    As eventually new tag(the trigger of invalidating cache) will fill up the limited retrieval size(20 tags result for each prefix) 
 5. add test for `get_cached_tags`
 6. put event key into cache.py as well
+
+## frontend sprint polish
+1. better removable tag(add cross sign after and background )
+2. unify search page link css
+3. force href not jump to # 
+4. dynamic page title
+5. use className classNamePrefix to define dark theme

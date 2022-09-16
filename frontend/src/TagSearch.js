@@ -37,6 +37,7 @@ class TagSearch extends React.Component{
   
     componentDidMount(){
       this.fetchTask()
+      document.title = `多标签搜索(${getCatName(this.cat)}): ${this.tags}`
     }
 
       componentDidUpdate(prevProps) {

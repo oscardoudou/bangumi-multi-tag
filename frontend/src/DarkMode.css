@@ -51,6 +51,56 @@ html[data-theme='dark'] #headerNeue2 .menuCompact{background:#5c5c5c;color:#c6c6
 html[data-theme='dark'] #navMenuNeueToggle:checked~#navNeue2{background:rgba(80,80,80,0.7);}
 html[data-theme='dark'] #navMenuNeueToggle:checked~#headerSearchWrapper{background:#2d2e2f;}
 html[data-theme='dark'] .removable{color:#FFFFFF; margin-left: 5px;}
+html[data-theme='dark'] .site-title {color:#fff;}
+html[data-theme='dark'] .site-link {color:#fff;}
+html[data-theme='dark'] #nav {background:#37393b;border-bottom:1px solid #333;box-shadow:0px 0 0px 1px rgba(0, 0, 0, 0.4);background-color:#37393b;background:-webkit-gradient(linear, left top, left bottom, from(#37393b), to(#333));background:-webkit-linear-gradient(top, #37393b, #333);background:-moz-linear-gradient(top, #37393b, #333);background:-ms-linear-gradient(top, #37393b, #333);background:-o-linear-gradient(top, #37393b, #333);}
+
+/*https://stackoverflow.com/questions/63212723/using-dark-mode-in-react-select*/
+html[data-theme='dark'] .my-react-select-container .my-react-select__control {
+    background-color:#6e6e6e;
+  }
+
+html[data-theme='dark']  .my-react-select-container .my-react-select__control--is-focused {
+    background-color:#6e6e6e;
+  }
+
+html[data-theme='dark']  .my-react-select-container .my-react-select__menu {
+    background-color:#6e6e6e;
+  }
+
+html[data-theme='dark']  .my-react-select-container .my-react-select__option {
+    /*background-color:#6e6e6e;*/
+    color:#FFF;
+    background-color: rgb(64 64 64);
+  }
+html[data-theme='dark']  .my-react-select-container .my-react-select__option:hover{
+    /*background-color:#6e6e6e;*/
+    color:#FFF;
+    background-color: rgb(38 38 38);
+  }
+html[data-theme='dark']  .my-react-select-container .my-react-select__option--is-focused {
+    background-color: rgb(38 38 38);
+}
+
+html[data-theme='dark']  .my-react-select-container .my-react-select__indicator-separator {
+    background-color:#6e6e6e;
+  }
+
+html[data-theme='dark']  .my-react-select-container .my-react-select__input-container,
+  /*.my-react-select-container .my-react-select__placeholder,*/
+  .my-react-select-container .my-react-select__single-value {
+    background-color:#6e6e6e;
+  }
+html[data-theme='dark'] .my-react-select-container .my-react-select__placeholder{
+    color:#FFF;
+    background-color: rgb(64 64 64);
+}
+/*html[data-theme='dark'] my-react-select__value-container my-react-select__value-container--is-multi {*/
+/*   color:#FFF;*/
+/*    background-color: rgb(64 64 64);*/
+/*}*/
+
+/*html[data-theme='dark'] #tagSearchInput.div {background-color:#6e6e6e;}*/
 /* Custom Dark Mode Toggle Element */
 .toggle-theme-wrapper {display: flex;flex-direction: row;align-items: center;gap: 4px;}
 .toggle-theme-wrapper span {font-size: 14px;}

@@ -80,6 +80,8 @@ class SearchBar extends React.Component {
     {/*<div hidden={true}>{this.props.cat}</div>*/}
     <form id="tagSearch" name="tagSearch" onSubmit={this.handleSubmit} method="GET">
       <AsyncCreatableSelect
+        className='my-react-select-container'
+        classNamePrefix="my-react-select"
         placeholder="输入标签，自动补全，可多标签"
         autoFocus
         isMulti

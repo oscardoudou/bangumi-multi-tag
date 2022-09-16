@@ -31,6 +31,7 @@ class TagCat extends React.Component{
 
   componentDidMount(){
     this.fetchTask()
+    document.title = `多标签搜索(分类标签): ${getCatName(this.cat)}`
   }
   
 

@@ -13,8 +13,12 @@ small{-webkit-text-size-adjust:none;text-size-adjust:none;}
 .clearit{zoom:1;}
 .ll{float:left;}
 .currentSelectTags{display: flex; flex-direction: row}
-.removable{color:#000000; margin-left: 5px;}
+.removable{color:#000000; margin-left: 5px; background: #f09199; border-radius: 7px}
 .removable:hover{color:#02A3FB;text-decoration:underline}
+.removable:after{
+  display: inline-block;
+  content: "\00d7"; /* This will render the 'X' */
+}
 #nav {
     position:relative;min-width:980px;height:50px;background:#FCFCFC;border-bottom:1px solid #DDD;box-shadow:0px 0 0px 1px rgba(250, 250, 250, 0.8);background-color:#FCFCFC;background:-webkit-gradient(linear, left top, left bottom, from(#FCFCFC), to(#FAFAF9));background:-webkit-linear-gradient(top, #FCFCFC, #FAFAF9);background:-moz-linear-gradient(top, #FCFCFC, #FAFAF9);background:-ms-linear-gradient(top, #FCFCFC, #FAFAF9);background:-o-linear-gradient(top, #FCFCFC, #FAFAF9);
     justify-content: space-between;
@@ -35,6 +39,10 @@ small{-webkit-text-size-adjust:none;text-size-adjust:none;}
 .site-title{
     font-size: 1.5rem;
     text-align:center;text-shadow:1px 1px #eee;float:left;padding:0 15px;line-height:35px;color:#777;
+}
+.site-link{
+    font-size: 1rem;
+    text-align:center;float:left;padding:0 15px;line-height:35px;color:#777;
 }
 #nav a:hover{-moz-box-shadow:inset 0 0 3px rgba(0, 0, 0, 0.1);-webkit-box-shadow:inset 0 0 3px rgba(0, 0, 0, 0.1);box-shadow:inset 0 0 3px rgba(0, 0, 0, 0.1);color:#333;}
 ::-moz-focus-inner{border:none;padding:0;}
