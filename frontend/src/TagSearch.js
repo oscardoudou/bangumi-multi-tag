@@ -73,9 +73,6 @@ class TagSearch extends React.Component{
         for(var i = 0; i< this.tagButtonTexts.length; i++){
             tagButtons.push(<a className='removable' onClick={this.removeTagAndRefresh}>{this.tagButtonTexts[i]}</a>)
         }
-        // return decodeURIComponent(tags).split(' ').map(function (tagButtonText, index) {
-        //         return <a class='l'>{tagButtonText}</a>
-        //     })
         //div here is necessary
         return (<div>{tagButtons}</div>)
     }
@@ -167,6 +164,8 @@ class TagSearch extends React.Component{
                               let lt_10 = subject.votes < 10 ? true : false
                               let has_name_cn = subject.name_cn === "" ? false : true
                               let has_img_url = subject.img_url === "" ? false : true
+//                               https://stackoverflow.com/questions/7556591/is-the-javascript-date-object-always-one-day-off
+                              let displayDate = subject.release_date == null ? null : new Date(subject.release_date.split('-'));
                               return(
 
                                 <li id={'item_'+subject_id} className={"item "+ even_odd+ " clearit"}>
@@ -197,7 +196,7 @@ class TagSearch extends React.Component{
                                   : <></>
                                 }
                                   <p className="info tip">
-                                    {new Date(subject.release_date).toLocaleDateString("zh-CN")}</p>
+                                    { displayDate == null ? "": displayDate.toLocaleDateString("zh-CN")}</p>
                                   <p className="rateInfo">
                                     <span className="starstop-s"><span
                                         className={"starlight stars"+star_level}></span></span> <small
