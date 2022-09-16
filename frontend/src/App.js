@@ -6,6 +6,8 @@ import TagSearch from './TagSearch';
 import Dialogue from './Dialogue';
 import Movie from './Movie';
 import SearchHome from './SearchHome'
+import Help from "./Help";
+import About from "./About";
 
 function App(){
     return (
@@ -14,6 +16,8 @@ function App(){
         <Route path="/:cat/tags/" component={(props) => <TagSearch {...props} key={window.location.href}/>} />
         <Route path="/dialogue/" component={Dialogue} />
         <Route path="/movie/" component={Movie} />
+        <Route path="/help" component={Help} />
+        <Route path="/about" component={About} />
         <Route path="/" component={SearchHome} />
       </Switch>
     )

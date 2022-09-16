@@ -3,10 +3,10 @@ function NavBar(){
         <a href='/' className='site-title'>City Hunter</a>
         <ul>
             <li>
-                <a href='/about' class='site-link'>About</a>
+                <a href='/help' className='site-link'>Help</a>
             </li>
             <li>
-                <a href='/usage' class='site-link'>Usage</a>
+                <a href='/about' className='site-link'>About</a>
             </li>
         </ul>
     </nav>
