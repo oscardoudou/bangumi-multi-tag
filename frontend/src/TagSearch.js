@@ -4,6 +4,7 @@ import Footer from "./footer";
 import Dock from "./dock";
 import {getCatId, getCatName} from './utils.js'
 import SearchBar from "./SearchBar";
+import {getRateInfo} from "./BrowserItemList";
 
 class TagSearch extends React.Component{
     constructor(props){
@@ -68,7 +69,7 @@ class TagSearch extends React.Component{
       })
     }
 
-    removableTagButtons(){
+    getRemovableTagButtons(){
         //console.log("rendering removableTagButtons")
         var tagButtons = []
         for(var i = 0; i< this.tagButtonTexts.length; i++){
@@ -76,6 +77,61 @@ class TagSearch extends React.Component{
         }
         //div here is necessary
         return (<div>{tagButtons}</div>)
+    }
+
+
+    getBrowserItemList(subjects){
+        return (
+            <ul id="browserItemList" className="browserFull">
+          {
+              subjects.map(function(subject, index){
+                  let subject_id = subject.id
+                  let has_rank = subject.ranking != null
+                  let has_rating = subject.rating != null
+                  let even_odd = index % 2 == 0 ? 'even' : 'odd'
+                  let has_name_cn = subject.name_cn === "" ? false : true
+                  let has_img_url = subject.img_url === "" ? false : true
+//                               https://stackoverflow.com/questions/7556591/is-the-javascript-date-object-always-one-day-off
+                  let displayDate = subject.release_date == null ? null : new Date(subject.release_date.split('-'));
+                  return(
+
+                    <li id={'item_'+subject_id} className={"item "+ even_odd+ " clearit"}>
+                    <a href={'//bangumi.tv/subject/'+subject_id} className="subjectCover cover ll">
+                    <span className="image">
+                      <img
+                          src={has_img_url ? subject.img_url : '//bangumi.tv/img/no_img.gif'}
+                          className="cover"/>
+                    </span>
+                    <span className="overlay"></span>
+
+                    </a>
+                    <div className="inner">
+                    {
+                        has_name_cn ?
+                        (<h3>
+                            <a href={'//bangumi.tv/subject/'+subject_id} className="l">{subject.name_cn}</a>
+                            <small className="grey">{subject.name}</small>
+                        </h3>)
+                        :
+                        (<h3>
+                            <a href={'//bangumi.tv/subject/'+subject_id} className="l">{subject.name}</a>
+                        </h3>)
+                    }
+                    {
+                    has_rank ?
+                      (<span className="rank"><small>Rank </small>{subject.ranking}</span>)
+                      : <></>
+                    }
+                      <p className="info tip">
+                        { displayDate == null ? "": displayDate.toLocaleDateString("zh-CN")}
+                      </p>
+                        {has_rating && getRateInfo(subject)}
+                    </div>
+                  </li>
+                  )
+              })
+          }
+        </ul>)
     }
 
     removeTagAndRefresh = (event) => {
@@ -125,7 +181,7 @@ class TagSearch extends React.Component{
             <div id="header">
             <h1><div className='currentSelectTags'>
                 <div>{catName+"标签:"}</div>
-                {this.removableTagButtons(this.tags)}
+                {this.getRemovableTagButtons(this.tags)}
             </div></h1>
             </div>
             <div className="columns clearit">
@@ -153,71 +209,7 @@ class TagSearch extends React.Component{
                     </ul>
                     </div>
                     <div className="section">
-                      <ul id="browserItemList" className="browserFull">
-
-                      {
-                          subjects.map(function(subject, index){
-                              let subject_id = subject.id
-                              let has_rank = subject.ranking != null ? true : false
-                              let even_odd = index % 2 == 0 ? 'even' : 'odd'
-                              let rating_round = Math.round(subject.rating*100)/100
-                              let star_level = Math.round(subject.rating)
-                              let lt_10 = subject.votes < 10 ? true : false
-                              let has_name_cn = subject.name_cn === "" ? false : true
-                              let has_img_url = subject.img_url === "" ? false : true
-//                               https://stackoverflow.com/questions/7556591/is-the-javascript-date-object-always-one-day-off
-                              let displayDate = subject.release_date == null ? null : new Date(subject.release_date.split('-'));
-                              return(
-
-                                <li id={'item_'+subject_id} className={"item "+ even_odd+ " clearit"}>
-                                <a href={'//bangumi.tv/subject/'+subject_id} className="subjectCover cover ll">
-                                <span className="image">
-                                  <img
-                                      src={has_img_url ? subject.img_url : '//bangumi.tv/img/no_img.gif'}
-                                      className="cover"/>
-                                </span>
-                                <span className="overlay"></span>
-          
-                                </a>
-                                <div className="inner">
-                                {                                  
-                                    has_name_cn ?
-                                    (<h3>       
-                                        <a href={'//bangumi.tv/subject/'+subject_id} className="l">{subject.name_cn}</a>
-                                        <small className="grey">{subject.name}</small>
-                                    </h3>)
-                                    : 
-                                    (<h3>  
-                                        <a href={'//bangumi.tv/subject/'+subject_id} className="l">{subject.name}</a>
-                                    </h3>)
-                                }
-                                {
-                                has_rank ?
-                                  (<span className="rank"><small>Rank </small>{subject.ranking}</span>)
-                                  : <></>
-                                }
-                                  <p className="info tip">
-                                    { displayDate == null ? "": displayDate.toLocaleDateString("zh-CN")}</p>
-                                  <p className="rateInfo">
-                                    <span className="starstop-s"><span
-                                        className={"starlight stars"+star_level}></span></span> <small
-                                      className="fade">{rating_round}</small> 
-                                {
-                                lt_10 ?
-                                <span className="tip_j">(少于10人评分)</span>
-                                :
-                                <span className="tip_j">{'('+subject.votes+'人评分)'}</span>
-                                }
-                                  </p>
-          
-          
-                                </div>
-                              </li>
-                              )
-                          })
-                      }
-
-                    </ul>
+                        {this.getBrowserItemList(subjects)}
                     </div>
                     <div id="multipage"><div className="page_inner">
                     {   

@@ -191,11 +191,15 @@ img.cover{background-color:#FFF;margin-bottom:5px;padding:2px;border-top:1px sol
 a.cover:hover img.cover{background-color:#FFF;border:1px solid #0187C5;padding:2px;-webkit-box-shadow:0 1px 5px #0187C5;-moz-box-shadow:0 1px 5px #0187C5;box-shadow:0 1px 5px #0187C5;}
 .starstop-s{background:transparent url(https://bangumi.tv/img/ico/rate_star_2x.png);height:10px;background-size:10px 19.5px;background-position:100% 100%;background-repeat:repeat-x;width:50px;display:inline-block;float:none;}
 .starstop-s .starlight{background:transparent url(https://bangumi.tv/img/ico/rate_star_2x.png);height:10px;background-size:10px 19.5px;background-position:100% 100%;background-repeat:repeat-x;display:block;width:100%;background-position:0 0;}
+.starstop-s .starlight.stars1{width:5px;}
+.starstop-s .starlight.stars2{width:10px;}
+.starstop-s .starlight.stars3{width:15px;}
 .starstop-s .starlight.stars4{width:20px;}
 .starstop-s .starlight.stars5{width:25px;}
 .starstop-s .starlight.stars6{width:30px;}
 .starstop-s .starlight.stars7{width:35px;}
 .starstop-s .starlight.stars8{width:40px;}
+.starstop-s .starlight.stars9{width:45px;}
 span.avatarNeue{display:inline-block;background:transparent no-repeat 50% 50%;-moz-border-radius:5px;-webkit-border-radius:5px;border-radius:5px;-webkit-box-shadow:inset #BBB 0px 0 2px 0px;-moz-box-shadow:inset #BBB 0px 0 2px 0px;box-shadow:inset #BBB 0px 0 2px 0px;-webkit-transition:border linear 0.2s, box-shadow linear 0.2s;-moz-transition:border linear 0.2s, box-shadow linear 0.2s;transition:border linear 0.2s, box-shadow linear 0.2s;}
 span.avatarSize32{width:32px;height:32px;background-size:cover;}
 a.avatar:hover span.avatarNeue{-moz-box-shadow:inset #0187C5 0px 0px 4px 0px;-webkit-box-shadow:inset #0187C5 0px 0px 4px 0px;box-shadow:inset #0187C5 0px 0px 4px 0px;}
