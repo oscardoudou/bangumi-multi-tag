@@ -11,7 +11,7 @@ function getStarLevelSpan(star_level){
 
 export function getRateInfo(subject){
     let has_rating = subject.rating != null ? true: false
-    let rating_round = Math.round(subject.rating*10)/10
+    let rating_round = (Math.round(subject.rating*10)/10).toFixed(1)
     let star_level = Math.round(subject.rating)
     let lt_10 = subject.votes < 10 ? true : false
     // console.log(`name: ${subject.name_cn}, has_rating: ${has_rating}, start level: ${star_level}, rating_round: ${rating_round}`)
