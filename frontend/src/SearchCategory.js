@@ -3,7 +3,8 @@ import React from "react";
 class SearchCategory extends React.Component{
     constructor(props) {
         super(props);
-        this.state = { cat: 'anime'}
+        // cat decides which category to focus, is set based on predefinedSearchCat from SearchHome
+        this.state = { cat: this.props.predefinedSearchCat}
         this.handleClick = this.handleClick.bind(this)
     }
 
@@ -16,6 +17,7 @@ class SearchCategory extends React.Component{
             e.stopPropagation()
             return
         }
+        localStorage.setItem('search-cat', updatedCat)
         this.props.liftState({selectValue: updatedCat})
         this.setState({cat: updatedCat})
     }
