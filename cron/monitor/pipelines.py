@@ -21,11 +21,22 @@ class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
 
     def fanout_update_task(self, merged_events):
         subs_to_be_updated = set()
+        user_sub_action = {}
         for tuple_key, crawled_sublist in merged_events.items():
             logger.info('{}: {}'.format(tuple_key, crawled_sublist))
             sub_ids = self.get_sub_ids_for_key(tuple_key, crawled_sublist)
             subs_to_be_updated.update(sub_ids)
+            user = tuple_key[0]
+            action = tuple_key[1]
+            for sub_id in sub_ids:
+                if user not in user_sub_action:
+                    user_sub_action[user] = {}
+                user_sub_action[user][sub_id] = action
         logger.info('{}: {}'.format('subs_to_be_updated', subs_to_be_updated))
+        for user, sub_action in user_sub_action.items():
+            for sub, action in sub_action.items():
+                logger.info('{}: {}: {}'.format(user, sub, action))
+        logger.info('user_sub_action: {}'.format(user_sub_action))
         return subs_to_be_updated
 
     def get_sub_ids_for_key(self, tuple_key, crawled_sub_ids):
@@ -55,6 +66,7 @@ class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
 
     def get_merged_events(self, item):
         merged_events = {}
+        logger.info("items: {}".format(item))
         for timeline, action, timestamp, platform in zip(item['timelines'],
                                                          item['actions'],
                                                          item['timestamps'],
@@ -62,10 +74,13 @@ class BangumiMonitorScarperPipepline(BangumiScraperPipeline):
             user = timeline[0]
             subs = timeline[1]
             tuple_key = (user, action, timestamp.replace(second=0, microsecond=0), platform)
+            logger.info('{}: {}'.format(tuple_key, subs))
             if tuple_key not in merged_events:
                 merged_events[tuple_key] = subs
             else:
                 merged_events[tuple_key] += subs
+        for event, sub in merged_events.items():
+            logger.info("event: {} : {}".format(event, sub))
         return merged_events
 
 

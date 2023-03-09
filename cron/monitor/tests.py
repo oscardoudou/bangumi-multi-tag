@@ -86,3 +86,36 @@ class PipelineTest(TestCase):
         t1_subs_to_be_updated = pipeline.fanout_update_task(t1_merged_events)
         expected_subs_to_be_updated = ['218712', '56686', '298455',]
         self.assertEqual(t1_subs_to_be_updated, set(expected_subs_to_be_updated))
+
+    # user1: 303186: 在读
+    # user1: 41437: 读过
+    # user2: 347887: 看过
+    # user3: 212005: 在看
+    # user4: 361280: 抛弃了
+    # user5: 277954: 看过
+    # user5: 296076: 看过
+    # user5: 236020: 看过
+    # user5: 278658: 看过
+    # user5: 88868: 搁置了
+    # user5: 136802: 玩过
+    # user5: 283762: 玩过
+    # user5: 293554: 抛弃了
+    # user5: 276: 搁置了
+    # user5: 233926: 搁置了
+    # user5: 531: 看过
+    # user5: 3774: 看过
+    # user6: 361280: 想看
+    # user7: 305045: 玩过
+    # user7: 309670: 看过
+    # user8: 299434: 看过
+    # user9: 247182: 想看
+    # user9: 314638: 想看
+    # user10: 59583: 看过
+    # user11: 379853: 在看
+
+    # t0 there will be 24 uniq sub, but there will be 25 total item in user_sub_action
+    # bc 361280 is marked by 2 different user, but for us to get marking and comment of each user
+    # we still need to go to different collect/wish etc url to get those data
+    # t1 there are only 3 events, and this time user_sub_action is also 3 items
+    def test_user_sub_action(self):
+        pass

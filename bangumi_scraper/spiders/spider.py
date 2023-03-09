@@ -1,8 +1,11 @@
+import json
+
 import scrapy
 import os
 import re
 
-from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord
+from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord, \
+    UserSubjectCollection, UserIdName
 from bangumi_scraper.settings import HEADERS
 from bangumi_scraper.spiders.dbclient import PostgresClient
 from bangumi_scraper.utils import extractDate
@@ -25,6 +28,94 @@ subjectTypeLUT = {
     'Game': 4,
     'Real': 6,
 }
+
+# curl 'https://bgm.tv/user/trim21' \
+#   -H 'authority: bgm.tv' \
+#   -H 'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9' \
+#   -H 'accept-language: en-US,en;q=0.9,zh-CN;q=0.8,zh;q=0.7' \
+#   -H 'cookie: chii_sec_id=FE5TOaqB5HdlMm3Pu07d8Ltaq7BaCatvlbFD; chii_cookietime=2592000; chii_theme_choose=1; __utmz=1.1663621421.718.7.utmcsr=google|utmccn=(organic)|utmcmd=organic|utmctr=(not%20provided); chii_theme=dark; __utmc=1; chii_searchDateLine=0; PHPSESSID=pdk0plabisg1ufti39nqeq8r32; __utma=1.303034480.1654382880.1664167753.1664200723.776; chii_auth=9sGvBThfpdtShpFpYUQLd6DkIkAU9fGU478HYEziH3Zv51dE1KbEalpvZso%2BG7GnfrUsh8NL8C2k7VbrD2PeGRrxiVOofsYQKptn; chii_sid=0qqd2Y; __utmt=1; __utmb=1.232.10.1664200723' \
+#   -H 'referer: https://bgm.tv/user/sai' \
+#   -H 'sec-ch-ua: "Google Chrome";v="105", "Not)A;Brand";v="8", "Chromium";v="105"' \
+#   -H 'sec-ch-ua-mobile: ?0' \
+#   -H 'sec-ch-ua-platform: "macOS"' \
+#   -H 'sec-fetch-dest: document' \
+#   -H 'sec-fetch-mode: navigate' \
+#   -H 'sec-fetch-site: same-origin' \
+#   -H 'sec-fetch-user: ?1' \
+#   -H 'upgrade-insecure-requests: 1' \
+#   -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.0.0 Safari/537.36' \
+#   --compressed
+
+# users/ychz/collections?subject_type=4&type=3&limit=30&offset=0'
+class UserCollectionSpider(scrapy.Spider):
+    name = 'collection'
+    handle_httpstatus_list = [404]
+    url_template = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset=0'
+
+    def start_requests(self):
+        HEADERS = {
+            'accept': 'application/json',
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36",
+        }
+        # urls_user_ids = []
+        url_template = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset=0'
+        url_template_offset = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset={}'
+
+        for user_id in ['274590', '274591']:
+        # for user_id in ['726152']:
+            url = url_template.format(user_id)
+            # urls_user_ids.append((url, user_id))
+        # for url, user_id in urls_user_ids:
+            yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse,
+                                 meta={'user_id': user_id, 'status': 3})
+
+    def parse(self, response, **kwargs):
+        # from scrapy.shell import inspect_response
+        print('user_id: {}'.format(response.meta['user_id']))
+        # inspect_response(response, self)
+        user_id = response.meta['user_id']
+        status = response.meta['status']
+        is_redirect = False
+        if 'is_redirect' in response.meta:
+            is_redirect = response.meta['is_redirect']
+        if response.status != 200:
+            # this request mean to let scrapy follow redirection of the user_id url to get special user_name
+            # we include a redirect flag field in meta, so when it enter parse, we could distinguish it from
+            # normal requests
+            yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=HEADERS, callback=self.parse,
+                                 meta={'user_id': user_id, 'status': 3, 'is_redirect': True})
+            return
+        if is_redirect:
+            user_name = response.url.rsplit('/', 1)[-1]
+            yield UserIdName(user_id=user_id, user_name=user_name)
+            yield scrapy.Request(url=self.url_template.format(user_name), headers=HEADERS, callback=self.parse,
+                                 meta={'user_id': user_id, 'status': 3, 'user_name': user_name})
+            return
+        api_json = json.loads(response.text)
+        offset = api_json['offset']
+        total = api_json['total']
+        if offset + 30 < total:
+            base_url = response.url.rsplit('offset=')[0]
+            new_offset = min(offset + 30, total)
+            new_offset_url = base_url + 'offset={}'.format(new_offset)
+            yield scrapy.Request(url=new_offset_url, headers=HEADERS, callback=self.parse,
+                                 meta={'user_id': user_id, 'status': 3})
+
+        for collection in api_json['data']:
+            collection_subject_id = collection['subject_id']
+            collection_updated_at = collection['updated_at']
+            collection_comment = collection['comment']
+            collection_tags = ' '.join(collection['tags'])
+            # this data type we write only once, timeline data would have
+            # every entry while collection would only have the latest record
+            # of given subject_id and user_id
+            yield UserSubjectCollection(subject_id=collection_subject_id,
+                                        user_id=user_id,
+                                        status=status,
+                                        updated_at=collection_updated_at,
+                                        comment=collection_comment,
+                                        tags=collection_tags)
+
 
 
 class SubjectSpider(scrapy.Spider):
@@ -159,13 +250,15 @@ class IndexSpider(scrapy.Spider):
 
     def start_requests(self):
         urls = []
-        for i in range(1, 37780):
+        for i in range(24629, 24630):
             urls.append('https://bangumi.tv/index/{}'.format(i))
         for url in urls:
             yield scrapy.Request(url=url, cookies=self.cookie,
                                  headers=HEADERS, callback=self.parse)
 
     def parse(self, response):
+        from scrapy.shell import inspect_response
+        inspect_response(response, self)
         index_id = response.url.rsplit('/', 1)[-1]
         title = response.css('#header h1::text').get()
         author_name = response.xpath('//*[@id="columnSubjectBrowserA"]/div[1]/a').css('a::text').get()
