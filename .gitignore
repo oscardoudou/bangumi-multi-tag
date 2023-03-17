@@ -150,3 +150,6 @@ dmypy.json
 .system.env
 missing_dates/*.json
 missing_dates/*.sql
+node_modules
+home-mbp
+testCookie.sh
