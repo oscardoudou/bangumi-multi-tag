@@ -1,0 +1,61 @@
+From python:3.6.9-alpine3.9
+
+ENV MYPATH /usr/local
+
+WORKDIR $MYPATH
+
+RUN apk update
+RUN apk add git \
+            openssh-client
+RUN mkdir -p -m 0700 ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
+# git clone without exposing credential
+RUN --mount=type=ssh git clone git@github.com:oscardoudou/bangumi-multi-tag.git 
+
+WORKDIR $MYPATH/bangumi-multi-tag
+
+# avoid pg_config executable not found
+# https://stackoverflow.com/questions/11618898/pg-config-executable-not-found
+# https://stackoverflow.com/questions/60854730/install-libxml-in-docker-with-python-container
+# https://github.com/psycopg/psycopg2/issues/684
+#sudo apt-get install -y python3-pip
+#sudo apt-get install -y python-setuptools
+RUN apk add postgresql-dev\
+            gcc\
+            musl-dev\
+            libffi-dev\
+            libxml2\
+            libxslt-dev
+#py3-pip\
+#py3-setuptools
+
+#python3-dev
+
+#RUN ln -s /usr/bin/pip3 /usr/bin/pip
+RUN pip install --upgrade setuptools
+RUN pip install --ignore-installed wrapt
+
+# 安装pip最新版
+RUN pip install -U pip
+RUN pip install --no-cache-dir -r requirements.txt
+
+EXPOSE 8000
+
+RUN sed -i 's/0.0.0.0/host.docker.internal/' bgm/settings.py 
+
+#RUN apk add --update nodejs=17.8.0 npm=8.5.5
+RUN apk add --update nodejs npm --update-cache --repository http://dl-cdn.alpinelinux.org/alpine/edge/main --allow-untrusted
+WORKDIR frontend/
+RUN npm install 
+RUN echo "npm install done"
+RUN npm run build
+RUN echo "npm run build done"
+
+WORKDIR $MYPATH/bangumi-multi-tag
+RUN echo "change dir to $PWD"
+RUN ./manage.py collectstatic
+RUN echo "done collect static
+
+# create log path
+RUN mkdir -p /var/log/django/bangumi-multi-tag/ 
+RUN mkdir -p /home/yz/django/bangumi-multi-tag/
+CMD [ "gunicorn", "--bind", "172.17.0.2:8000",  "bgm.wsgi:application"]
