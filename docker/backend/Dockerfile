@@ -34,7 +34,12 @@ RUN mkdir -p /home/yz/django/bangumi-multi-tag/
 
 # use postgres on host
 #RUN sed -i 's/0.0.0.0/172.17.0.1/' bgm/settings.py 
-RUN sed -i 's/0.0.0.0/host.docker.internal/' bgm/settings.py 
+RUN sed -i 's/0.0.0.0/host.docker.internal/' bgm/settings.py
+
+# we won't build react app here, but we do need a template required by django
+RUN mkdir -p frontend/build/
+COPY index.html frontend/build/index.html
+
 EXPOSE 8000
 
 # create log path
