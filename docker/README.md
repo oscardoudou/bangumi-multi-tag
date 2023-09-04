@@ -4,6 +4,7 @@
 DOCKER_BUILDKIT=1 docker build -t backend --ssh default .
 docker run -p 8888:8000 --name backend1 backend 
 ```
+http://localhost:8888/api-root/ should be available without css
 ### frontend
 ```
 DOCKER_BUILDKIT=1 docker build -t frontend --ssh default .
@@ -14,6 +15,7 @@ docker run -it -v /usr/local/frontend/build/static --name frontend1 frontend /bi
 docker build . -t ychz/nginx 
 docker run -d -p 8001:443 --volumes-from frontend1 --name nginx1 ychz/nginx
 ```
+https://localhost:8001/ should be available without autocomplete
 ### notes
 to avoid add ssh key to docker image, `DOCKER_BUILDKIT=1` `--ssh default` combo is used where cloning repo is required  
 containers need to be spin up in order: backend -> frontend -> nginx    

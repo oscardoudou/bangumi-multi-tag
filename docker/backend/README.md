@@ -5,3 +5,39 @@ in this compiled index.html, it references a compiled js file, which itself is
 subject to changed when `npm run build` again. Currently it is `main.5947a61e.js` under `frontend/build/static/js/` 
 This is probably why index.html under public doesn't work, because it doesn't include reference to js file yet. But the index.html  
 under fresh built `build/` directory works.  
+
+you may wonder it still works even though js file built under frontend/build/static/js/ 
+is not the same (main.5947a61e.js) before rather something else.   
+Because the js file used in not the one under local dev machine, rather in container.
+And inside container, it is pulling code from frontend repo github. 
+look close on date the frontend image is built, it is 5 months ago, around the same time
+this README first being written. 03-26-23, the day this update being written is 09-02-23. 
+```shell
+YZs-MacBook-Pro:frontend yz(docker *)$ docker images | grep frontend
+frontend                          latest             2f88b83349f9   5 months ago    841MB
+YZs-MacBook-Pro:frontend yz(docker *)$ 
+```
+if this assumption not convincing enough. We could build frontend container again.    
+notice the npm run build command is cached.   
+Also the output images hash is exactly the one we have on mac.  
+```shell
+ => CACHED [11/12] RUN npm install                                                                                                                                                                0.0s
+ => CACHED [12/12] RUN npm run build                                                                                                                                                              0.0s
+ => exporting to image                                                                                                                                                                            0.0s
+ => => exporting layers                                                                                                                                                                           0.0s
+ => => writing image sha256:2f88b83349f995fbe8858271647256d2865f3b84a66a2544c94bc6b63f092f4f                                                                                                      0.0s
+ => => naming to docker.io/library/frontend                                                                                                                                                       0.0s
+
+Use 'docker scan' to run Snyk tests against images to find vulnerabilities and learn how to fix them
+YZs-MacBook-Pro:frontend yz(docker *)$ docker images | grep 2f88b8
+frontend                          latest             2f88b83349f9   5 months ago    841MB
+```
+
+1. commit code to frontend repo  
+2. build frontend image   
+3. start frontend container  
+4. copy index.html to docker/backend/(or you could fix the correct static file reference/pointing)   
+5. build backend image  
+6. start backend, nginx container
+
+as you can see, if there is no step 4, there is really no dependency order. you can build which ever image first and run.
