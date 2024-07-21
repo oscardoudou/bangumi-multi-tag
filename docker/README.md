@@ -35,3 +35,24 @@ originally when https are not configured, nginx is started by
 ```
 docker run -d -p 8001:80 --volumes-from frontend1 --name nginx1 ychz/nginx
 ```
+
+## compose build
+build  
+```shell
+cd backend/
+DOCKER_BUILDKIT=1 docker build -t backend --ssh default .
+cd ../frontend/
+DOCKER_BUILDKIT=1 docker build -t frontend --ssh default .
+cd ../nginx/
+docker build . -t ychz/nginx 
+```
+run  
+```shell
+docker compose up -d
+```
+Caveat   
+notice in backend/Dockerfile last line, I compromise the binding IP, as I can't   
+figure out the fixed ip of backend container, it sometimes is 172.29.X.X sometimes   
+is 172.30.X.X .   
+
+

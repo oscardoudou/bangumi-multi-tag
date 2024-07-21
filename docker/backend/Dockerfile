@@ -42,7 +42,7 @@ COPY index.html frontend/build/index.html
 
 EXPOSE 8000
 
-# create log path
-CMD [ "gunicorn", "--bind", "172.17.0.2:8000",  "bgm.wsgi:application"]
+# notice I compromise the binding to get compose working
+CMD [ "gunicorn", "--bind", "0.0.0.0:8000",  "bgm.wsgi:application"]
 
 

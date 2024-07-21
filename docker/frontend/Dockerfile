@@ -22,5 +22,8 @@ WORKDIR $MYPATH/frontend
 RUN npm install
 RUN npm run build
 
+# Keep the container running
+CMD ["sh", "-c", "sleep infinity"]
+
 
 

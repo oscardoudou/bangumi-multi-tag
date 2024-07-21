@@ -6,10 +6,10 @@ subject to changed when `npm run build` again. Currently it is `main.5947a61e.js
 This is probably why index.html under public doesn't work, because it doesn't include reference to js file yet. But the index.html  
 under fresh built `build/` directory works.  
 
-you may wonder it still works even though js file built under frontend/build/static/js/ 
-is not the same (main.5947a61e.js) before rather something else.   
-Because the js file used in not the one under local dev machine, rather in container.
-And inside container, it is pulling code from frontend repo github. 
+you may wonder why it still works even though js file built under frontend/build/static/js/ 
+is not the same before(main.5947a61e.js), rather something else(main.edc6e718.js).    
+Because the js file used is not the one under local dev machine, rather in container.
+And inside container, it is pulling code from github frontend repo.   
 look close on date the frontend image is built, it is 5 months ago, around the same time
 this README first being written. 03-26-23, the day this update being written is 09-02-23. 
 ```shell
