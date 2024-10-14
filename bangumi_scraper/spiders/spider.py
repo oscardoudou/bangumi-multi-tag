@@ -97,16 +97,21 @@ class SubjectSpider(scrapy.Spider):
     def parseTag(self, response):
         tag_marked_cnt = response.xpath('//div[@class="subject_tag_section"]/div/a/small/text()').extract()
         tag_names = response.xpath('//div[@class="subject_tag_section"]/div/a/span/text()').extract()
+
+        tag_more_names = response.xpath('//div[@class="subject_tag_section"]/div/span/a/span/text()').extract()
+        tag_more_marked_cnt = response.xpath('//div[@class="subject_tag_section"]/div/span/a/small/text()').extract()
         tag = {}
         tag_total_cnt = len(tag_names)
         for i in range(tag_total_cnt):
             tag[tag_names[i]] = int(tag_marked_cnt[i])
+
+        tag_more_total_cnt = len(tag_more_names)
+        for i in range(tag_more_total_cnt):
+            tag[tag_more_names[i]] = int(tag_more_marked_cnt[i])
         return tag
 
     def parseSubjectTypeId(self, response):
-        type_rank_div = response.xpath(
-            '//*[@id="panelInterestWrapper"]/div[1]/div/div[1]/div[2]/div/small[1]').extract()[
-            0]
+        type_rank_div = response.css('.global_rating div div small:nth-child(1)::text').extract()[0]
         subject_type = re.search('^.*Bangumi (.*) Ranked.*$', type_rank_div,
                                  re.IGNORECASE).group(1)
         subject_type_id = subjectTypeLUT[subject_type]
