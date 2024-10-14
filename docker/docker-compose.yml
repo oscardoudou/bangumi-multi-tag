@@ -29,6 +29,14 @@ services:
       corenets:
         aliases:
           - bgm-backend
+  redis:
+    image: redis:4
+    ports:
+       - 6379:6379
+    networks:
+      corenets:
+        aliases:
+          - bgm-redis
 volumes:
   frontend_build:
 networks:
