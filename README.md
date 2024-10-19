@@ -316,8 +316,9 @@ from subjects_marking m, tags_tag t
 where subject_id = 12345 and m.tag_id = t.id;
 ```
 ### update_task
-start celery worker
+#### prereq
 ```shell
+# start celery worker
 celery -A bgm worker -l INFO
 ```
 
@@ -536,3 +537,85 @@ and it seems the previous token is still valid.
 
 can you request another token with the refresh_token when you original token is already expired?  
 or it has to be requested before the original expiration time? 
+
+### debug in container
+1. log in to backend container
+   ```shell
+   $ docker exec -it docker-bgm-backend-1 /bin/bash
+   root@d18adeafc2be:/usr/local/bangumi-multi-tag# 
+   ```
+2. switch to correct python venv and install missing dependency
+   ```shell
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   #
+   pip install --upgrade pip setuptools wheel
+   pip install setuptools-rust
+   #
+   pip install -r requirements.txt
+   ```
+
+3. export environemnt variable
+   ```shell
+   export COOKIE='chii_sec_id=LznZEfmqlp01kyeuEhwq8A8jzbEUc8orWnRg95Y; chii_theme=light; _ga=GA1.1.1855657623.1724786206; __utmc=1; __utmz=1.1727711018.3.2.utmcsr=cse.google.com|utmccn=(referral)|utmcmd=referral|utmcct=/; __utma=1.644317480.1724786206.1728564100.1728593838.9; chii_sid=4Vy2u2; __utmt=1; chii_cookietime=0; chii_auth=l%2Fl%2FDDIaDLmrv%2BPIOBOLVI2EENfTniQZxQVGdRlTafJb%2FiJ9iYciKyo9rIukTkAiayQM2JVda3FxbRkGMm8ODAQBl8A8xdQkq%2FJI; __utmb=1.16.10.1728593838; _ga_1109JLGMHN=GS1.1.1728593838.9.1.1728594999.0.0.0'
+   ```
+   (optional if debug update_task)
+   ```shell
+   (venv) root@d18adeafc2be:/usr/local/bangumi-multi-tag# export NSFW_TOKEN='bb2382852a1a046f12f0ba9290306557acdb708d'
+   ```   
+4. start celery
+   ```shell
+   (venv) root@d18adeafc2be:/usr/local/bangumi-multi-tag# celery -A bgm worker -l INFO
+   ```
+
+5. start a django shell
+   ```shell
+   (venv) root@d18adeafc2be:/usr/local/bangumi-multi-tag# ./manage.py shell
+   Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
+   [GCC 8.4.0] on linux
+   Type "help", "copyright", "credits" or "license" for more information.
+   (InteractiveConsole)
+   ```
+   
+6. import necessary code  
+   
+   update_task
+   ```shell
+   >>> from cron.tasks import update_task
+   ```
+   monitor_task
+   ```shell
+   >>> from time import sleep
+   >>> from cron.tasks import monitor_task
+   ```
+7. run one off task in django shel, inspect app.log at 
+
+   ```shell
+   root@d18adeafc2be:/home/yz/django/bangumi-multi-tag# ls
+   app.log
+   ```
+   
+
+### venv on mac
+download 3.6 mac install package, python3.6 would be executable
+```
+python3.6 -m venv venv3.6
+source venv3.6/bin/activate
+python -V
+
+python -V
+cd bangumi_scraper/
+
+pip install -r ../requirements.txt 
+scrapy crawl subject
+cd ../venv3.6/
+source bin/activate
+```
+
+### redis
+```shell
+$ docker exec -it docker-redis-1 /bin/bash
+root@f55092c0b7f3:/data# redis-cli -h bgm-redis -p 6379 -n 2
+root@f55092c0b7f3:/data# exit
+```
