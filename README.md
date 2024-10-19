@@ -466,3 +466,73 @@ NSFW_TOKEN=https://next.bgm.tv/demo/access-token(https://bangumi.github.io/api/#
 3. force href not jump to # 
 4. dynamic page title
 5. use className classNamePrefix to define dark theme
+
+## How to Auth
+### get authoirzation code
+visit 'https://bgm.tv/oauth/authorize?client_id=bgm15205ecc1c26e8e09&response_type=code'.   
+after user clicks Authorize, it will return an authorization code.
+
+redirect to this link 
+https://oscardoudou.github.io/?code=c49b7ce98124a93a13d53789d9b060a51f2b4161
+you will use this Authorization code to get an access token,  
+then replace authorized code in link below 
+```bash
+curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=authorization_code&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&code={AUTHORIZED_CODE}&redirect_uri=https://cityhunter.me/'
+```
+
+```bash
+Yichis-MBP:docker yz(docker *)$ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=authorization_code&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&code=c49b7ce98124a93a13d53789d9b060a51f2b4161&redirect_uri=https://oscardoudou.github.io/' | jq
+{
+  "access_token": "4a2e3df84daac59230c6b02e3005a343d4a0c5c6",
+  "expires_in": 604800,
+  "token_type": "Bearer",
+  "scope": null,
+  "user_id": 274591,
+  "refresh_token": "c9a8096ed772f79642106c184a52ce682aa3fa60"
+}
+
+Yichis-MBP:docker yz(docker *)$ 
+```
+check access_token status
+```shell
+Yichis-MBP:docker yz(docker *)$ curl -X POST https://bgm.tv/oauth/token_status -d 'access_token=4a2e3df84daac59230c6b02e3005a343d4a0c5c6' | jq 
+{
+  "id": "2553121",
+  "type": "0",
+  "access_token": "4a2e3df84daac59230c6b02e3005a343d4a0c5c6",
+  "client_id": "bgm15205ecc1c26e8e09",
+  "user_id": 274591,
+  "expires": 1729819541,
+  "scope": null,
+  "info": ""
+}
+```
+![img_1.png](images/img_1.png)
+![img.png](images/img.png)
+
+
+extend token expiration
+if I use access_token instead of refresh_token, got invalid refresh_token
+```shell
+$ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=refresh_token&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&refresh_token=4a2e3df84daac59230c6b02e3005a343d4a0c5c6&redirect_uri=https://oscardoudou.github.io/'
+{"error":"invalid_grant","error_description":"Invalid refresh token"}
+```
+
+use refresh_token
+```shell
+$ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=refresh_token&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&refresh_token=c9a8096ed772f79642106c184a52ce682aa3fa60&redirect_uri=https://oscardoudou.github.io/' | jq
+{
+  "access_token": "c3587e36aa07ad474eab45d972fb002a6ff78eec",
+  "expires_in": 604800,
+  "token_type": "Bearer",
+  "scope": null,
+  "user_id": 274591,
+  "refresh_token": "ac5cf95e29e849e27032ac180a636fa1aa2ceb2d"
+}
+```
+
+![img_2.png](images/img_2.png)
+and it seems the previous token is still valid. 
+
+can you request another token with the refresh_token when you original token is already expired?  
+or it has to be requested before the original expiration time? 
