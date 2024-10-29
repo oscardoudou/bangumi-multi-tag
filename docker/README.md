@@ -153,4 +153,174 @@ notice in backend/Dockerfile last line, I compromise the binding IP, as I can't
 figure out the fixed ip of backend container, it sometimes is 172.29.X.X sometimes   
 is 172.30.X.X .   
 
+### debug in docker compose 
+#### scrapy debug
+search is working but spider is broken, if you spin up celery now, you will get same error I assume. 
+`cannot import name 'ed25519'`
+```shell
+root@516750cc456f:/usr/local/bangumi-multi-tag# python -V
+Python 3.6.9
+root@516750cc456f:/usr/local/bangumi-multi-tag# scrapy crawl subject
+Traceback (most recent call last):
+  File "/usr/local/bin/scrapy", line 7, in <module>
+    from scrapy.cmdline import execute
+  File "/usr/local/lib/python3.6/dist-packages/OpenSSL/__init__.py", line 8, in <module>
+    from OpenSSL import SSL, crypto
+  File "/usr/local/lib/python3.6/dist-packages/OpenSSL/SSL.py", line 19, in <module>
+    from OpenSSL.crypto import (
+  File "/usr/local/lib/python3.6/dist-packages/OpenSSL/crypto.py", line 22, in <module>
+    from cryptography.hazmat.primitives.asymmetric import (
+ImportError: cannot import name 'ed25519'
+root@516750cc456f:/usr/local/bangumi-multi-tag# 
+```
+this is likely due to pyopenssl version. use exact_requirements.txt derived from pip freeze should fix this.  
 
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# cat .env 
+export COOKIE='chii_sec_id=LznZEfmqlp01kyeuEhwq8A8jzbEUc8orWnRg95Y; chii_theme=light; _ga=GA1.1.1855657623.1724786206; __utmc=1; __utmz=1.1727711018.3.2.utmcsr=cse.google.com|utmccn=(referral)|utmcmd=referral|utmcct=/; __utma=1.644317480.1724786206.1728564100.1728593838.9; chii_sid=4Vy2u2; __utmt=1; chii_cookietime=0; chii_auth=l%2Fl%2FDDIaDLmrv%2BPIOBOLVI2EENfTniQZxQVGdRlTafJb%2FiJ9iYciKyo9rIukTkAiayQM2JVda3FxbRkGMm8ODAQBl8A8xdQkq%2FJI; __utmb=1.16.10.1728593838; _ga_1109JLGMHN=GS1.1.1728593838.9.1.1728594999.0.0.0'
+```
+
+```shell
+. .env
+## make sure id in Subject spider is limited like below
+scrapy crawl subject 
+```
+
+```python
+class SubjectSpider(scrapy.Spider):
+    name = 'subject'
+    cookie = getCookie()
+
+    def start_requests(self):
+        urls = []
+        for i in [346242]:
+```
+
+##### troubleshoting. 
+1. make sure cookie not expired, it should still be able to crawl a non nsfw subject even expired.  
+2. check if user-agent need to update.   
+
+#### django & update_task
+1. open a django shell
+
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# ./manage.py shell
+Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
+[GCC 8.4.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+(InteractiveConsole)
+>>> from cron.tasks import update_task
+>>> update_task.delay(192033, True)
+<AsyncResult: a2f4d81c-b6a8-4c12-b165-d56a9331262a>
+```
+
+1 task returned for redis celery key
+
+```shell
+bgm-redis:6379[2]> keys *
+1) "celery"
+2) "_kombu.binding.celery"
+bgm-redis:6379[2]> type celery
+list
+bgm-redis:6379[2]> lrange celery 0 -1
+1) "{\"body\": \"W1sxOTIwMzMsIHRydWVdLCB7fSwgeyJjYWxsYmFja3MiOiBudWxsLCAiZXJyYmFja3MiOiBudWxsLCAiY2hhaW4iOiBudWxsLCAiY2hvcmQiOiBudWxsfV0=\", \"content-encoding\": \"utf-8\", \"content-type\": \"application/json\", \"headers\": {\"lang\": \"py\", \"task\": \"cron.tasks.update_task\", \"id\": \"a2f4d81c-b6a8-4c12-b165-d56a9331262a\", \"shadow\": null, \"eta\": null, \"expires\": null, \"group\": null, \"group_index\": null, \"retries\": 0, \"timelimit\": [5, null], \"root_id\": \"a2f4d81c-b6a8-4c12-b165-d56a9331262a\", \"parent_id\": null, \"argsrepr\": \"(192033, True)\", \"kwargsrepr\": \"{}\", \"origin\": \"gen272@dc206ab2eb44\"}, \"properties\": {\"correlation_id\": \"a2f4d81c-b6a8-4c12-b165-d56a9331262a\", \"reply_to\": \"ef6ec06e-820c-304e-a9aa-21c415dbce1a\", \"delivery_mode\": 2, \"delivery_info\": {\"exchange\": \"\", \"routing_key\": \"celery\"}, \"priority\": 0, \"body_encoding\": \"base64\", \"delivery_tag\": \"47e2ef26-46af-42a9-8d03-e42085de0d5a\"}}"
+```
+
+2. enqueue another task
+```shell
+<AsyncResult: a2f4d81c-b6a8-4c12-b165-d56a9331262a>
+>>> update_task.delay(47888, True)
+<AsyncResult: 5e5d74bd-b1dd-4100-9219-be02ae3853b2>
+```
+
+2 tasks returned for redis celery key
+```shell
+bgm-redis:6379[2]> lrange celery 0 -1
+1) "{\"body\": \"W1s0Nzg4OCwgdHJ1ZV0sIHt9LCB7ImNhbGxiYWNrcyI6IG51bGwsICJlcnJiYWNrcyI6IG51bGwsICJjaGFpbiI6IG51bGwsICJjaG9yZCI6IG51bGx9XQ==\", \"content-encoding\": \"utf-8\", \"content-type\": \"application/json\", \"headers\": {\"lang\": \"py\", \"task\": \"cron.tasks.update_task\", \"id\": \"5e5d74bd-b1dd-4100-9219-be02ae3853b2\", \"shadow\": null, \"eta\": null, \"expires\": null, \"group\": null, \"group_index\": null, \"retries\": 0, \"timelimit\": [5, null], \"root_id\": \"5e5d74bd-b1dd-4100-9219-be02ae3853b2\", \"parent_id\": null, \"argsrepr\": \"(47888, True)\", \"kwargsrepr\": \"{}\", \"origin\": \"gen272@dc206ab2eb44\"}, \"properties\": {\"correlation_id\": \"5e5d74bd-b1dd-4100-9219-be02ae3853b2\", \"reply_to\": \"ef6ec06e-820c-304e-a9aa-21c415dbce1a\", \"delivery_mode\": 2, \"delivery_info\": {\"exchange\": \"\", \"routing_key\": \"celery\"}, \"priority\": 0, \"body_encoding\": \"base64\", \"delivery_tag\": \"b7d4221a-fae8-48e6-b75c-2378c58e4c10\"}}"
+2) "{\"body\": \"W1sxOTIwMzMsIHRydWVdLCB7fSwgeyJjYWxsYmFja3MiOiBudWxsLCAiZXJyYmFja3MiOiBudWxsLCAiY2hhaW4iOiBudWxsLCAiY2hvcmQiOiBudWxsfV0=\", \"content-encoding\": \"utf-8\", \"content-type\": \"application/json\", \"headers\": {\"lang\": \"py\", \"task\": \"cron.tasks.update_task\", \"id\": \"a2f4d81c-b6a8-4c12-b165-d56a9331262a\", \"shadow\": null, \"eta\": null, \"expires\": null, \"group\": null, \"group_index\": null, \"retries\": 0, \"timelimit\": [5, null], \"root_id\": \"a2f4d81c-b6a8-4c12-b165-d56a9331262a\", \"parent_id\": null, \"argsrepr\": \"(192033, True)\", \"kwargsrepr\": \"{}\", \"origin\": \"gen272@dc206ab2eb44\"}, \"properties\": {\"correlation_id\": \"a2f4d81c-b6a8-4c12-b165-d56a9331262a\", \"reply_to\": \"ef6ec06e-820c-304e-a9aa-21c415dbce1a\", \"delivery_mode\": 2, \"delivery_info\": {\"exchange\": \"\", \"routing_key\": \"celery\"}, \"priority\": 0, \"body_encoding\": \"base64\", \"delivery_tag\": \"47e2ef26-46af-42a9-8d03-e42085de0d5a\"}}"
+```
+
+3. start celery worker
+```
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# celery -A bgm worker -l INFO
+Traceback (most recent call last):
+  File "/usr/local/bin/celery", line 11, in <module>
+    sys.exit(main())
+  File "/usr/local/lib/python3.6/dist-packages/celery/__main__.py", line 15, in main
+    sys.exit(_main())
+  File "/usr/local/lib/python3.6/dist-packages/celery/bin/celery.py", line 213, in main
+    return celery(auto_envvar_prefix="CELERY")
+  File "/usr/local/lib/python3.6/dist-packages/click/core.py", line 829, in __call__
+    return self.main(*args, **kwargs)
+  File "/usr/local/lib/python3.6/dist-packages/click/core.py", line 760, in main
+    _verify_python3_env()
+  File "/usr/local/lib/python3.6/dist-packages/click/_unicodefun.py", line 130, in _verify_python3_env
+    " mitigation steps.{}".format(extra)
+RuntimeError: Click will abort further execution because Python 3 was configured to use ASCII as encoding for the environment. Consult https://click.palletsprojects.com/python3/ for mitigation steps.
+
+This system supports the C.UTF-8 locale which is recommended. You might be able to resolve your issue by exporting the following environment variables:
+```
+
+```shell
+export LC_ALL=C.UTF-8
+export LANG=C.UTF-8
+```
+
+don't forget source COOKIE as well, as update_task requires it.  
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# . .env
+```
+kick off celery worker
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# celery -A bgm worker -l INFO
+```
+logs look like this
+```shell
+2024-10-29 02:37:17 [INFO    ] (engine.<lambda>:385) Spider closed (finished)
+2024-10-29 02:37:17 [INFO    ] (engine.<lambda>:385) Spider closed (finished)
+2024-10-29 02:37:17 [INFO    ] (trace.info:122) Task cron.tasks.update_task[5e5d74bd-b1dd-4100-9219-be02ae3853b2] succeeded in 1.1011360769916791s: 47888
+2024-10-29 02:37:17 [INFO    ] (trace.info:122) Task cron.tasks.update_task[a2f4d81c-b6a8-4c12-b165-d56a9331262a] succeeded in 1.1044620119791944s: 192033
+```
+
+celery console look like this
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# celery -A bgm worker -l INFO
+/usr/local/lib/python3.6/dist-packages/celery/platforms.py:797: RuntimeWarning: You're running the worker with superuser privileges: this is
+absolutely not recommended!
+
+Please specify a different user using the --uid option.
+
+User information: uid=0 euid=0 gid=0 egid=0
+
+  uid=uid, euid=euid, gid=gid, egid=egid,
+ 
+ -------------- celery@dc206ab2eb44 v5.0.5 (singularity)
+--- ***** ----- 
+-- ******* ---- Linux-6.6.22-linuxkit-x86_64-with-Ubuntu-18.04-bionic 2024-10-29 02:37:13
+- *** --- * --- 
+- ** ---------- [config]
+- ** ---------- .> app:         bgm:0x7fbd10c1c240
+- ** ---------- .> transport:   redis://bgm-redis:6379/2
+- ** ---------- .> results:     disabled://
+- *** --- * --- .> concurrency: 16 (prefork)
+-- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+--- ***** ----- 
+ -------------- [queues]
+                .> celery           exchange=celery(direct) key=celery
+                
+
+[tasks]
+  . bgm.celery.debug_task
+  . cron.tasks.monitor_task
+  . cron.tasks.update_task
+
+[2024-10-29 02:37:15,125: INFO/MainProcess] Connected to redis://bgm-redis:6379/2
+[2024-10-29 02:37:15,143: INFO/MainProcess] mingle: searching for neighbors
+[2024-10-29 02:37:16,170: INFO/MainProcess] mingle: all alone
+[2024-10-29 02:37:16,191: INFO/MainProcess] celery@dc206ab2eb44 ready.
+[2024-10-29 02:37:16,197: INFO/MainProcess] Received task: cron.tasks.update_task[a2f4d81c-b6a8-4c12-b165-d56a9331262a]  
+[2024-10-29 02:37:16,200: INFO/MainProcess] Received task: cron.tasks.update_task[5e5d74bd-b1dd-4100-9219-be02ae3853b2] 
+```
+
+
+4. monitor task

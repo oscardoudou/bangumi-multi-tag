@@ -19,15 +19,17 @@ RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.6 2
 
 RUN apt-get install -y openssh-client git
 RUN mkdir -p -m 0600 ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
-# git clone without exposing credential
-RUN --mount=type=ssh git clone git@github.com:oscardoudou/bangumi-multi-tag.git 
-
+# git clone without exposing credential, pull docker branch for now
+RUN --mount=type=ssh git clone -b docker git@github.com:oscardoudou/bangumi-multi-tag.git
 # library for psycopg2
 RUN apt-get install -y python3-dev libpq-dev
 
 WORKDIR $MYPATH/bangumi-multi-tag
-# 根据 requirements.txt 里的记录安装 pip package，确保所有版本之间的兼容性
-RUN pip install -r requirements.txt
+COPY exact_requirements.txt .
+# 根据 pip freeze > exact_requirements.txt 里的记录安装 pip package，确保所有版本之间的严格兼容性
+# we didn't use full list, we only add necessary component that would otherwise break something if not specify the version.
+# eg. pyopenssl will break scrapy if not specify an old version
+RUN pip install -r exact_requirements.txt
 
 RUN mkdir -p /var/log/django/bangumi-multi-tag/ 
 RUN mkdir -p /home/yz/django/bangumi-multi-tag/
