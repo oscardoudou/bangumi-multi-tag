@@ -324,3 +324,19 @@ User information: uid=0 euid=0 gid=0 egid=0
 
 
 4. monitor task
+acquire an auth token first, see "How to Auth".
+
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# export NSFW_TOKEN=97b30a34f331c92785a3661e66245b5198de0ccc
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# ./manage.py shell
+Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
+[GCC 8.4.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+(InteractiveConsole)
+>>> from cron.tasks import monitor_task
+>>> monitor_task.delay(1)
+<AsyncResult: f7f728d6-cbd2-4ddd-9aca-63e449843f72>
+>>> import os; print(os.getenv('NSFW_TOKEN'))
+97b30a34f331c92785a3661e66245b5198de0ccc
+>>> 
+```
