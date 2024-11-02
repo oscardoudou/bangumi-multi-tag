@@ -328,6 +328,10 @@ acquire an auth token first, see "How to Auth".
 
 ```shell
 root@dc206ab2eb44:/usr/local/bangumi-multi-tag# export NSFW_TOKEN=97b30a34f331c92785a3661e66245b5198de0ccc
+```
+
+it seems you could export env var for celery or in django shell when experiment.  
+```
 root@dc206ab2eb44:/usr/local/bangumi-multi-tag# ./manage.py shell
 Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
 [GCC 8.4.0] on linux
@@ -340,3 +344,8 @@ Type "help", "copyright", "credits" or "license" for more information.
 97b30a34f331c92785a3661e66245b5198de0ccc
 >>> 
 ```
+
+
+#### celery flower dashboard
+include 5555 port in docker compose, then access localhost:5555 for flower dashboard. 
+

@@ -25,6 +25,7 @@ services:
     image: backend:latest
     ports:
       - 8888:8000
+      - 5555:5555
     networks:
       corenets:
         aliases:
