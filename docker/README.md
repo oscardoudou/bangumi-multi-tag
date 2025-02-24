@@ -137,9 +137,8 @@ kill -HUP [MAIN PID]
 ## compose build
 build  
 ```shell
-cd backend/
-DOCKER_BUILDKIT=1 docker build -t backend --ssh default .
-cd ../frontend/
+DOCKER_BUILDKIT=1 docker build -t backend --ssh default -f docker/backend/Dockerfile .
+cd docker/frontend/
 DOCKER_BUILDKIT=1 docker build -t frontend --ssh default .
 cd ../nginx/
 docker build . -t ychz/nginx 
