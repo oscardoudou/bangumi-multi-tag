@@ -82,12 +82,13 @@ WSGI_APPLICATION = 'bgm.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/3.1/ref/settings/#databases
-
+# , 'host.docker.internal'``
+POSTGRES_HOST = os.getenv('POSTGRES_HOST')
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'bgm',
-        'HOST': '0.0.0.0',
+        'HOST': POSTGRES_HOST,
         'PORT': '5432',
         'USER': 'vagrant',
         'PASSWORD': 'yourpassword',

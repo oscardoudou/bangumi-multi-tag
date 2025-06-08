@@ -140,9 +140,16 @@ build
 DOCKER_BUILDKIT=1 docker build -t backend --ssh default -f docker/backend/Dockerfile .
 cd docker/frontend/
 DOCKER_BUILDKIT=1 docker build -t frontend --ssh default .
+# after check the compose file, I don't think this image tagged as ychz/nginx is used
 cd ../nginx/
 docker build . -t ychz/nginx 
 ```
+env var file must contain following
+```
+export DB_HOST=host.docker.internal
+```
+NSFW_TOKEN and COOKIE is optional if you don't run update and cron task
+
 run  
 ```shell
 docker compose up -d

@@ -1,4 +1,4 @@
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['127.0.0.1', '192.168.33.10', 'localhost']
 LOGGING = {
@@ -13,7 +13,7 @@ LOGGING = {
         "file": {
             "level": "DEBUG",
             "class": "logging.FileHandler",
-            "filename": "/vagrant/debug.log",
+            "filename": "/home/yz/django/bangumi-multi-tag/app.log",
             "formatter": "app",
         },
     },

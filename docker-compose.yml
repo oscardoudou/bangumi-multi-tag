@@ -26,6 +26,10 @@ services:
     ports:
       - 8888:8000
       - 5555:5555
+    volumes:
+      - .:/usr/local/bangumi-multi-tag
+    environment:
+      - POSTGRES_HOST=${DB_HOST}
     networks:
       corenets:
         aliases:

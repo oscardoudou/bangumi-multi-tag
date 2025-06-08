@@ -42,12 +42,14 @@ frontend                          latest             2f88b83349f9   5 months ago
     ```bash
    docker run -it -v /usr/local/frontend/build/static --name frontend1 frontend /bin/bash
    ```
+   this -v option when docker run is replaced by volumes: frontend_build in compose file   
 4. copy index.html to docker/backend/(or you could fix the correct static file reference/pointing)   
     ```bash
     (venv) Yichis-MBP:bangumi-multi-tag yz(docker)$ docker cp 0ed20403e66b:/usr/local/frontend/build/index.html docker/backend/
     Successfully copied 2.56kB to /Users/yz/bangumi-multi-tag/docker/backend/
    ```
-6. build backend image  
+   probably need to copy to frontend/build/ as well , as compose mount volume at run time would override the backend dockerfile effort
+5. build backend image  
 6. start backend, nginx container
 
 as you can see, if there is no step 4, there is really no dependency order. you can build which ever image first and run.
