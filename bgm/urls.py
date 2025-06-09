@@ -31,17 +31,18 @@ router.register(r'api/subjects', SubjectViewSet, basename='subjects')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include(router.urls)),
     # path('', TemplateView.as_view(template_name='index.html')),
-    re_path('^(anime|book|music|game|real)/tag.*$', TemplateView.as_view(template_name='index.html'), name='tag'),
+    # re_path('^(anime|book|music|game|real)/tag.*$', TemplateView.as_view(template_name='index.html'), name='tag'),
     # overwrite / to a template page rather than api root
-    re_path('^$', TemplateView.as_view(template_name='index.html')),
+    # re_path('^$', TemplateView.as_view(template_name='index.html')),
     # set api root to a dedicated url
     re_path('^api-root/', router.get_api_root_view()),
-    path('footer/', TemplateView.as_view(template_name='index.html')),
-    path('dialogue/', TemplateView.as_view(template_name='index.html')),
-    path('movie/', TemplateView.as_view(template_name='index.html')),
-    path('help/', TemplateView.as_view(template_name='index.html')),
-    path('about/', TemplateView.as_view(template_name='index.html')),
-    path('', include(router.urls)),
+    # path('footer/', TemplateView.as_view(template_name='index.html')),
+    # path('dialogue/', TemplateView.as_view(template_name='index.html')),
+    # path('movie/', TemplateView.as_view(template_name='index.html')),
+    # path('help/', TemplateView.as_view(template_name='index.html')),
+    # path('about/', TemplateView.as_view(template_name='index.html')),
+    # path('', include(router.urls)),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

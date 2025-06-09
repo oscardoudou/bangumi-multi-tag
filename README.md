@@ -716,3 +716,30 @@ $ docker exec -it docker-redis-1 /bin/bash
 root@f55092c0b7f3:/data# redis-cli -h bgm-redis -p 6379 -n 2
 root@f55092c0b7f3:/data# exit
 ```
+
+## Frontend/Backend Architecture
+
+### Overview
+The application follows a modern frontend/backend separation:
+- Frontend: React SPA with client-side routing
+- Backend: Django REST API
+- Nginx: Static file serving and API routing
+
+### Request Flow
+1. Static files (HTML, JS, CSS) are served directly by Nginx
+2. API requests are proxied to the Django backend
+3. React Router handles client-side routing
+4. Django focuses on API and business logic
+
+### Development
+- Frontend development: `cd frontend && npm start`
+- Backend development: `./manage.py runserver`
+- Production: Uses Docker with Nginx for static files and Gunicorn for Django
+
+### Deployment
+The application uses Docker Compose to manage three main services:
+- Frontend: React application
+- Backend: Django API
+- Nginx: Static file serving and routing
+
+See `docker/backend/README.md` for detailed architecture information.

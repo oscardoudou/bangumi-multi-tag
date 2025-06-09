@@ -53,3 +53,25 @@ frontend                          latest             2f88b83349f9   5 months ago
 6. start backend, nginx container
 
 as you can see, if there is no step 4, there is really no dependency order. you can build which ever image first and run.
+
+## update 06-08
+
+### Components
+- **Nginx**: 
+  - Serves static files (HTML, JS, CSS)
+  - Handles SSL termination
+  - Routes API requests to backend
+- **Gunicorn**: 
+  - Process manager for Django
+  - Handles concurrent requests
+  - Provides security and performance
+- **Django**: 
+  - Handles API requests only
+  - Manages business logic
+  - Database operations
+
+### Benefits
+- Better performance through proper static file serving
+- Improved scalability with clear separation of concerns
+- More efficient request handling
+- Better security through proper process management
