@@ -38,10 +38,6 @@ RUN mkdir -p /home/yz/django/bangumi-multi-tag/
 # build backend from local instead of pulling from github, also move down this step to cache more
 COPY . $MYPATH/bangumi-multi-tag/
 
-# we won't build react app here, but we do need a template required by django
-RUN mkdir -p frontend/build/
-COPY docker/backend/index.html frontend/build/index.html
-
 EXPOSE 8000
 
 # notice I compromise the binding to get compose working

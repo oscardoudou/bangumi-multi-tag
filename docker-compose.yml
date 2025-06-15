@@ -1,7 +1,7 @@
 version: '3'
 services:
   bgm-nginx:
-    image: nginx:1.11.0
+    image: ${NGINX_IMAGE:-nginx:1.11.0}
     ports:
       - 8001:443
     volumes:
@@ -16,13 +16,13 @@ services:
         aliases:
           - proxy
   bgm-frontend:
-    image: frontend:latest
+    image: ${FRONTEND_IMAGE:-frontend:latest}
     volumes:
       - frontend_build:/usr/local/frontend/build
     depends_on:
       - bgm-backend
   bgm-backend:
-    image: backend:latest
+    image: ${BACKEND_IMAGE:-backend:latest}
     ports:
       - 8888:8000
       - 5555:5555
