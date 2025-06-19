@@ -144,6 +144,10 @@ DOCKER_BUILDKIT=1 docker build -t frontend --ssh default .
 cd ../nginx/
 docker build . -t ychz/nginx 
 ```
+
+### prereq
+bgm database present on host 
+
 env var file must contain following
 ```
 export DB_HOST=host.docker.internal

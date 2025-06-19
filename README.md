@@ -717,6 +717,20 @@ root@f55092c0b7f3:/data# redis-cli -h bgm-redis -p 6379 -n 2
 root@f55092c0b7f3:/data# exit
 ```
 
+## bulk update   
+run this on server
+to dry run with one subject for each month, set `DRY_RUN = True`, then run
+```
+nohup python bangumi_subjects_fetcher.py > fetcher.log 2>&1 &
+```
+verify log   
+```
+yz@ubuntu-s-1vcpu-1gb-sfo3-01:~/django/bangumi-multi-tag$ tail -f /home/yz/django/bangumi-multi-tag/app.log 
+```
+
+## chore task(manually)
+see notion page `[bgm] chore task and server fix`
+
 ## Frontend/Backend Architecture
 
 ### Overview
