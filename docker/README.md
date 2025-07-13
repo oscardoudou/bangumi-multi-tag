@@ -30,7 +30,7 @@ if you want to expose 3000 of frontend container use command below
 docker run -it -p 30000:3000 -d -v /usr/local/frontend/build/static --name frontend1 frontend  /bin/bash
 ```
 dont quit frontend shell after container started, as there is no CMD in Dockerfile, run without /bin/bash   
-or normal exit would cause docekr exit immediately. Ctrl + q  ctrl + p  
+or normal exit would cause docker exit immediately. Ctrl + q  ctrl + p  
 originally when https are not configured, nginx is started by 
 ```
 docker run -d -p 8001:80 --volumes-from frontend1 --name nginx1 ychz/nginx

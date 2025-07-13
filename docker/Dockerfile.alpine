@@ -53,7 +53,7 @@ RUN echo "npm run build done"
 WORKDIR $MYPATH/bangumi-multi-tag
 RUN echo "change dir to $PWD"
 RUN ./manage.py collectstatic
-RUN echo "done collect static
+RUN echo "done collect static"
 
 # create log path
 RUN mkdir -p /var/log/django/bangumi-multi-tag/ 

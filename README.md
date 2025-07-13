@@ -469,7 +469,7 @@ NSFW_TOKEN=https://next.bgm.tv/demo/access-token(https://bangumi.github.io/api/#
 5. use className classNamePrefix to define dark theme
 
 ## How to Auth
-### get authoirzation code
+### get authorization code
 visit 'https://bgm.tv/oauth/authorize?client_id=bgm15205ecc1c26e8e09&response_type=code'.   
 after user clicks Authorize, it will return an authorization code.
 
