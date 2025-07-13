@@ -38,8 +38,10 @@ class Spider(scrapy.Spider):
             timelines = self.process_links(links)
             texts = response.css('#timeline ul li .info.clearit::text').extract()
             actions = self.process_texts(texts)
-            dates = response.css('#timeline ul li .date::text').extract()
-            timestamps, platforms = self.process_dates(dates, crawl_time)
+            dates = response.css('#timeline ul li .date span::text').extract()
+            timestamps = self.process_dates(dates, crawl_time)
+            extra_texts = response.css('#timeline ul li .date::text').extract()
+            platforms = self.process_platforms(extra_texts)
             yield TimelineSnapshot(timelines=timelines,
                                    actions=actions,
                                    timestamps=timestamps,
@@ -53,14 +55,21 @@ class Spider(scrapy.Spider):
 
     def process_dates(self, dates, crawl_time):
         timestamps = []
-        platforms = []
         for date in dates:
-            parts = date.split('·')
-            ago = parts[0].strip()
-            platform = parts[1].strip()
+            ago = date.strip()
             timestamps.append(self.ago_to_datetime(ago, crawl_time))
+        return timestamps
+
+    # <div class="post_actions date">
+    # <span title="2024-10-13 09:34" class="titleTip">23秒前</span> · mobile</div>
+    def process_platforms(self, extra_texts):
+        filtered_texts = [el.strip() for el in extra_texts if
+                             el.strip() and '·' in el]
+        platforms = []
+        for extra_text in filtered_texts:
+            platform = extra_text.split('·')[1]
             platforms.append(platform)
-        return timestamps, platforms
+        return platforms
 
     def ago_to_datetime(self, ago, crawl_time):
         if ago.find('分钟') != -1:

@@ -1,5 +1,5 @@
 *.html
-*.pem
+#*.pem
 static/
 local_settings.py
 Terminal Saved Output
@@ -122,6 +122,7 @@ celerybeat.pid
 .venv
 env/
 venv/
+venv3.6/
 ENV/
 env.bak/
 venv.bak/

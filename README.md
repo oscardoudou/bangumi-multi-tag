@@ -316,8 +316,9 @@ from subjects_marking m, tags_tag t
 where subject_id = 12345 and m.tag_id = t.id;
 ```
 ### update_task
-start celery worker
+#### prereq
 ```shell
+# start celery worker
 celery -A bgm worker -l INFO
 ```
 
@@ -466,3 +467,293 @@ NSFW_TOKEN=https://next.bgm.tv/demo/access-token(https://bangumi.github.io/api/#
 3. force href not jump to # 
 4. dynamic page title
 5. use className classNamePrefix to define dark theme
+
+## How to Auth
+### get authorization code
+visit 'https://bgm.tv/oauth/authorize?client_id=bgm15205ecc1c26e8e09&response_type=code'.   
+after user clicks Authorize, it will return an authorization code.
+
+redirect to this link 
+https://oscardoudou.github.io/?code=c49b7ce98124a93a13d53789d9b060a51f2b4161
+you will use this Authorization code to get an access token,  
+then replace authorized code in link below 
+```bash
+curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=authorization_code&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&code={AUTHORIZED_CODE}&redirect_uri=https://cityhunter.me/'
+```
+
+```bash
+Yichis-MBP:docker yz(docker *)$ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=authorization_code&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&code=c49b7ce98124a93a13d53789d9b060a51f2b4161&redirect_uri=https://oscardoudou.github.io/' | jq
+{
+  "access_token": "4a2e3df84daac59230c6b02e3005a343d4a0c5c6",
+  "expires_in": 604800,
+  "token_type": "Bearer",
+  "scope": null,
+  "user_id": 274591,
+  "refresh_token": "c9a8096ed772f79642106c184a52ce682aa3fa60"
+}
+
+Yichis-MBP:docker yz(docker *)$ 
+```
+check access_token status
+```shell
+Yichis-MBP:docker yz(docker *)$ curl -X POST https://bgm.tv/oauth/token_status -d 'access_token=4a2e3df84daac59230c6b02e3005a343d4a0c5c6' | jq 
+{
+  "id": "2553121",
+  "type": "0",
+  "access_token": "4a2e3df84daac59230c6b02e3005a343d4a0c5c6",
+  "client_id": "bgm15205ecc1c26e8e09",
+  "user_id": 274591,
+  "expires": 1729819541,
+  "scope": null,
+  "info": ""
+}
+```
+![img_1.png](images/img_1.png)
+![img.png](images/img.png)
+
+
+extend token expiration
+if I use access_token instead of refresh_token, got invalid refresh_token
+```shell
+$ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=refresh_token&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&refresh_token=4a2e3df84daac59230c6b02e3005a343d4a0c5c6&redirect_uri=https://oscardoudou.github.io/'
+{"error":"invalid_grant","error_description":"Invalid refresh token"}
+```
+
+use refresh_token
+```shell
+$ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=refresh_token&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&refresh_token=c9a8096ed772f79642106c184a52ce682aa3fa60&redirect_uri=https://oscardoudou.github.io/' | jq
+{
+  "access_token": "c3587e36aa07ad474eab45d972fb002a6ff78eec",
+  "expires_in": 604800,
+  "token_type": "Bearer",
+  "scope": null,
+  "user_id": 274591,
+  "refresh_token": "ac5cf95e29e849e27032ac180a636fa1aa2ceb2d"
+}
+```
+
+![img_2.png](images/img_2.png)
+and it seems the previous token is still valid. 
+
+can you request another token with the refresh_token when you original token is already expired?  
+looks like you could?
+```shell
+ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=refresh_token&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&refresh_token=ac5cf95e29e849e27032ac180a636fa1aa2ceb2d&redirect_uri=https://oscardoudou.github.io/'  | jq
+{  
+  "access_token": "97b30a34f331c92785a3661e66245b5198de0ccc",
+  "expires_in": 604800,
+  "token_type": "Bearer",
+  "scope": null,
+  "user_id": 274591,
+  "refresh_token": "993524ebee1c3dc0fcdc72cbbb5874694b86fe18"
+}
+```
+
+#### experiment: 
+1. first try access token acquired on Oct 18th(when we commit how to auth part of README).  
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# export NSFW_TOKEN=c3587e36aa07ad474eab45d972fb002a6ff78eec
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# ./manage.py shell
+Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
+[GCC 8.4.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+(InteractiveConsole)
+>>> from cron.tasks import monitor_task
+>>> monitor_task.delay(1)
+<AsyncResult: f1c4464e-f980-4ef7-871a-49004454192e>
+>>> import os
+>>> print(os.getenv('NSFW_TOKEN'))
+c3587e36aa07ad474eab45d972fb002a6ff78eec
+>>> 
+now exiting InteractiveConsole...
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# echo $NSFW_TOKEN
+c3587e36aa07ad474eab45d972fb002a6ff78eec
+```
+got this typical error due to missing nsfw key in api response.
+```shell
+    logger.info('Cron service api response: {}'.format(response.json()['nsfw']))
+KeyError: 'nsfw'
+```
+2. then tried with refresh token directly
+```
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# export NSFW_TOKEN=ac5cf95e29e849e27032ac180a636fa1aa2ceb2d
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# ./manage.py shell
+Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
+[GCC 8.4.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+(InteractiveConsole)
+>>> from cron.tasks import monitor_task
+>>> monitor_task.delay(1)
+<AsyncResult: 5583ded2-eedd-481f-ad7c-b7be506bb1aa>
+>>> 
+now exiting InteractiveConsole...
+```
+same error we got in app.log.   
+Finally use the new token, which I got by calling https://bgm.tv/oauth/access_token with `grant_type` as `refresh_token`
+```shell
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# export NSFW_TOKEN=97b30a34f331c92785a3661e66245b5198de0ccc
+root@dc206ab2eb44:/usr/local/bangumi-multi-tag# ./manage.py shell
+Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
+[GCC 8.4.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+(InteractiveConsole)
+>>> from cron.tasks import monitor_task
+>>> monitor_task.delay(1)
+<AsyncResult: f7f728d6-cbd2-4ddd-9aca-63e449843f72>
+>>> import os; print(os.getenv('NSFW_TOKEN'))
+97b30a34f331c92785a3661e66245b5198de0ccc
+>>> 
+```
+this time monitor task run finished without any error.  
+
+so it looks like, below is not necessary as long as you kept the refresh token from last time?  
+~~or it has to be requested before the original expiration time?~~ 
+
+#### Summary of How to Auth
+1.visit 'https://bgm.tv/oauth/authorize?client_id=bgm15205ecc1c26e8e09&response_type=code'.   
+after user clicks Authorize, it will return an authorization code.
+2. get auth token by providing authorzation_code 
+```shell
+curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=authorization_code&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&code=[AUTHORIZATION_CODE]&redirect_uri=https://oscardoudou.github.io/'
+```
+3. get auth token by providing refresh_token
+```shell
+ curl -X POST https://bgm.tv/oauth/access_token -d 'grant_type=refresh_token&client_id=bgm15205ecc1c26e8e09&client_secret=f3bcac286f0d843d6f7451f935af313d&refresh_token=[REFRESH_TOKEN]&redirect_uri=https://oscardoudou.github.io/' 
+```
+
+both step 2 & 3 should return things like this.
+```
+{  
+  "access_token": "97b30a34f331c92785a3661e66245b5198de0ccc",
+  "expires_in": 604800,
+  "token_type": "Bearer",
+  "scope": null,
+  "user_id": 274591,
+  "refresh_token": "993524ebee1c3dc0fcdc72cbbb5874694b86fe18"
+}
+```
+celery service need to restart `systemctl restart celery` in order for new NSFW_TOKEN in .systemd.env to take affect. 
+
+
+### debug in container
+1. log in to backend container
+   ```shell
+   $ docker exec -it docker-bgm-backend-1 /bin/bash
+   root@d18adeafc2be:/usr/local/bangumi-multi-tag# 
+   ```
+2. switch to correct python venv and install missing dependency
+   ```shell
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   #
+   pip install --upgrade pip setuptools wheel
+   pip install setuptools-rust
+   #
+   pip install -r requirements.txt
+   ```
+
+3. export environemnt variable
+   ```shell
+   export COOKIE='chii_sec_id=LznZEfmqlp01kyeuEhwq8A8jzbEUc8orWnRg95Y; chii_theme=light; _ga=GA1.1.1855657623.1724786206; __utmc=1; __utmz=1.1727711018.3.2.utmcsr=cse.google.com|utmccn=(referral)|utmcmd=referral|utmcct=/; __utma=1.644317480.1724786206.1728564100.1728593838.9; chii_sid=4Vy2u2; __utmt=1; chii_cookietime=0; chii_auth=l%2Fl%2FDDIaDLmrv%2BPIOBOLVI2EENfTniQZxQVGdRlTafJb%2FiJ9iYciKyo9rIukTkAiayQM2JVda3FxbRkGMm8ODAQBl8A8xdQkq%2FJI; __utmb=1.16.10.1728593838; _ga_1109JLGMHN=GS1.1.1728593838.9.1.1728594999.0.0.0'
+   ```
+   (optional if debug update_task)
+   ```shell
+   (venv) root@d18adeafc2be:/usr/local/bangumi-multi-tag# export NSFW_TOKEN='bb2382852a1a046f12f0ba9290306557acdb708d'
+   ```   
+4. start celery
+   ```shell
+   (venv) root@d18adeafc2be:/usr/local/bangumi-multi-tag# celery -A bgm worker -l INFO
+   ```
+
+5. start a django shell
+   ```shell
+   (venv) root@d18adeafc2be:/usr/local/bangumi-multi-tag# ./manage.py shell
+   Python 3.6.9 (default, Mar 10 2023, 16:46:00) 
+   [GCC 8.4.0] on linux
+   Type "help", "copyright", "credits" or "license" for more information.
+   (InteractiveConsole)
+   ```
+   
+6. import necessary code  
+   
+   update_task
+   ```shell
+   >>> from cron.tasks import update_task
+   ```
+   monitor_task
+   ```shell
+   >>> from time import sleep
+   >>> from cron.tasks import monitor_task
+   ```
+7. run one off task in django shel, inspect app.log at 
+
+   ```shell
+   root@d18adeafc2be:/home/yz/django/bangumi-multi-tag# ls
+   app.log
+   ```
+   
+
+### venv on mac
+download 3.6 mac install package, python3.6 would be executable
+```
+python3.6 -m venv venv3.6
+source venv3.6/bin/activate
+python -V
+
+python -V
+cd bangumi_scraper/
+
+pip install -r ../requirements.txt 
+scrapy crawl subject
+cd ../venv3.6/
+source bin/activate
+```
+
+### redis
+```shell
+$ docker exec -it docker-redis-1 /bin/bash
+root@f55092c0b7f3:/data# redis-cli -h bgm-redis -p 6379 -n 2
+root@f55092c0b7f3:/data# exit
+```
+
+## bulk update   
+run this on server
+to dry run with one subject for each month, set `DRY_RUN = True`, then run
+```
+nohup python bangumi_subjects_fetcher.py > fetcher.log 2>&1 &
+```
+verify log   
+```
+yz@ubuntu-s-1vcpu-1gb-sfo3-01:~/django/bangumi-multi-tag$ tail -f /home/yz/django/bangumi-multi-tag/app.log 
+```
+
+## chore task(manually)
+see notion page `[bgm] chore task and server fix`
+
+## Frontend/Backend Architecture
+
+### Overview
+The application follows a modern frontend/backend separation:
+- Frontend: React SPA with client-side routing
+- Backend: Django REST API
+- Nginx: Static file serving and API routing
+
+### Request Flow
+1. Static files (HTML, JS, CSS) are served directly by Nginx
+2. API requests are proxied to the Django backend
+3. React Router handles client-side routing
+4. Django focuses on API and business logic
+
+### Development
+- Frontend development: `cd frontend && npm start`
+- Backend development: `./manage.py runserver`
+- Production: Uses Docker with Nginx for static files and Gunicorn for Django
+
+### Deployment
+The application uses Docker Compose to manage three main services:
+- Frontend: React application
+- Backend: Django API
+- Nginx: Static file serving and routing
+
+See `docker/backend/README.md` for detailed architecture information.

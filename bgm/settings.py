@@ -82,12 +82,13 @@ WSGI_APPLICATION = 'bgm.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/3.1/ref/settings/#databases
-
+# , 'host.docker.internal'``
+POSTGRES_HOST = os.getenv('POSTGRES_HOST')
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'bgm',
-        'HOST': '0.0.0.0',
+        'HOST': POSTGRES_HOST,
         'PORT': '5432',
         'USER': 'vagrant',
         'PASSWORD': 'yourpassword',
@@ -188,7 +189,7 @@ LOGGING = {
 
 # Redis
 # see provision.sh and requirments.txt
-REDIS_HOST = '127.0.0.1'
+REDIS_HOST = 'bgm-redis'
 REDIS_PORT = 6379
 REDIS_DB = 0 if TESTING else 1
 REDIS_KEY_EXPIRE_TIME = 86400 if not TESTING else 5  # 1 days in seconds
@@ -201,7 +202,7 @@ REDIS_LIST_SIZE_LIMIT = 100 if not TESTING else 4
 # 使用下面的命令把 worker 进程（只执行异步任务的进程，可以在不同机器上）单独跑起来
 #   celery -A bgm worker -l INFO
 # notice we use a different redis instance 2 than cache instance
-CELERY_BROKER_URL = 'redis://127.0.0.1:6379/2' if not TESTING else 'redis://127.0.0.1:6379/0'
+CELERY_BROKER_URL = 'redis://bgm-redis:6379/2' if not TESTING else 'redis://bgm-redis:6379/0'
 CELERY_TIME_ZONE = 'UTC'
 CELERY_TASK_ALWAYS_EAGER = TESTING
 
