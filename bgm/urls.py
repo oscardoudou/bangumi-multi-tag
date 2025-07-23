@@ -23,6 +23,7 @@ from subjects.api.views import SubjectViewSet
 from tags.api.views import TagViewSet
 from django.views.generic import TemplateView
 from django.conf.urls.static import static
+from subjects.api.views import oauth_callback
 
 router = routers.DefaultRouter()
 router.register(r'api/indexes', IndexViewSet, basename='indexes')
@@ -44,5 +45,6 @@ urlpatterns = [
     # path('help/', TemplateView.as_view(template_name='index.html')),
     # path('about/', TemplateView.as_view(template_name='index.html')),
     # path('', include(router.urls)),
+    path('api/oauth/callback/', oauth_callback, name='oauth_callback'),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
