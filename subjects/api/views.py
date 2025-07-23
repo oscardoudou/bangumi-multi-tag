@@ -9,6 +9,8 @@ from utils.paginations import CustomPagination
 import logging
 import time
 import requests
+from rest_framework.decorators import api_view
+from bangumi_scraper.settings import HEADERS
 
 logger = logging.getLogger(__name__)
 order_options = ['-release_date', 'ranking', '-votes', '-rating',
@@ -102,6 +104,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
         sorted_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)
         return [tag_info for tag_info in sorted_cloud if tag_info[0] not in tags][:20]
 
+@api_view(['GET'])
 def oauth_callback(request):
     code = request.GET.get('code')
     if not code:
@@ -115,7 +118,7 @@ def oauth_callback(request):
         'code': code,
         'redirect_uri': 'https://b6bf83d155c0.ngrok-free.app/api/oauth/callback/',
     }
-    resp = requests.post('https://bgm.tv/oauth/access_token', data=data)
+    resp = requests.post('https://bgm.tv/oauth/access_token', data=data, headers=HEADERS)
     if resp.status_code != 200:
         return Response({'error': 'Token exchange failed', 'details': resp.text}, status=400)
     token_data = resp.json()
