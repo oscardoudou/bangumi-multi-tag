@@ -8,6 +8,7 @@ from utils.decorators import required_params
 from utils.paginations import CustomPagination
 import logging
 import time
+import requests
 
 logger = logging.getLogger(__name__)
 order_options = ['-release_date', 'ranking', '-votes', '-rating',
@@ -100,3 +101,24 @@ class SubjectViewSet(viewsets.GenericViewSet):
                     tag_cloud[tag['tag_name']] = 1
         sorted_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)
         return [tag_info for tag_info in sorted_cloud if tag_info[0] not in tags][:20]
+
+def oauth_callback(request):
+    code = request.GET.get('code')
+    if not code:
+        return Response({'error': 'No code provided'}, status=400)
+    # Exchange code for token
+    # step 2 user redirect to bangumi, this address is "@https://bgm.tv/oauth/authorize?client_id=bgm15205ecc1c26e8e09&response_type=code'.  " right?
+    data = {
+        'grant_type': 'authorization_code',
+        'client_id': 'bgm15205ecc1c26e8e09',
+        'client_secret': 'f3bcac286f0d843d6f7451f935af313d',
+        'code': code,
+        'redirect_uri': 'https://b6bf83d155c0.ngrok-free.app/api/oauth/callback/',
+    }
+    resp = requests.post('https://bgm.tv/oauth/access_token', data=data)
+    if resp.status_code != 200:
+        return Response({'error': 'Token exchange failed', 'details': resp.text}, status=400)
+    token_data = resp.json()
+    # Store token_data['access_token'], token_data['refresh_token'], token_data['user_id'], etc.
+    # ... (your storage logic here)
+    return Response({'success': True, 'user_id': token_data['user_id']})
