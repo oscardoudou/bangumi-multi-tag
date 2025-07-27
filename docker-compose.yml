@@ -30,6 +30,7 @@ services:
       - .:/usr/local/bangumi-multi-tag
     environment:
       - POSTGRES_HOST=${DB_HOST}
+      - DOMAIN_ADDRESS=${DOMAIN_ADDRESS}
     networks:
       corenets:
         aliases:

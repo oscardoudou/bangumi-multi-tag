@@ -23,7 +23,7 @@ from subjects.api.views import SubjectViewSet
 from tags.api.views import TagViewSet
 from django.views.generic import TemplateView
 from django.conf.urls.static import static
-from subjects.api.views import oauth_callback
+from oauth.api.views import oauth_callback
 
 router = routers.DefaultRouter()
 router.register(r'api/indexes', IndexViewSet, basename='indexes')
