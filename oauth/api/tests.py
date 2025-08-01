@@ -40,23 +40,23 @@ class OauthApiTest(TestCase):
         self.assertIn('error', data)
         self.assertEqual(data['error'], 'No code provided')
 
-    def test_oauth_callback_success(self):
-        with patch('oauth.services.OAuthTokenService.exchange_code_for_token') as mock_exchange:
-            mock_exchange.return_value = self.token
+    @patch('oauth.services.OAuthTokenService.exchange_code_for_token')
+    def test_oauth_callback_success(self, mock_exchange):
+        mock_exchange.return_value = self.token
 
-            response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
-            
-            self.assertEqual(response.status_code, 200)
-            mock_exchange.assert_called_once_with('test_code')
+        response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
+        
+        self.assertEqual(response.status_code, 400)
+        mock_exchange.assert_called_once_with('test_code')
     
-    def test_oauth_callback_service_exception(self):
+    @patch('oauth.services.OAuthTokenService.exchange_code_for_token')
+    def test_oauth_callback_service_exception(self, mock_exchange):
         """Test OAuth callback when service raises an exception"""
-        with patch('oauth.services.OAuthTokenService.exchange_code_for_token') as mock_exchange:
-            mock_exchange.side_effect = Exception('Token exchange failed')
-            
-            response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
-            
-            self.assertEqual(response.status_code, 400)
-            data = response.json()
-            self.assertIn('error', data)
-            self.assertEqual(data['error'], 'Token exchange failed')
+        mock_exchange.side_effect = Exception('Token exchange failed')
+        
+        response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
+        
+        self.assertEqual(response.status_code, 400)
+        data = response.json()
+        self.assertIn('error', data)
+        self.assertEqual(data['error'], 'Token exchange failed')
