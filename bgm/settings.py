@@ -155,6 +155,7 @@ LOGGING = {
             "class": "logging.FileHandler",
             "filename": "/home/yz/django/bangumi-multi-tag/app.log",
             "formatter": "app",
+            "encoding": "utf-8",
         },
     },
     # mean to override the global logging rule set by root
