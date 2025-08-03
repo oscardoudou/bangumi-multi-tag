@@ -84,3 +84,86 @@ class OauthApiTest(TestCase):
         data = response.json()
         self.assertIn('error', data)
         self.assertEqual(data['error'], 'Token exchange failed')
+
+
+    '''
+    After user authorize(go through oauth_callback), we create the session and log user in, 
+    Test the behavior of request.user and is_authenticated in the subsequent request
+    '''
+    @patch('oauth.services.OAuthTokenService.exchange_code_for_token')
+    def test_test_authentication(self, mock_exchange):
+        # setup the exchange_code_for_token response
+        mock_exchange.return_value = self.token
+
+        # call the oauth_callback endpoint to create a session  
+        self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
+
+        # call the test_authentication endpoint to mimic the user's subsequent request after authorize, 
+        # so we could verify the session is authenticated
+        response = self.client.get(reverse('test_authentication'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['authenticated'])
+        self.assertEqual(response.json()['username'], str(self.bgm_user_id))
+
+    '''
+    After user authorize(go through oauth_callback), we create the session and log user in, 
+    Test the behavior token access in the subsequent request
+    '''
+    @patch('oauth.services.OAuthTokenService.exchange_code_for_token')
+    def test_test_token_access(self, mock_exchange):
+        mock_exchange.return_value = self.token
+
+        # call the oauth_callback endpoint to create a session  
+        self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
+
+        # call the test_authentication endpoint to mimic the user's subsequent request after authorize, 
+        # so we could verify the session is authenticated and token is valid(not expired)
+        response = self.client.get(reverse('test_token_access'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['authenticated'])
+        self.assertEqual(response.json()['user_id'], self.bgm_user_id)
+        self.assertTrue(response.json()['has_valid_token'])
+
+
+    '''
+    After user authorize(go through oauth_callback), we create the session and log user in, 
+    Test the behavior token refresh in the subsequent request
+    '''
+    @patch('oauth.services.OAuthTokenService.refresh_token')
+    @patch('oauth.services.OAuthTokenService.exchange_code_for_token')
+    def test_test_token_access_with_expired_token(self, mock_exchange, mock_refresh):
+        mock_exchange.return_value = self.token
+        
+        # call the oauth_callback endpoint to create a session
+        self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
+
+        # Create a fresh, valid token as the refresh response, but don't create it in db due to uniq bgm_user_id constraint
+        # despite I provide the new_access_token and new_refresh_token as refresh_token
+        # the actual token in db tie to this bgm_user_id is still having old value, "test_access_token"
+        # bc the token corresonds this bgm_user_id is not actually updated, the refresh_token method didn't actually get run
+        # we just mock the response so that we could unit test when token expired, need_refresh() return true, therefore refresh_token will be called
+        refreshed_token = UserOauthToken(
+            bgm_user_id=self.bgm_user_id,
+            access_token='new_access_token', 
+            refresh_token='new_refresh_token',
+            expires_at=timezone.now() + timedelta(hours=1)
+        )
+
+        mock_refresh.return_value = refreshed_token
+        
+        # Expire the original token, mimic time flies
+        self.token.expires_at = timezone.now() - timedelta(hours=1)
+        # now UserOauthToken.objects.get(bgm_user_id=bgm_user_id) returned token should be expired
+        self.token.save()
+
+        # call the test_token_access endpoint to verify the token is refreshed
+        response = self.client.get(reverse('test_token_access'))
+        # the refresh_token method will be called with the old token, which is expired
+        mock_refresh.assert_called_once_with(self.token)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['authenticated'])
+        self.assertEqual(response.json()['user_id'], self.bgm_user_id)
+        self.assertTrue(response.json()['has_valid_token'])
