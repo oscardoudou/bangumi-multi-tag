@@ -17,6 +17,7 @@ def oauth_callback(request):
     # bc we config calladdress for bgm api is /api/oauth/callback, with help of urls.py this method executed
     
     try:
+        # Step 1: Exchange code for token
         token = OAuthTokenService.exchange_code_for_token(code)
         
         # Step 2: Create Django user (or get existing)
@@ -37,3 +38,51 @@ def oauth_callback(request):
         })
     except Exception as e:
         return Response({'error': str(e)}, status=400)
+
+
+@api_view(['GET'])
+def test_authentication(request):
+    """Test endpoint to verify session authentication"""
+    if request.user.is_authenticated:
+        return Response({
+            'authenticated': True,
+            'django_user_id': request.user.id,
+            'username': request.user.username,
+            'message': 'Session authentication working!'
+        })
+    else:
+        return Response({
+            'authenticated': False,
+            'message': 'Not authenticated'
+        }, status=401)
+
+
+@api_view(['GET'])
+def test_token_access(request):
+    """Test endpoint to verify token access"""
+    if not request.user.is_authenticated:
+        return Response({
+            'error': 'Not authenticated'
+        }, status=401)
+    
+    try:
+        # Get user's token
+        token = OAuthTokenService.get_valid_token(request.user.username)
+        if token:
+            return Response({
+                'authenticated': True,
+                'user_id': token.bgm_user_id,
+                'has_valid_token': True,
+                'token_expires_at': token.expires_at.isoformat(),
+                'message': 'Token access working!'
+            })
+        else:
+            return Response({
+                'authenticated': True,
+                'has_valid_token': False,
+                'message': 'User authenticated but no valid token found'
+            })
+    except Exception as e:
+        return Response({
+            'error': str(e)
+        }, status=500)
