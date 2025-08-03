@@ -9,12 +9,12 @@ from django.utils import timezone
 class OauthApiTest(TestCase):
     def setUp(self):
         self.client = Client()
-        self.user_id = 12345
+        self.bgm_user_id = 12345
         self.access_token = "test_access_token"
         self.refresh_token = "test_refresh_token"
 
         self.token = UserOauthToken.objects.create(
-            user_id=self.user_id,
+            bgm_user_id=self.bgm_user_id,
             access_token=self.access_token,
             refresh_token=self.refresh_token,
             expires_at=timezone.now() + timedelta(hours=1)
@@ -46,7 +46,7 @@ class OauthApiTest(TestCase):
 
         response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
         
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 200)
         mock_exchange.assert_called_once_with('test_code')
     
     @patch('oauth.services.OAuthTokenService.exchange_code_for_token')

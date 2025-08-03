@@ -33,7 +33,7 @@ def oauth_callback(request):
         
         return Response({
             'success': True, 
-            'user_id': token.bgm_user_id,
+            'bgm_user_id': token.bgm_user_id,
             'message': 'Token saved and user & session created successful'
         })
     except Exception as e:

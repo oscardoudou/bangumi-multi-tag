@@ -9,7 +9,7 @@ from oauth.services import OAuthTokenService
 
 class OAuthServiceTestCase(TestCase):
     def setUp(self):
-        self.user_id = 12345
+        self.bgm_user_id = 12345
         self.access_token = "test_access_token"
         self.refresh_token = "test_refresh_token"
 
@@ -20,7 +20,7 @@ class OAuthServiceTestCase(TestCase):
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            'user_id': self.user_id,
+            'bgm_user_id': self.bgm_user_id,
             'access_token': self.access_token,
             'refresh_token': self.refresh_token,
             'expires_in': 3600  # 1 hour
@@ -32,7 +32,7 @@ class OAuthServiceTestCase(TestCase):
         token = OAuthTokenService.exchange_code_for_token('test_code')
 
         # Verify token was created
-        self.assertEqual(token.bgm_user_id, self.user_id)
+        self.assertEqual(token.bgm_user_id, self.bgm_user_id)
         self.assertEqual(token.access_token, self.access_token)
         self.assertEqual(token.refresh_token, self.refresh_token)
         
@@ -74,20 +74,20 @@ class OAuthServiceTestCase(TestCase):
         """Test getting valid token when it exists"""
         # Create a valid token
         token = UserOauthToken.objects.create(
-            bgm_user_id=self.user_id,
+            bgm_user_id=self.bgm_user_id,
             access_token=self.access_token,
             refresh_token=self.refresh_token,
             expires_at=timezone.now() + timedelta(hours=1)
         )
         
-        result = OAuthTokenService.get_valid_token(self.user_id)
+        result = OAuthTokenService.get_valid_token(self.bgm_user_id)
         
         self.assertEqual(result, token)
 
     def test_get_valid_token_not_exists(self):
         """Test getting token when it doesn't exist"""
 
-        result = OAuthTokenService.get_valid_token(self.user_id)
+        result = OAuthTokenService.get_valid_token(self.bgm_user_id)
         
         self.assertIsNone(result)
 
@@ -105,7 +105,7 @@ class OAuthServiceTestCase(TestCase):
         mock_post.return_value = mock_response
 
         token = UserOauthToken.objects.create(
-            bgm_user_id=self.user_id,
+            bgm_user_id=self.bgm_user_id,
             access_token=self.access_token,
             refresh_token=self.refresh_token,
             expires_at=timezone.now() - timedelta(hours=1)
@@ -116,13 +116,13 @@ class OAuthServiceTestCase(TestCase):
 
         self.assertEqual(new_token.access_token, self.access_token)
         self.assertEqual(new_token.refresh_token, self.refresh_token)
-        self.assertEqual(new_token.bgm_user_id, self.user_id)
+        self.assertEqual(new_token.bgm_user_id, self.bgm_user_id)
         
         self.assertGreater(new_token.expires_at, old_expires_at + timedelta(seconds=3600) + timedelta(seconds=mock_response.json.return_value['expires_in']))
 
 class OAuthTokenModelTestCase(TestCase):
     def setUp(self):
-        self.user_id = 12345
+        self.bgm_user_id = 12345
         self.access_token = "test_access_token"
         self.refresh_token = "test_refresh_token"
 
@@ -130,7 +130,7 @@ class OAuthTokenModelTestCase(TestCase):
         """Test token expiration check"""
         # Create an expired token
         token = UserOauthToken.objects.create(
-            bgm_user_id=self.user_id,
+            bgm_user_id=self.bgm_user_id,
             access_token=self.access_token,
             refresh_token=self.refresh_token,
             expires_at=timezone.now() - timedelta(hours=1)
@@ -142,7 +142,7 @@ class OAuthTokenModelTestCase(TestCase):
         """Test token refresh check"""
         # Create a token that expires in 3 minutes (needs refresh)
         token = UserOauthToken.objects.create(
-            bgm_user_id=self.user_id,
+            bgm_user_id=self.bgm_user_id,
             access_token=self.access_token,
             refresh_token=self.refresh_token,
             expires_at=timezone.now() + timedelta(minutes=3)
@@ -154,7 +154,7 @@ class OAuthTokenModelTestCase(TestCase):
         """Test token that doesn't need refresh"""
         # Create a token that expires in 10 minutes (doesn't need refresh)
         token = UserOauthToken.objects.create(
-            bgm_user_id=self.user_id,
+            bgm_user_id=self.bgm_user_id,
             access_token=self.access_token,
             refresh_token=self.refresh_token,
             expires_at=timezone.now() + timedelta(minutes=10)
