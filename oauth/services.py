@@ -28,7 +28,7 @@ class OAuthTokenService:
         
         # Save or update token
         token, created = UserOauthToken.objects.update_or_create(
-            user_id=token_data['user_id'],
+            bgm_user_id=token_data['user_id'],
             defaults={
                 'access_token': token_data['access_token'],
                 'refresh_token': token_data['refresh_token'],
@@ -69,7 +69,7 @@ class OAuthTokenService:
     def get_valid_token(user_id):
         """Get a valid token for user, refreshing if necessary"""
         try:
-            token = UserOauthToken.objects.get(user_id=user_id)
+            token = UserOauthToken.objects.get(bgm_user_id=user_id)
             
             if token.needs_refresh():
                 token = OAuthTokenService.refresh_token(token)

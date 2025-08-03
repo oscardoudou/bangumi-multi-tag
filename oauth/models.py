@@ -1,9 +1,11 @@
 from django.db import models
+from django.contrib.auth.models import User
 from django.utils import timezone
 
 # Create your models here.
 class UserOauthToken(models.Model):
-    user_id = models.IntegerField(unique=True)  # Bangumi user ID
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, related_name='oauth_tokens', null=True)  # NEW
+    bgm_user_id = models.IntegerField(unique=True)  # Bangumi user ID
     access_token = models.CharField(max_length=255)
     refresh_token = models.CharField(max_length=255)
     expires_at = models.DateTimeField()
@@ -22,4 +24,4 @@ class UserOauthToken(models.Model):
         return timezone.now() >= (self.expires_at - timezone.timedelta(minutes=5))
     
     def __str__(self):
-        return f'User Oauth {self.user_id}'
+        return f'User Oauth {self.bgm_user_id}'
