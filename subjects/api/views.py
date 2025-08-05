@@ -8,7 +8,6 @@ from utils.decorators import required_params
 from utils.paginations import CustomPagination
 import logging
 import time
-import requests
 
 logger = logging.getLogger(__name__)
 order_options = ['-release_date', 'ranking', '-votes', '-rating',
@@ -101,4 +100,3 @@ class SubjectViewSet(viewsets.GenericViewSet):
                     tag_cloud[tag['tag_name']] = 1
         sorted_cloud = sorted(tag_cloud.items(), key=lambda t: t[1], reverse=True)
         return [tag_info for tag_info in sorted_cloud if tag_info[0] not in tags][:20]
-

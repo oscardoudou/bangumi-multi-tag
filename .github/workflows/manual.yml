@@ -27,6 +27,15 @@ jobs:
         key: ${{ secrets.SERVER_SSH_KEY }}
         script: |
           docker pull ${{ secrets.DOCKERHUB_USER }}/backend:latest
+          
+          # Run migrations in temporary container, rn only POSTGRES_HOST is needed
+          # env var has to manually sourced unlike compose up can read .env
+          source .env && docker run --rm \
+            -e POSTGRES_HOST=$DB_HOST \
+            ${{ secrets.DOCKERHUB_USER }}/backend:latest \
+            python manage.py migrate
+          
+          # .env is in the root directory, so we need to cd to the root directory
           cd /home/yz/
           docker compose up -d bgm-backend
 
