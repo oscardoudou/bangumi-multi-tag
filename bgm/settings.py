@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'subjects',
     'tags',
     'cron',
+    'oauth',
 ]
 
 MIDDLEWARE = [
@@ -128,7 +129,7 @@ USE_I18N = True
 
 USE_L10N = True
 
-USE_TZ = False
+USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
@@ -154,6 +155,7 @@ LOGGING = {
             "class": "logging.FileHandler",
             "filename": "/home/yz/django/bangumi-multi-tag/app.log",
             "formatter": "app",
+            "encoding": "utf-8",
         },
     },
     # mean to override the global logging rule set by root
@@ -218,6 +220,14 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'cron.tasks.monitor_task',
         'schedule': 60.0,
     }
+}
+
+OAUTH_CALLBACK_PATH = 'api/oauth/callback/'
+
+BANGUMI_OAUTH_CONFIG = {
+    'client_id': 'bgm15205ecc1c26e8e09',
+    'client_secret': 'f3bcac286f0d843d6f7451f935af313d',
+    'redirect_uri': 'https://{}/{}'.format(os.getenv('DOMAIN_ADDRESS'), OAUTH_CALLBACK_PATH),
 }
 
 NSFW_TOKEN = os.getenv('NSFW_TOKEN')

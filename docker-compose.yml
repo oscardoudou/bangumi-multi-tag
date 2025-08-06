@@ -27,9 +27,11 @@ services:
       - 8888:8000
       - 5555:5555
     volumes:
+      # this seems server local dev more, is it necessary to keep this while deploy to server?
       - .:/usr/local/bangumi-multi-tag
     environment:
       - POSTGRES_HOST=${DB_HOST}
+      - DOMAIN_ADDRESS=${DOMAIN_ADDRESS}
     networks:
       corenets:
         aliases:
