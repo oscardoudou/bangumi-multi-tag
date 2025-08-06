@@ -26,9 +26,7 @@ class OAuthServiceTestCase(TestCase):
             'expires_in': 3600  # 1 hour
         }
         mock_post.return_value = mock_response
-        
-        # token_model_before = UserOauthToken.objects.filter(user_id=self.user_id).first()
-        
+        # act
         token = OAuthTokenService.exchange_code_for_token('test_code')
 
         # Verify token was created
@@ -45,14 +43,6 @@ class OAuthServiceTestCase(TestCase):
         data = call_args[1]['data']
         self.assertEqual(data['grant_type'], 'authorization_code')
         self.assertEqual(data['code'], 'test_code')
-
-        # token_model_after = UserOauthToken.objects.filter(user_id=self.user_id).first()
-
-        # # verify token model after has a later update_at if token model before is not None
-        # if token_model_before:
-        #     self.assertLess(token_model_after.update_at, token_model_before.update_at)
-        # else:
-        #     self.assertEqual(token_model_after.user_id, self.user_id)
 
 
     @patch('oauth.services.requests.post')

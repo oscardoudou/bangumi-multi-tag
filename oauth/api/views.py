@@ -67,7 +67,7 @@ def test_token_access(request):
     
     try:
         # Get user's token
-        token = OAuthTokenService.get_valid_token(request.user.username)
+        token = OAuthTokenService.get_valid_token(int(request.user.username))
         if token:
             return Response({
                 'authenticated': True,
