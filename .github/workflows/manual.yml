@@ -3,6 +3,7 @@ name: Deploy Backend
 on:
   push:
     branches: [master]
+  pull_request: 
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -29,8 +30,10 @@ jobs:
           docker pull ${{ secrets.DOCKERHUB_USER }}/backend:latest
           
           # Run migrations in temporary container, rn only POSTGRES_HOST is needed
+          # needs to be on same network as database, otherwise require pg_dba.conf & postgresql.conf include new network range/ip
           # env var has to manually sourced unlike compose up can read .env
           source .env && docker run --rm \
+            --network yz_corenets \
             -e POSTGRES_HOST=$DB_HOST \
             ${{ secrets.DOCKERHUB_USER }}/backend:latest \
             python manage.py migrate
