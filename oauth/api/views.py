@@ -5,8 +5,9 @@ from django.contrib.auth import login
 import requests
 from bangumi_scraper.settings import HEADERS
 from oauth.services import OAuthTokenService
+import logging
 
-
+logger = logging.getLogger(__name__)
 @api_view(['GET'])
 def oauth_callback(request):
     '''Exchange code for token and create Django user session'''
@@ -37,6 +38,9 @@ def oauth_callback(request):
             'message': 'Token saved and user & session created successful'
         })
     except Exception as e:
+        import traceback
+        logger.info(f"DEBUG: OAuth callback error: {str(e)}")
+        logger.info(f"DEBUG: Traceback: {traceback.format_exc()}")
         return Response({'error': str(e)}, status=400)
 
 
