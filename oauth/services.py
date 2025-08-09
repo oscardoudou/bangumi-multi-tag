@@ -1,10 +1,13 @@
 # oauth/services.py
 import requests
+import logging
 from django.utils import timezone
 from datetime import timedelta
 from oauth.models import UserOauthToken
 from bangumi_scraper.settings import HEADERS
 from bgm.settings import BANGUMI_OAUTH_CONFIG
+
+logger = logging.getLogger(__name__)
 
 class OAuthTokenService:
     @staticmethod
@@ -21,6 +24,7 @@ class OAuthTokenService:
         headers = HEADERS
         
         resp = requests.post('https://bgm.tv/oauth/access_token', data=data, headers=headers)
+        logger.info(f"DEBUG: Token exchange response: {resp.text}")
         if resp.status_code != 200:
             raise Exception(f'Token exchange failed: {resp.text}')
         
@@ -28,7 +32,7 @@ class OAuthTokenService:
         
         # Save or update token
         token, created = UserOauthToken.objects.update_or_create(
-            bgm_user_id=token_data['bgm_user_id'],
+            bgm_user_id=token_data['user_id'],
             defaults={
                 'access_token': token_data['access_token'],
                 'refresh_token': token_data['refresh_token'],
