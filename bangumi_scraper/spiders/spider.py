@@ -1,5 +1,6 @@
 import json
 
+from oauth.services import OAuthTokenService
 import scrapy
 import os
 import re
@@ -55,14 +56,17 @@ class UserCollectionSpider(scrapy.Spider):
     def start_requests(self):
         HEADERS = {
             'accept': 'application/json',
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36",
+            "User-Agent": HEADERS['User-Agent']
         }
         # urls_user_ids = []
         url_template = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset=0'
         url_template_offset = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset={}'
 
-        for user_id in ['274590', '274591']:
+        for user_id in ['706266']:
         # for user_id in ['726152']:
+            token = OAuthTokenService.getValidToken(user_id)
+            print(token)
+            HEADERS['Authorization'] = f'Bearer {token.access_token}'
             url = url_template.format(user_id)
             # urls_user_ids.append((url, user_id))
         # for url, user_id in urls_user_ids:
