@@ -1,16 +1,17 @@
 import json
-
-from oauth.services import OAuthTokenService
 import scrapy
 import os
 import re
+import django
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
+django.setup()
 
+from oauth.services import OAuthTokenService
 from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord, \
     UserSubjectCollection, UserIdName
-from bangumi_scraper.settings import HEADERS
+from bangumi_scraper.settings import HEADERS as Settings_HEADERS
 from bangumi_scraper.spiders.dbclient import PostgresClient
 from bangumi_scraper.utils import extractDate
-
 
 def getCookie():
     cookie = os.getenv('COOKIE')
@@ -56,15 +57,16 @@ class UserCollectionSpider(scrapy.Spider):
     def start_requests(self):
         HEADERS = {
             'accept': 'application/json',
-            "User-Agent": HEADERS['User-Agent']
+            "User-Agent": Settings_HEADERS['User-Agent']
         }
         # urls_user_ids = []
         url_template = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset=0'
         url_template_offset = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset={}'
 
-        for user_id in ['706266']:
+        for user_id in ['274591']:
+        # for user_id in ['706266']:
         # for user_id in ['726152']:
-            token = OAuthTokenService.getValidToken(user_id)
+            token = OAuthTokenService.get_valid_token(user_id)
             print(token)
             HEADERS['Authorization'] = f'Bearer {token.access_token}'
             url = url_template.format(user_id)
@@ -76,6 +78,8 @@ class UserCollectionSpider(scrapy.Spider):
     def parse(self, response, **kwargs):
         # from scrapy.shell import inspect_response
         print('user_id: {}'.format(response.meta['user_id']))
+        print("headers: {}".format(response.request.headers))
+        headers = response.request.headers
         # inspect_response(response, self)
         user_id = response.meta['user_id']
         status = response.meta['status']
@@ -86,13 +90,13 @@ class UserCollectionSpider(scrapy.Spider):
             # this request mean to let scrapy follow redirection of the user_id url to get special user_name
             # we include a redirect flag field in meta, so when it enter parse, we could distinguish it from
             # normal requests
-            yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=HEADERS, callback=self.parse,
+            yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=headers, callback=self.parse,
                                  meta={'user_id': user_id, 'status': 3, 'is_redirect': True})
             return
         if is_redirect:
             user_name = response.url.rsplit('/', 1)[-1]
             yield UserIdName(user_id=user_id, user_name=user_name)
-            yield scrapy.Request(url=self.url_template.format(user_name), headers=HEADERS, callback=self.parse,
+            yield scrapy.Request(url=self.url_template.format(user_name), headers=headers, callback=self.parse,
                                  meta={'user_id': user_id, 'status': 3, 'user_name': user_name})
             return
         api_json = json.loads(response.text)
@@ -102,7 +106,7 @@ class UserCollectionSpider(scrapy.Spider):
             base_url = response.url.rsplit('offset=')[0]
             new_offset = min(offset + 30, total)
             new_offset_url = base_url + 'offset={}'.format(new_offset)
-            yield scrapy.Request(url=new_offset_url, headers=HEADERS, callback=self.parse,
+            yield scrapy.Request(url=new_offset_url, headers=headers, callback=self.parse,
                                  meta={'user_id': user_id, 'status': 3})
 
         for collection in api_json['data']:
