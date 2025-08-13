@@ -59,9 +59,6 @@ class UserCollectionSpider(scrapy.Spider):
             'accept': 'application/json',
             "User-Agent": Settings_HEADERS['User-Agent']
         }
-        # urls_user_ids = []
-        url_template = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset=0'
-        url_template_offset = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset={}'
 
         for user_id in ['274591']:
         # for user_id in ['706266']:
@@ -69,9 +66,7 @@ class UserCollectionSpider(scrapy.Spider):
             token = OAuthTokenService.get_valid_token(user_id)
             print(token)
             HEADERS['Authorization'] = f'Bearer {token.access_token}'
-            url = url_template.format(user_id)
-            # urls_user_ids.append((url, user_id))
-        # for url, user_id in urls_user_ids:
+            url = self.url_template.format(user_id)
             yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse,
                                  meta={'user_id': user_id, 'status': 3})
 
@@ -83,26 +78,26 @@ class UserCollectionSpider(scrapy.Spider):
         # inspect_response(response, self)
         user_id = response.meta['user_id']
         status = response.meta['status']
-        is_redirect = False
-        if 'is_redirect' in response.meta:
-            is_redirect = response.meta['is_redirect']
-        if response.status != 200:
-            # this request mean to let scrapy follow redirection of the user_id url to get special user_name
-            # we include a redirect flag field in meta, so when it enter parse, we could distinguish it from
-            # normal requests
-            yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id, 'status': 3, 'is_redirect': True})
-            return
-        if is_redirect:
+        
+        # Handle redirect for user ID resolution
+        if response.meta.get('is_redirect'):
             user_name = response.url.rsplit('/', 1)[-1]
             yield UserIdName(user_id=user_id, user_name=user_name)
             yield scrapy.Request(url=self.url_template.format(user_name), headers=headers, callback=self.parse,
                                  meta={'user_id': user_id, 'status': 3, 'user_name': user_name})
             return
+            
+        # Handle non-200 responses (e.g., user not found)
+        if response.status != 200:
+            # Try to resolve user ID to username
+            yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=headers, callback=self.parse,
+                                 meta={'user_id': user_id, 'status': 3, 'is_redirect': True})
+            return
         api_json = json.loads(response.text)
         offset = api_json['offset']
         total = api_json['total']
         if offset + 30 < total:
+            # Extract base URL without offset parameter
             base_url = response.url.rsplit('offset=')[0]
             new_offset = min(offset + 30, total)
             new_offset_url = base_url + 'offset={}'.format(new_offset)
@@ -128,17 +123,19 @@ class UserCollectionSpider(scrapy.Spider):
 
 class SubjectSpider(scrapy.Spider):
     name = 'subject'
+    # make sure using cookie from site bangumi.tv instead of bgm.tv
     cookie = getCookie()
     # cursor = PostgresClient().execute('select id from subjects where nsfw order by id')
     # # sql result to list, a little complicated
     # nsfw_ids = [i[0] for i in cursor.fetchall()]
-
+    nsfw_ids = [510507]
+    
     def start_requests(self):
         urls = []
         for i in self.nsfw_ids:
             urls.append('https://bangumi.tv/subject/{}'.format(i))
         for url in urls:
-            yield scrapy.Request(url=url, cookies=self.cookie, headers=HEADERS,
+            yield scrapy.Request(url=url, cookies=self.cookie, headers=Settings_HEADERS,
                                  callback=self.parse)
 
     def parse(self, response, **kwargs):
