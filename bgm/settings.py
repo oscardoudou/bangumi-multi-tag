@@ -153,7 +153,7 @@ LOGGING = {
         "file": {
             "level": "DEBUG",
             "class": "logging.FileHandler",
-            "filename": "/home/yz/django/bangumi-multi-tag/app.log",
+            "filename": "app.log",
             "formatter": "app",
             "encoding": "utf-8",
         },

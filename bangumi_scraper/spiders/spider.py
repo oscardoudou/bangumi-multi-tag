@@ -9,7 +9,7 @@ django.setup()
 from oauth.services import OAuthTokenService
 from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord, \
     UserSubjectCollection, UserIdName
-from bangumi_scraper.settings import HEADERS as Settings_HEADERS
+from bangumi_scraper.settings import HEADERS
 from bangumi_scraper.spiders.dbclient import PostgresClient
 from bangumi_scraper.utils import extractDate
 
@@ -55,16 +55,12 @@ class UserCollectionSpider(scrapy.Spider):
     url_template = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset=0'
 
     def start_requests(self):
-        HEADERS = {
-            'accept': 'application/json',
-            "User-Agent": Settings_HEADERS['User-Agent']
-        }
-
-        for user_id in ['274591']:
-        # for user_id in ['706266']:
+        # for user_id in ['274591']:
+        for user_id in ['706266']:
         # for user_id in ['726152']:
             token = OAuthTokenService.get_valid_token(user_id)
             print(token)
+            HEADERS['accept'] = 'application/json'
             HEADERS['Authorization'] = f'Bearer {token.access_token}'
             url = self.url_template.format(user_id)
             yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse,
@@ -128,14 +124,15 @@ class SubjectSpider(scrapy.Spider):
     # cursor = PostgresClient().execute('select id from subjects where nsfw order by id')
     # # sql result to list, a little complicated
     # nsfw_ids = [i[0] for i in cursor.fetchall()]
-    nsfw_ids = [510507]
+    nsfw_ids = [237107]
     
     def start_requests(self):
         urls = []
         for i in self.nsfw_ids:
             urls.append('https://bangumi.tv/subject/{}'.format(i))
         for url in urls:
-            yield scrapy.Request(url=url, cookies=self.cookie, headers=Settings_HEADERS,
+            print(HEADERS)
+            yield scrapy.Request(url=url, cookies=self.cookie, headers=HEADERS,
                                  callback=self.parse)
 
     def parse(self, response, **kwargs):
