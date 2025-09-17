@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'tags',
     'cron',
     'oauth',
+    'usercollections',
 ]
 
 MIDDLEWARE = [

@@ -67,6 +67,10 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
         for tag in existing_tags:
             tag_name_id_lut[tag['name']] = tag['id']
             tag_id_name_lut[tag['id']] = tag['name']
+
+        # existing tags are tags that are already in the database, so when its derived tag_named_id_lut 
+        # xor(^) with current being processed item tags, it will only return new tags
+        # probably should rename tag_name_id_lut and tag_id_name_lut with existing_tags_name_id_lut and existing_tags_id_name_lut
         insert_tags_names = tags.keys() ^ tag_name_id_lut.keys()
         upsert_markings_tag_names = tags.keys() & tag_name_id_lut.keys()
 
@@ -83,6 +87,8 @@ class BangumiUpdateScraperPipeline(BangumiScraperPipeline):
         ]
 
         # bulk update existing markings
+        # upsert_markings as in: some tag are already there marking the subject, we just update the count on the marking
+        # but some tag even though already there, don't even have the marking for this subject, thus marking need to be inserted
         upsert_markings_tag_ids = [tag_name_id_lut[name] for name in upsert_markings_tag_names]
         update_markings_tag_ids = []
         if not created:
