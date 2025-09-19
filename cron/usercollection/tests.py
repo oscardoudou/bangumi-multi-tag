@@ -201,13 +201,13 @@ class UserCollectionPipelineTest(TestCase):
         
         # Verify markings - should have 3 tags now
         markings = UserCollectionMarking.objects.filter(user_id=user_id, subject_id=subject_id)
-        self.assertEqual(markings.count(), 4)
+        self.assertEqual(markings.count(), 3)
         
         tag_names = [marking.tag.name for marking in markings]
         self.assertIn("黑丝", tag_names)
         self.assertIn("日常", tag_names)
         self.assertIn("校园", tag_names)
-        self.assertIn("搞笑", tag_names)  # Should be removed
+        self.assertNotIn("搞笑", tag_names)  # Should be removed
 
     def test_update_user_tags_all_tags_already_marked(self):
         """Test Case 3: All tags already marked - no new markings needed"""

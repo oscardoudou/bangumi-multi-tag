@@ -102,12 +102,18 @@ class UserCollectionPipeline(BangumiScraperPipeline):
         # but some tag even though already there, don't even have the marking for this subject, thus marking need to be inserted
         upsert_markings_tag_ids = [tag_name_id_lut[name] for name in upsert_markings_tag_names]
         update_markings_tag_ids = []
+        delete_markings_tag_ids = []
+        
         if not created:
-            update_markings = UserCollectionMarking.objects.filter(user_id=user_id, subject_id=subject_id, tag_id__in=upsert_markings_tag_ids)
-            for marking in update_markings:
+            existing_markings = UserCollectionMarking.objects.filter(user_id=user_id, subject_id=subject_id)
+            for marking in existing_markings:
                 # No need to update count since user only marks once, but we track which ones were found
-                update_markings_tag_ids.append(marking.tag_id)
-            # No bulk_update needed since we don't change anything
+                if marking.tag_id in upsert_markings_tag_ids:
+                    # No bulk_update needed since we don't change anything
+                    update_markings_tag_ids.append(marking.tag_id)
+                else:
+                    delete_markings_tag_ids.append(marking.tag_id)
+            
         
         # bulk create markings for both new tags and existing tags
         insert_markings_tag_ids = (set(update_markings_tag_ids) ^ set(upsert_markings_tag_ids))
@@ -116,6 +122,13 @@ class UserCollectionPipeline(BangumiScraperPipeline):
             for tag_id in insert_markings_tag_ids
         ]
         UserCollectionMarking.objects.bulk_create(marking_for_existing_tags + marking_for_new_tags)
+        
+        if delete_markings_tag_ids:
+            UserCollectionMarking.objects.filter(
+                user_id=user_id, 
+                subject_id=subject_id, 
+                tag_id__in=delete_markings_tag_ids
+            ).delete()
         
         logger.info('---------------update user collection marking end---------------')
     
