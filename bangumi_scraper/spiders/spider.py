@@ -52,9 +52,15 @@ subjectTypeLUT = {
 class UserCollectionSpider(scrapy.Spider):
     name = 'collection'
     handle_httpstatus_list = [404]
-    url_template = 'https://api.bgm.tv/v0/users/{}/collections?subject_type=2&type=3&limit=30&offset=0'
+    url_template = 'https://api.bgm.tv/v0/users/{user}/collections?subject_type={subject_type}&type={status}&limit=30&offset=0'
+
+    def __init__(self, subject_type=None, status=None):
+        self.subject_type = subject_type
+        self.status = status
+        self.task_url_template = self.url_template.format(user='{user}',subject_type=self.subject_type, status=self.status)
 
     def start_requests(self):
+        
         # for user_id in ['274591']:
         for user_id in ['706266']:
         # for user_id in ['726152']:
@@ -62,32 +68,33 @@ class UserCollectionSpider(scrapy.Spider):
             print(token)
             HEADERS['accept'] = 'application/json'
             HEADERS['Authorization'] = f'Bearer {token.access_token}'
-            url = self.url_template.format(user_id)
+            url = self.task_url_template.format(user=user_id)
             yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse,
-                                 meta={'user_id': user_id, 'status': 3})
+                                 meta={'user_id': user_id})
 
     def parse(self, response, **kwargs):
         # from scrapy.shell import inspect_response
         print('user_id: {}'.format(response.meta['user_id']))
         print("headers: {}".format(response.request.headers))
+        print("request url: {}".format(response.request.url))
+        print("response url: {}".format(response.url))
         headers = response.request.headers
         # inspect_response(response, self)
         user_id = response.meta['user_id']
-        status = response.meta['status']
         
         # Handle redirect for user ID resolution
         if response.meta.get('is_redirect'):
             user_name = response.url.rsplit('/', 1)[-1]
             yield UserIdName(user_id=user_id, user_name=user_name)
-            yield scrapy.Request(url=self.url_template.format(user_name), headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id, 'status': 3, 'user_name': user_name})
+            yield scrapy.Request(url=self.task_url_template.format(user_name), headers=headers, callback=self.parse,
+                                 meta={'user_id': user_id, 'user_name': user_name})
             return
             
         # Handle non-200 responses (e.g., user not found)
         if response.status != 200:
             # Try to resolve user ID to username
             yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id, 'status': 3, 'is_redirect': True})
+                                 meta={'user_id': user_id, 'is_redirect': True})
             return
         api_json = json.loads(response.text)
         offset = api_json['offset']
@@ -98,7 +105,7 @@ class UserCollectionSpider(scrapy.Spider):
             new_offset = min(offset + 30, total)
             new_offset_url = base_url + 'offset={}'.format(new_offset)
             yield scrapy.Request(url=new_offset_url, headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id, 'status': 3})
+                                 meta={'user_id': user_id})
 
         for collection in api_json['data']:
             collection_subject_id = collection['subject_id']
@@ -110,7 +117,7 @@ class UserCollectionSpider(scrapy.Spider):
             # of given subject_id and user_id
             yield UserSubjectCollection(subject_id=collection_subject_id,
                                         user_id=user_id,
-                                        status=status,
+                                        status=self.status,
                                         updated_at=collection_updated_at,
                                         comment=collection_comment,
                                         tags=collection_tags)

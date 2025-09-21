@@ -64,6 +64,7 @@ COOKIES_DEBUG = True
 # See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
 ITEM_PIPELINES = {
    'bangumi_scraper.pipelines.BangumiScraperPipeline': 300,
+   'cron.usercollection.pipelines.UserCollectionPipeline': 400,
    # 'bangumi_scraper.pipelines.ScreenshotPipeline': 800,
 }
 
