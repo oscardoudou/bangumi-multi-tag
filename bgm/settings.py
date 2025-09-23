@@ -212,6 +212,7 @@ CELERY_TASK_ALWAYS_EAGER = TESTING
 CELERY_QUEUES = {
     Queue('default', routing_key='default'),
     Queue('update', routing_key='update'),
+    Queue('usercollection', routing_key='usercollection'),
 }
 
 # uncomment below when test against local actual db(not test db!) part2

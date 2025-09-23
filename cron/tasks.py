@@ -5,11 +5,34 @@ from twisted.internet import reactor
 
 from cron.monitor.spider import Spider as MonitorSpider
 from cron.update.spider import Spider as UpdateSpider
+from cron.usercollection.spider import UserCollectionSpider
 from cron.services import CronService
 from scrapy.signalmanager import dispatcher
 from subjects.models import Subject
 
 logger = logging.getLogger(__name__)
+
+@shared_task(routing_key='usercollection', time_limit=5)
+def collection_task(user_id, subject_type, status):
+    """ 
+    Celery task to scrape user collection data for a specific user, subject type, and status.
+    
+    Args:
+        user_id (str): User ID to scrape collections for
+        subject_type (int): Subject type (1=Book, 2=Anime, 3=Music, 4=Game, 6=Real)
+        status (int): Collection status (1=想看, 2=看过, 3=在看, 4=搁置, 5=抛弃)
+    
+    Returns:
+        dict: Summary of the task execution
+    """
+    logger.info(f'Starting collection task for user {user_id}, subject_type {subject_type}, status {status}')
+
+    from cron.usercollection.spider import runner
+    d = runner.crawl(UserCollectionSpider, user_id=user_id, subject_type=subject_type, status=status)
+    d.addBoth(lambda _: reactor.stop())
+    reactor.run()
+    return user_id
+
 
 @shared_task(routing_key='update', time_limit=5)
 def update_task(subject_id, nsfw):

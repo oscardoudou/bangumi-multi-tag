@@ -7,19 +7,13 @@ from subjects.models import Subject
 from tags.models import Tag, Category
 from usercollections.models import UserCollectionSubject, UserCollectionMarking
 from cron.usercollection.pipelines import UserCollectionPipeline
-from bangumi_scraper.items import UserSubjectCollection
+from cron.usercollection.items import UserSubjectCollection
 
 # Add project root to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
 django.setup()
-
-from subjects.models import Subject
-from usercollections.models import UserCollectionSubject, UserCollectionMarking
-from tags.models import Tag, Category
-from cron.usercollection.pipelines import UserCollectionPipeline
-from bangumi_scraper.items import UserSubjectCollection
 
 
 class UserCollectionPipelineTest(TestCase):

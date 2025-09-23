@@ -1,4 +1,3 @@
-import json
 import scrapy
 import os
 import re
@@ -6,9 +5,7 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
 django.setup()
 
-from oauth.services import OAuthTokenService
-from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord, \
-    UserSubjectCollection, UserIdName
+from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord
 from bangumi_scraper.settings import HEADERS
 from bangumi_scraper.spiders.dbclient import PostgresClient
 from bangumi_scraper.utils import extractDate
@@ -55,80 +52,6 @@ statusLUT = {
 #   -H 'upgrade-insecure-requests: 1' \
 #   -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.0.0 Safari/537.36' \
 #   --compressed
-
-# users/ychz/collections?subject_type=4&type=3&limit=30&offset=0'
-class UserCollectionSpider(scrapy.Spider):
-    name = 'collection'
-    handle_httpstatus_list = [404]
-    url_template = 'https://api.bgm.tv/v0/users/{user}/collections?subject_type={subject_type}&type={status}&limit=30&offset=0'
-
-    def __init__(self, user_id=None, subject_type=None, status=None):
-        self.user_ids = [user_id]
-        self.subject_type = subject_type
-        self.status = status
-        self.task_url_template = self.url_template.format(user='{user}',subject_type=self.subject_type, status=self.status)
-
-    def start_requests(self):
-        for user_id in self.user_ids:
-            token = OAuthTokenService.get_valid_token(user_id)
-            print(token)
-            HEADERS['accept'] = 'application/json'
-            HEADERS['Authorization'] = f'Bearer {token.access_token}'
-            url = self.task_url_template.format(user=user_id)
-            yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse,
-                                 meta={'user_id': user_id})
-
-    def parse(self, response, **kwargs):
-        # from scrapy.shell import inspect_response
-        print('user_id: {}'.format(response.meta['user_id']))
-        print("headers: {}".format(response.request.headers))
-        print("request url: {}".format(response.request.url))
-        print("response url: {}".format(response.url))
-        headers = response.request.headers
-        # inspect_response(response, self)
-        user_id = response.meta['user_id']
-        
-        # Handle redirect for user ID resolution
-        if response.meta.get('is_redirect'):
-            user_name = response.url.rsplit('/', 1)[-1]
-            yield UserIdName(user_id=user_id, user_name=user_name)
-            yield scrapy.Request(url=self.task_url_template.format(user_name), headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id, 'user_name': user_name})
-            return
-            
-        # Handle non-200 responses (e.g., user not found)
-        if response.status != 200:
-            # Try to resolve user ID to username
-            yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id, 'is_redirect': True})
-            return
-        api_json = json.loads(response.text)
-        offset = api_json['offset']
-        total = api_json['total']
-        if offset + 30 < total:
-            # Extract base URL without offset parameter
-            base_url = response.url.rsplit('offset=')[0]
-            new_offset = min(offset + 30, total)
-            new_offset_url = base_url + 'offset={}'.format(new_offset)
-            yield scrapy.Request(url=new_offset_url, headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id})
-
-        for collection in api_json['data']:
-            collection_subject_id = collection['subject_id']
-            collection_updated_at = collection['updated_at']
-            collection_comment = collection['comment']
-            collection_tags = ' '.join(collection['tags'])
-            # this data type we write only once, timeline data would have
-            # every entry while collection would only have the latest record
-            # of given subject_id and user_id
-            yield UserSubjectCollection(subject_id=collection_subject_id,
-                                        user_id=user_id,
-                                        status=self.status,
-                                        updated_at=collection_updated_at,
-                                        comment=collection_comment,
-                                        tags=collection_tags)
-
-
 
 class SubjectSpider(scrapy.Spider):
     name = 'subject'
