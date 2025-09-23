@@ -31,6 +31,14 @@ subjectTypeLUT = {
     'Real': 6,
 }
 
+statusLUT = {
+    '想看': 1,
+    '看过': 2,
+    '在看': 3,
+    '搁置': 4,
+    '抛弃': 5,
+}
+
 # curl 'https://bgm.tv/user/trim21' \
 #   -H 'authority: bgm.tv' \
 #   -H 'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9' \
@@ -54,16 +62,14 @@ class UserCollectionSpider(scrapy.Spider):
     handle_httpstatus_list = [404]
     url_template = 'https://api.bgm.tv/v0/users/{user}/collections?subject_type={subject_type}&type={status}&limit=30&offset=0'
 
-    def __init__(self, subject_type=None, status=None):
+    def __init__(self, user_id=None, subject_type=None, status=None):
+        self.user_ids = [user_id]
         self.subject_type = subject_type
         self.status = status
         self.task_url_template = self.url_template.format(user='{user}',subject_type=self.subject_type, status=self.status)
 
     def start_requests(self):
-        
-        # for user_id in ['274591']:
-        for user_id in ['706266']:
-        # for user_id in ['726152']:
+        for user_id in self.user_ids:
             token = OAuthTokenService.get_valid_token(user_id)
             print(token)
             HEADERS['accept'] = 'application/json'
