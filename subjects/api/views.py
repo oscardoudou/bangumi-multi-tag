@@ -84,7 +84,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
 
         t_query_end = time.time()
 
-        subjects = SubjectSerializer(page, many=True).data
+        subjects = SubjectSerializer(page, many=True, user_collection_mode=user_collection).data
         t_ser_end = time.time()
 
         sorted_tag_cloud = self._get_tag_cloud(subjects, tags)
@@ -126,13 +126,14 @@ class SubjectViewSet(viewsets.GenericViewSet):
             .filter(tag_count=len(tags))
             .values_list('subject_id', flat=True)
         )
-        
+        # Convert to set for faster lookup and ensure uniqueness
+        subject_ids_set = set(subject_ids_with_all_tags)
         # Filter subjects by category and the collected subject IDs
         return self.queryset.filter(
             cat=cat,
-            id__in=subject_ids_with_all_tags,
+            id__in=subject_ids_set,
             usercollectionsubject__user_id=user_id
-        ).distinct()
+        )
 
 
     def _get_ordered_queryset(self, queryset, request, order_key, default_key, order_options):
