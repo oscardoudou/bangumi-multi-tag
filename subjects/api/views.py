@@ -39,8 +39,16 @@ class SubjectViewSet(viewsets.GenericViewSet):
 
                 # For user collection mode, user_id is required
         if user_collection:
-            user_id = request.query_params.get('user_id')
-            if not user_id or not user_id.isdigit():
+            if not request.user.is_authenticated:
+                return Response({
+                    'message': 'Authentication required for user collection search',
+                    'success': False,
+                }, status=status.HTTP_401_UNAUTHORIZED)
+
+            user_id = int(request.user.username)  # username contains bgm_user_id
+            logger.info(f"DEBUG: user_id from request: {user_id}")
+
+            if not user_id:
                 return Response({
                     'message': 'user_id is required for user collection search',
                     'success': False,
