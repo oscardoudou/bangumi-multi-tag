@@ -8,7 +8,7 @@ class UserCollectionSubject(models.Model):
     subject = models.ForeignKey(Subject, on_delete=models.SET_NULL, null=True)
     status = models.IntegerField()  # Collection status (watching, completed, etc.)
     comment = models.TextField(null=True, blank=True)
-    collect_date = models.DateTimeField(auto_now_add=True)  # When first collected
+    collect_date = models.DateTimeField(null=True, blank=True)  # When first collected use updated_at from api response to set 
     user_rating = models.IntegerField(null=True, blank=True)  # User's personal rating
     updated_at = models.DateTimeField(auto_now=True)  
     

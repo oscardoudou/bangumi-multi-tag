@@ -3,6 +3,9 @@ import sys
 import django
 from django.test import TestCase
 from unittest.mock import patch, MagicMock
+
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from subjects.models import Subject
 from tags.models import Tag, Category
 from usercollections.models import UserCollectionSubject, UserCollectionMarking
@@ -101,7 +104,7 @@ class UserCollectionPipelineTest(TestCase):
             status=status,
             updated_at="2023-04-09T05:25:39+08:00",
             rating=5,
-            comment="",
+            comment="comment1",
             tags=tags
         )
 
@@ -115,7 +118,9 @@ class UserCollectionPipelineTest(TestCase):
         # Verify UserCollectionSubject was created
         user_collection = UserCollectionSubject.objects.get(user_id=1, subject_id=2)
         self.assertEqual(user_collection.status, 3)
-        self.assertEqual(user_collection.comment, "")
+        self.assertEqual(user_collection.comment, "comment1")
+        self.assertEqual(user_collection.user_rating, 5)
+        self.assertEqual(user_collection.collect_date, parse_datetime("2023-04-09T05:25:39+08:00").astimezone(timezone.utc))
         self.assertEqual(result, item)
 
     def test_update_user_tags_first_time_collection(self):

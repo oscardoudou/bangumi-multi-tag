@@ -5,6 +5,8 @@ import datetime
 
 import django
 from django.db.models import F
+from django.utils.dateparse import parse_datetime
+from django.utils import timezone
 
 from bangumi_scraper.settings import FIELDS_TO_EXPORT
 from bangumi_scraper.pipelines import BangumiScraperPipeline
@@ -48,6 +50,7 @@ class UserCollectionPipeline(BangumiScraperPipeline):
             return item
         
         # Create/update UserCollectionSubject
+        collect_date_utc = parse_datetime(item['updated_at']).astimezone(timezone.utc)   # convert to timezone-aware datetime in +08:00 then to UTC
         user_collection, created = UserCollectionSubject.objects.update_or_create(
         user_id=item['user_id'],
         subject_id=item['subject_id'],
@@ -55,7 +58,8 @@ class UserCollectionPipeline(BangumiScraperPipeline):
             'status': item['status'],
             'comment': item['comment'],
             'user_rating': item['rating'],
-            # collect_date and updated_at will be handled automatically by Django
+            'collect_date': collect_date_utc,
+            # updated_at will be handled automatically by Django
         }
         )
         
