@@ -54,6 +54,7 @@ class UserCollectionPipeline(BangumiScraperPipeline):
         defaults={
             'status': item['status'],
             'comment': item['comment'],
+            'user_rating': item['rating'],
             # collect_date and updated_at will be handled automatically by Django
         }
         )

@@ -1,7 +1,7 @@
 import json
 import scrapy
 from oauth.services import OAuthTokenService
-from bangumi_scraper.items import UserSubjectCollection, UserIdName
+from cron.usercollection.items import UserSubjectCollection, UserIdName
 from bangumi_scraper.settings import HEADERS
 from scrapy.crawler import CrawlerRunner
 
@@ -66,6 +66,7 @@ class UserCollectionSpider(scrapy.Spider):
             collection_subject_id = collection['subject_id']
             collection_updated_at = collection['updated_at']
             collection_comment = collection['comment']
+            collection_rating = collection['rate']
             collection_tags = ' '.join(collection['tags'])
             # this data type we write only once, timeline data would have
             # every entry while collection would only have the latest record
@@ -74,6 +75,7 @@ class UserCollectionSpider(scrapy.Spider):
                                         user_id=user_id,
                                         status=self.status,
                                         updated_at=collection_updated_at,
+                                        rating=collection_rating,
                                         comment=collection_comment,
                                         tags=collection_tags)
 

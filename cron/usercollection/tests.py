@@ -100,6 +100,7 @@ class UserCollectionPipelineTest(TestCase):
             user_id=user_id,
             status=status,
             updated_at="2023-04-09T05:25:39+08:00",
+            rating=5,
             comment="",
             tags=tags
         )

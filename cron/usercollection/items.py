@@ -5,6 +5,7 @@ class UserSubjectCollection(scrapy.Item):
     user_id = scrapy.Field()
     status = scrapy.Field()
     updated_at = scrapy.Field()
+    rating = scrapy.Field()
     comment = scrapy.Field()
     tags = scrapy.Field()
 

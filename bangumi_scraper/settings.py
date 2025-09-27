@@ -102,6 +102,6 @@ FIELDS_TO_EXPORT = {
     'Index': ['index_id', 'title', 'author_name', 'fav_cnt', 'created_at', 'description'],
     'IndexSubject': ['index_id', 'subject_id', 'subject_name', 'comment'],
     'SubjectTagRecord': ['subject_id', 'subject_type_id', 'name', 'name_cn', 'date', 'tag', 'rating', 'votes', 'ranking', 'img_url', 'nsfw'],
-    'UserSubjectCollection': ['subject_id', 'user_id', 'status', 'updated_at', 'comment', 'tags'],
+    'UserSubjectCollection': ['subject_id', 'user_id', 'status', 'updated_at', 'rating', 'comment', 'tags'],
     'UserIdName': ['user_id', 'user_name']
 }
