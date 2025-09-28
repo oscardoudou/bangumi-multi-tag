@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from subjects.models import Subject, Marking
-from usercollections.models import UserCollectionMarking
+from usercollections.models import UserCollectionMarking, UserCollectionSubject
 
 
 class MarkingSerializer(serializers.ModelSerializer):
@@ -28,6 +28,19 @@ class UserCollectionMarkingSerializer(serializers.ModelSerializer):
         # User collection markings always have count=1
         return 1
         
+
+class UserCollectionSubjectSerializer(serializers.ModelSerializer):
+    collect_date = serializers.DateTimeField(format='%Y-%m-%d')
+
+    class Meta:
+        model = UserCollectionSubject
+        fields = (
+            'status',
+            'user_rating',
+            'comment',
+            'collect_date',
+        )
+
 class SubjectSerializer(serializers.ModelSerializer):
     # source='marking_set' is important, otherwise it get tag.count
     tags = MarkingSerializer(source='marking_set', many=True)
@@ -56,5 +69,9 @@ class SubjectSerializer(serializers.ModelSerializer):
             # In user collection mode, we use a different source for tags
             self.fields['private_tags'] = UserCollectionMarkingSerializer(
                 source='user_tags', many=True
+            )
+            # there should be only one user collection , use many=true for now, but these doesn't seem to be the best way to serialize collection data
+            self.fields['user_collection'] = UserCollectionSubjectSerializer(
+                source='user_collection_data', many=True
             )
             # self.Meta.fields = self.Meta.fields + ('private_tags',)

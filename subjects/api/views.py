@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from subjects.api.serializers import SubjectSerializer
 from subjects.models import Subject, Marking
 from tags.models import Category
-from usercollections.models import UserCollectionMarking
+from usercollections.models import UserCollectionMarking, UserCollectionSubject
 from utils.decorators import required_params
 from utils.paginations import CustomPagination
 import logging
@@ -79,6 +79,11 @@ class SubjectViewSet(viewsets.GenericViewSet):
                     'usercollectionmarking_set',
                     queryset=UserCollectionMarking.objects.filter(user_id=user_id).select_related('tag'),
                     to_attr='user_tags'
+                ),
+                Prefetch(
+                    'usercollectionsubject_set',
+                    queryset=UserCollectionSubject.objects.filter(user_id=user_id),
+                    to_attr='user_collection_data'
                 )
             ))
         else:
