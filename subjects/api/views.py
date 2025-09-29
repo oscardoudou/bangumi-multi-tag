@@ -100,7 +100,7 @@ class SubjectViewSet(viewsets.GenericViewSet):
         subjects = SubjectSerializer(page, many=True, user_collection_mode=user_collection).data
         t_ser_end = time.time()
 
-        sorted_tag_cloud = self._get_tag_cloud(subjects, tags)
+        sorted_tag_cloud = self._get_tag_cloud(subjects, tags, user_collection)
         response = self.get_paginated_response({
             'subjects': subjects,
             'tag_cloud': sorted_tag_cloud,
@@ -163,10 +163,11 @@ class SubjectViewSet(viewsets.GenericViewSet):
                 ordered_queryset = queryset.order_by(F(order).asc(nulls_last=True))
         return ordered_queryset
 
-    def _get_tag_cloud(self, subjects, tags):
+    def _get_tag_cloud(self, subjects, tags, user_collection_mode):
         tag_cloud = {}
+        tag_field = 'private_tags' if user_collection_mode else 'tags'
         for subject in subjects:
-            for tag in subject['tags']:
+            for tag in subject[tag_field]:
                 # tag_cloud[tag['tag_name']] += 1
                 if tag['tag_name'] in tag_cloud:
                     tag_cloud[tag['tag_name']] += 1
