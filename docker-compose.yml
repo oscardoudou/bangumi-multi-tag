@@ -36,6 +36,25 @@ services:
       corenets:
         aliases:
           - bgm-backend
+  bgm-celery-worker:
+    image: ${BACKEND_IMAGE:-backend:latest}
+    volumes:
+      - .:/usr/local/bangumi-multi-tag
+    environment:
+      - POSTGRES_HOST=${DB_HOST}
+      - DOMAIN_ADDRESS=${DOMAIN_ADDRESS}
+      - COOKIE=${COOKIE}
+    # --beat flag runs both worker AND scheduler in one process
+    # This is essential for token auto-refresh feature to work automatically
+    # Without --beat, scheduled tasks in CELERY_BEAT_SCHEDULE won't execute
+    # production also use this flag in service unit file
+    command: ["sh", "-c", "export LC_ALL=C.UTF-8 && export LANG=C.UTF-8 && celery -A bgm worker -l INFO --beat"]
+    depends_on:
+      - redis
+    networks:
+      corenets:
+        aliases:
+          - bgm-celery-worker
   redis:
     image: redis:4
     ports:

@@ -13,6 +13,7 @@ import os
 import sys
 from pathlib import Path
 from kombu import Queue
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -213,14 +214,19 @@ CELERY_QUEUES = {
     Queue('default', routing_key='default'),
     Queue('update', routing_key='update'),
     Queue('usercollection', routing_key='usercollection'),
+    Queue('token-refresh', routing_key='token-refresh'),
 }
 
 # uncomment below when test against local actual db(not test db!) part2
 # in order to run monitor_task in django shell
 CELERY_BEAT_SCHEDULE = {
-    'context': {
-        'task': 'cron.tasks.monitor_task',
-        'schedule': 60.0,
+    # 'context': {
+    #     'task': 'cron.tasks.monitor_task',
+    #     'schedule': 60.0,
+    # },
+    'token-refresh-checker': {
+        'task': 'cron.tasks.check_and_schedule_token_refreshes',
+        'schedule': crontab(hour=2, minute=47),  # 2 AM UTC = 9 PM EST (container time)
     }
 }
 
@@ -233,6 +239,10 @@ BANGUMI_OAUTH_CONFIG = {
 }
 
 NSFW_TOKEN = os.getenv('NSFW_TOKEN')
+
+# Token refresh configuration
+TOKEN_REFRESH_ADVANCE_HOURS = int(os.getenv('TOKEN_REFRESH_ADVANCE_HOURS', '24'))  # Refresh 24 hours before expiry
+TOKEN_REFRESH_DELAY_SECONDS = int(os.getenv('TOKEN_REFRESH_DELAY_SECONDS', '10'))  # 10 seconds between refreshes
 
 try:
     from .local_settings import *

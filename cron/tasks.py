@@ -2,6 +2,8 @@ import logging
 from celery import shared_task
 from scrapy import signals
 from twisted.internet import reactor
+from django.utils import timezone
+from datetime import timedelta
 
 from cron.monitor.spider import Spider as MonitorSpider
 from cron.update.spider import Spider as UpdateSpider
@@ -9,6 +11,9 @@ from cron.usercollection.spider import UserCollectionSpider
 from cron.services import CronService
 from scrapy.signalmanager import dispatcher
 from subjects.models import Subject
+from oauth.models import UserOauthToken
+from oauth.services import OAuthTokenService
+from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
@@ -85,3 +90,87 @@ def monitor_task(page_id=None):
         logger.debug('update_task.delay({})'.format(sub))
         update_task.delay(sub, True)
     return nsfw_sub_ids
+
+
+@shared_task(routing_key='token-refresh', bind=True, max_retries=3)
+def refresh_oauth_token_task(self, token_id):
+    """
+    Refresh a single OAuth token.
+    
+    Args:
+        token_id (int): ID of the UserOauthToken to refresh
+    
+    Returns:
+        dict: Result of the refresh operation
+    """
+    try:
+        token = UserOauthToken.objects.get(id=token_id)
+        logger.info(f'Refreshing token for user {token.bgm_user_id}')
+        
+        refreshed_token = OAuthTokenService.refresh_token(token)
+        
+        logger.info(f'Successfully refreshed token for user {token.bgm_user_id}, new expiry: {refreshed_token.expires_at}')
+        return {
+            'success': True,
+            'bgm_user_id': token.bgm_user_id,
+            'new_expires_at': refreshed_token.expires_at.isoformat()
+        }
+        
+    except UserOauthToken.DoesNotExist:
+        logger.error(f'Token with id {token_id} not found')
+        return {'success': False, 'error': 'Token not found'}
+        
+    except Exception as exc:
+        logger.error(f'Failed to refresh token {token_id}: {str(exc)}')
+        # Retry with exponential backoff: 1 hour, 2 hours, 4 hours
+        countdown = 3600 * (2 ** self.request.retries)
+        raise self.retry(exc=exc, countdown=countdown)
+
+
+@shared_task(routing_key='default')
+def check_and_schedule_token_refreshes():
+    """
+    Daily task to find tokens expiring soon and schedule refresh tasks.
+    
+    This task runs daily via Celery Beat and finds tokens that will expire
+    within the configured advance period, then schedules individual refresh
+    tasks with staggered delays.
+    
+    Returns:
+        dict: Summary of scheduled refreshes
+    """
+    advance_hours = settings.TOKEN_REFRESH_ADVANCE_HOURS
+    delay_seconds = settings.TOKEN_REFRESH_DELAY_SECONDS
+    
+    # Find tokens expiring within the advance period
+    cutoff_time = timezone.now() + timedelta(hours=advance_hours)
+    expiring_tokens = UserOauthToken.objects.filter(
+        expires_at__lte=cutoff_time,
+        expires_at__gt=timezone.now()  # Not already expired
+    ).order_by('expires_at')
+    
+    logger.info(f'Found {expiring_tokens.count()} tokens expiring within {advance_hours} hours')
+    
+    scheduled_count = 0
+    for i, token in enumerate(expiring_tokens):
+        try:
+            # Schedule refresh task with staggered delay
+            refresh_oauth_token_task.apply_async(
+                args=[token.id],
+                countdown=i * delay_seconds
+            )
+            scheduled_count += 1
+            logger.info(f'Scheduled refresh for user {token.bgm_user_id} in {i * delay_seconds} seconds')
+            
+        except Exception as exc:
+            logger.error(f'Failed to schedule refresh for user {token.bgm_user_id}: {str(exc)}')
+    
+    result = {
+        'total_tokens_checked': expiring_tokens.count(),
+        'refresh_tasks_scheduled': scheduled_count,
+        'advance_hours': advance_hours,
+        'delay_seconds': delay_seconds
+    }
+    
+    logger.info(f'Token refresh scheduling complete: {result}')
+    return result
