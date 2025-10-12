@@ -757,3 +757,7 @@ The application uses Docker Compose to manage three main services:
 - Nginx: Static file serving and routing
 
 See `docker/backend/README.md` for detailed architecture information.
+
+## COOKIE
+instead of just getting cookie using document.cookie, copy the actual cookie used when request made to an nsfw subject on bangumi.tv site.
+

@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'tags',
     'cron',
     'oauth',
+    'usercollections',
 ]
 
 MIDDLEWARE = [
@@ -154,7 +155,7 @@ LOGGING = {
         "file": {
             "level": "DEBUG",
             "class": "logging.FileHandler",
-            "filename": "/home/yz/django/bangumi-multi-tag/app.log",
+            "filename": "app.log",
             "formatter": "app",
             "encoding": "utf-8",
         },
@@ -212,6 +213,7 @@ CELERY_TASK_ALWAYS_EAGER = TESTING
 CELERY_QUEUES = {
     Queue('default', routing_key='default'),
     Queue('update', routing_key='update'),
+    Queue('usercollection', routing_key='usercollection'),
     Queue('token-refresh', routing_key='token-refresh'),
 }
 

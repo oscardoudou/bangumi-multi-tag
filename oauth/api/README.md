@@ -45,15 +45,15 @@ it get the code for request either `request.GET` or `request.query_params[’cod
 
 then it use the code to call [bgm.tv/oauth/access_token](http://bgm.tv/oauth/access_token) and get a access_token along with bgm_user_id back
 
-django use the response data(bgm_user_id, token etc) to create a UserAuthToken model. 
+django use the response data(bgm_user_id, token etc) to create a UserAuthToken(oauth_user_oauth_token) model. 
 
-then we create a django auth_user with bgm_user_id if we haven’t yet. 
+then we create a django authUser(auth_user) with bgm_user_id if we haven’t yet. 
 
-then we link the authToken model with authUser model we just created, with authUser user_id
+then we link the UserAuthToken model with authUser model just created with authUser user_id
 
 at this point, we log this user in, meaning we create a django session for him and django session middleware will intercept the request and add setCookie attribute with sessionId in response, 
 
-we return bgm_user in api response. now call back finish
+we return bgm_user in api response. now callback finish
 
 when user get the response, they see the setCookie will start include the sessionId in anySubsequent request
 

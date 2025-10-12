@@ -8,4 +8,5 @@ gunicorn==20.1.0
 redis==3.5.3
 celery==5.0.5
 flower==1.0.0
+#rm -rf venv/lib/python3.6/site-packages/OpenSSL if encounter error X509_V_FLAG_CB_ISSUER_CHECK
 pyopenssl==17.5.0

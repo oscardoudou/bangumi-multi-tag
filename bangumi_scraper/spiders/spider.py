@@ -1,12 +1,14 @@
 import scrapy
 import os
 import re
+import django
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
+django.setup()
 
 from bangumi_scraper.items import Index, IndexSubject, SubjectTagRecord
 from bangumi_scraper.settings import HEADERS
 from bangumi_scraper.spiders.dbclient import PostgresClient
 from bangumi_scraper.utils import extractDate
-
 
 def getCookie():
     cookie = os.getenv('COOKIE')
@@ -26,19 +28,46 @@ subjectTypeLUT = {
     'Real': 6,
 }
 
+statusLUT = {
+    '想看': 1,
+    '看过': 2,
+    '在看': 3,
+    '搁置': 4,
+    '抛弃': 5,
+}
+
+# curl 'https://bgm.tv/user/trim21' \
+#   -H 'authority: bgm.tv' \
+#   -H 'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9' \
+#   -H 'accept-language: en-US,en;q=0.9,zh-CN;q=0.8,zh;q=0.7' \
+#   -H 'cookie: chii_sec_id=FE5TOaqB5HdlMm3Pu07d8Ltaq7BaCatvlbFD; chii_cookietime=2592000; chii_theme_choose=1; __utmz=1.1663621421.718.7.utmcsr=google|utmccn=(organic)|utmcmd=organic|utmctr=(not%20provided); chii_theme=dark; __utmc=1; chii_searchDateLine=0; PHPSESSID=pdk0plabisg1ufti39nqeq8r32; __utma=1.303034480.1654382880.1664167753.1664200723.776; chii_auth=9sGvBThfpdtShpFpYUQLd6DkIkAU9fGU478HYEziH3Zv51dE1KbEalpvZso%2BG7GnfrUsh8NL8C2k7VbrD2PeGRrxiVOofsYQKptn; chii_sid=0qqd2Y; __utmt=1; __utmb=1.232.10.1664200723' \
+#   -H 'referer: https://bgm.tv/user/sai' \
+#   -H 'sec-ch-ua: "Google Chrome";v="105", "Not)A;Brand";v="8", "Chromium";v="105"' \
+#   -H 'sec-ch-ua-mobile: ?0' \
+#   -H 'sec-ch-ua-platform: "macOS"' \
+#   -H 'sec-fetch-dest: document' \
+#   -H 'sec-fetch-mode: navigate' \
+#   -H 'sec-fetch-site: same-origin' \
+#   -H 'sec-fetch-user: ?1' \
+#   -H 'upgrade-insecure-requests: 1' \
+#   -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.0.0 Safari/537.36' \
+#   --compressed
 
 class SubjectSpider(scrapy.Spider):
     name = 'subject'
+    # make sure using cookie from site bangumi.tv instead of bgm.tv
     cookie = getCookie()
     # cursor = PostgresClient().execute('select id from subjects where nsfw order by id')
     # # sql result to list, a little complicated
     # nsfw_ids = [i[0] for i in cursor.fetchall()]
-
+    nsfw_ids = [237107]
+    
     def start_requests(self):
         urls = []
         for i in self.nsfw_ids:
             urls.append('https://bangumi.tv/subject/{}'.format(i))
         for url in urls:
+            print(HEADERS)
             yield scrapy.Request(url=url, cookies=self.cookie, headers=HEADERS,
                                  callback=self.parse)
 
@@ -159,13 +188,15 @@ class IndexSpider(scrapy.Spider):
 
     def start_requests(self):
         urls = []
-        for i in range(1, 37780):
+        for i in range(24629, 24630):
             urls.append('https://bangumi.tv/index/{}'.format(i))
         for url in urls:
             yield scrapy.Request(url=url, cookies=self.cookie,
                                  headers=HEADERS, callback=self.parse)
 
     def parse(self, response):
+        from scrapy.shell import inspect_response
+        inspect_response(response, self)
         index_id = response.url.rsplit('/', 1)[-1]
         title = response.css('#header h1::text').get()
         author_name = response.xpath('//*[@id="columnSubjectBrowserA"]/div[1]/a').css('a::text').get()
