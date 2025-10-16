@@ -39,5 +39,4 @@ jobs:
           
           # .env is in the root directory, so we need to cd to the root directory
           cd /home/yz/
-          docker compose up -d bgm-backend
-
+          docker compose up -d bgm-backend bgm-celery-worker
