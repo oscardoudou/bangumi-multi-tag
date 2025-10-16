@@ -231,12 +231,18 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 OAUTH_CALLBACK_PATH = 'api/oauth/callback/'
+BANGUMI_CALLBACK_PATH = 'oauth/callback/'
 
 BANGUMI_OAUTH_CONFIG = {
     'client_id': 'bgm15205ecc1c26e8e09',
     'client_secret': 'f3bcac286f0d843d6f7451f935af313d',
-    'redirect_uri': 'https://{}/{}'.format(os.getenv('DOMAIN_ADDRESS'), OAUTH_CALLBACK_PATH),
+    'redirect_uri': 'https://{}/{}'.format(os.getenv('DOMAIN_ADDRESS'), BANGUMI_CALLBACK_PATH),
 }
+
+SESSION_COOKIE_AGE = 7776000  # 90 days (3 months)
+# session will be refreshed on every request, so as long as user search once during 90 days, session will be refreshed
+SESSION_SAVE_EVERY_REQUEST = True  # Refresh session on every request
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 NSFW_TOKEN = os.getenv('NSFW_TOKEN')
 

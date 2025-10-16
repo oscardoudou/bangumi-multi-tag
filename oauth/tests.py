@@ -20,7 +20,7 @@ class OAuthServiceTestCase(TestCase):
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            'bgm_user_id': self.bgm_user_id,
+            'user_id': self.bgm_user_id,
             'access_token': self.access_token,
             'refresh_token': self.refresh_token,
             'expires_in': 3600  # 1 hour
