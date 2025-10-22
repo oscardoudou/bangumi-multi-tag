@@ -32,10 +32,15 @@ def oauth_callback(request):
         # Step 4: Login user (creates session)
         login(request, user)
         
+        # Step 5: Auto-trigger collection sync
+        from cron.tasks import sync_user_collections_task
+        sync_user_collections_task.delay(token.bgm_user_id)
+        logger.info(f"Auto-triggered collection sync for user {token.bgm_user_id}")
+        
         return Response({
             'success': True, 
             'bgm_user_id': token.bgm_user_id,
-            'message': 'Token saved and user & session created successful'
+            'message': 'Authentication successful. Your collection sync has been started automatically.'
         })
     except Exception as e:
         import traceback

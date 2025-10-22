@@ -37,17 +37,33 @@ class UserCollectionPipeline(BangumiScraperPipeline):
         exporter.export_item(item)
         
         if item.__class__.__name__ == 'UserSubjectCollection':
-            self.process_user_collection(item)
+            try:
+                self.process_user_collection(item)
+            except Subject.DoesNotExist:
+                logger.warning(f"Subject {item['subject_id']} does not exist, triggering update_task")
+                
+                # Determine if subject is NSFW
+                from cron.services import CronService
+                nsfw = CronService.is_subject_nsfw(item['subject_id'])
+                
+                # Trigger update_task to create the subject synchronously
+                from cron.tasks import update_task
+                try:
+                    update_task(item['subject_id'], nsfw)  # Call synchronously, not .delay()
+                    logger.info(f"Successfully created subject {item['subject_id']} via update_task")
+                    
+                    # Now process the collection item
+                    self.process_user_collection(item)
+                    logger.info(f"Successfully processed collection item for subject {item['subject_id']} after update_task")
+                except Exception as e:
+                    logger.error(f"Failed to create subject {item['subject_id']}: {str(e)}")
+                    return item
         
         return item
     
     def process_user_collection(self, item):
-        # Pre-check: Ensure subject exists
-        try:
-            subject = Subject.objects.get(id=item['subject_id'])
-        except Subject.DoesNotExist:
-            logger.warning(f"Subject {item['subject_id']} does not exist, skipping")
-            return item
+        # Subject existence is now checked in process_item, so we can assume it exists
+        subject = Subject.objects.get(id=item['subject_id'])
         
         # Create/update UserCollectionSubject
         collect_date_utc = parse_datetime(item['updated_at']).astimezone(timezone.utc)   # convert to timezone-aware datetime in +08:00 then to UTC
