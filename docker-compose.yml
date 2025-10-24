@@ -32,6 +32,7 @@ services:
     environment:
       - POSTGRES_HOST=${DB_HOST}
       - DOMAIN_ADDRESS=${DOMAIN_ADDRESS}
+      - COOKIE=${COOKIE}
     networks:
       corenets:
         aliases:

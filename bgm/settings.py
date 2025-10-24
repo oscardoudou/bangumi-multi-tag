@@ -204,10 +204,14 @@ REDIS_LIST_SIZE_LIMIT = 100 if not TESTING else 4
 # Cache configuration for django-ratelimit
 CACHES = {
     'ratelimit': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+
+        'BACKEND': 'django_redis.cache.RedisCache',
         'LOCATION': f'redis://{REDIS_HOST}:{REDIS_PORT}/3',  # Use different Redis DB
-        'TIMEOUT': 86400 * 7,  # 7 days
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        },
         'KEY_PREFIX': 'rl',
+        'TIMEOUT': 86400 * 7,  # 7 days
     },
 }
 

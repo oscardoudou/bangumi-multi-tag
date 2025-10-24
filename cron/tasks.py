@@ -6,7 +6,6 @@ from django.utils import timezone
 from datetime import timedelta
 
 from cron.monitor.spider import Spider as MonitorSpider
-from cron.update.spider import Spider as UpdateSpider
 from cron.usercollection.spider import UserCollectionSpider
 from cron.services import CronService
 from scrapy.signalmanager import dispatcher
@@ -46,6 +45,7 @@ def update_task(subject_id, nsfw):
     # process.start()
     # process.stop()
     from cron.update.spider import runner
+    from cron.update.spider import Spider as UpdateSpider
     d = runner.crawl(UpdateSpider, subject=subject_id, nsfw=nsfw)
     d.addBoth(lambda _: reactor.stop())
     reactor.run()
