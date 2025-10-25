@@ -2,6 +2,7 @@ import csv
 import logging
 import os
 import datetime
+from time import sleep
 
 import django
 from django.db.models import F
@@ -46,15 +47,16 @@ class UserCollectionPipeline(BangumiScraperPipeline):
                 from cron.services import CronService
                 nsfw = CronService.is_subject_nsfw(item['subject_id'])
                 
-                # Trigger update_task to create the subject synchronously
-                from cron.tasks import update_task
+                # Trigger update_task to create the subject asynchronously
+                from cron.tasks import update_task, process_user_collection_task
                 try:
-                    update_task(item['subject_id'], nsfw)  # Call synchronously, not .delay()
-                    logger.info(f"Successfully created subject {item['subject_id']} via update_task")
-                    
+                    update_task.apply_async(args=[item['subject_id'], nsfw])
+                    logger.info(f"Successfully created subject {item['subject_id']} via update_task") 
                     # Now process the collection item
-                    self.process_user_collection(item)
-                    logger.info(f"Successfully processed collection item for subject {item['subject_id']} after update_task")
+                    # self.process_user_collection(item)
+                    item_dict = dict(item)
+                    process_user_collection_task.apply_async(args=[item_dict], countdown=10)
+                    logger.info(f"Queued update_task and process_user_collection_task for subject {item['subject_id']}")
                 except Exception as e:
                     logger.error(f"Failed to create subject {item['subject_id']}: {str(e)}")
                     return item

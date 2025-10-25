@@ -213,3 +213,23 @@ def sync_user_collections_task(user_id):
     return result
 
 
+
+
+@shared_task(routing_key='update', time_limit=60)
+def process_user_collection_task(item_data):
+    """
+    Process a user collection item (assumes subject already exists).
+    
+    Args:
+        item_data (dict): The collection item data
+    """
+    from cron.usercollection.pipelines import UserCollectionPipeline
+    
+    subject_id = item_data['subject_id']
+    
+    # Process the collection item
+    pipeline = UserCollectionPipeline()
+    pipeline.process_user_collection(item_data)
+    logger.info(f"Successfully processed collection item for subject {subject_id}")
+    
+    return subject_id
