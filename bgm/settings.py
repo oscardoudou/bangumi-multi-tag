@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'ratelimit',
     'indexes',
     'subjects',
     'tags',
@@ -200,6 +201,30 @@ REDIS_KEY_EXPIRE_TIME = 86400 if not TESTING else 5  # 1 days in seconds
 REDIS_EVENT_KEY_EXPIRE_TIME = 90
 REDIS_LIST_SIZE_LIMIT = 100 if not TESTING else 4
 
+# Cache configuration for django-ratelimit
+CACHES = {
+    'ratelimit': {
+
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': f'redis://{REDIS_HOST}:{REDIS_PORT}/3',  # Use different Redis DB
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        },
+        'KEY_PREFIX': 'rl',
+        'TIMEOUT': 86400 * 7,  # 7 days
+    },
+}
+
+# Rate Limiter Configuration
+RATELIMIT_USE_CACHE = 'ratelimit'
+RATELIMIT_CACHE_PREFIX = 'rl:'   # Avoid key conflicts
+RATELIMIT_ENABLE = not TESTING  # Disable in testing environment
+
+# Django REST Framework Configuration
+REST_FRAMEWORK = {
+    'EXCEPTION_HANDLER': 'utils.ratelimit.exception_handler',
+}
+
 
 # Celery
 # Celery Configuration Options
@@ -215,6 +240,7 @@ CELERY_QUEUES = {
     Queue('update', routing_key='update'),
     Queue('usercollection', routing_key='usercollection'),
     Queue('token-refresh', routing_key='token-refresh'),
+    Queue('sync', routing_key='sync'),
 }
 
 # uncomment below when test against local actual db(not test db!) part2

@@ -1,7 +1,7 @@
 import requests
 import logging
 from bangumi_scraper.settings import HEADERS
-from bgm.settings import NSFW_TOKEN
+from oauth.services import OAuthTokenService
 
 logger = logging.getLogger(__name__)
 
@@ -10,8 +10,14 @@ class CronService(object):
     def is_subject_nsfw(cls, sub):
         api_url = 'https://api.bgm.tv/v0/subjects/{}'.format(sub)
         headers = HEADERS
-        headers['Authorization'] = 'Bearer {}'.format(NSFW_TOKEN)
+                # Get valid token for user 706266 (your user)
+        token = OAuthTokenService.get_valid_token(706266)
+        if not token:
+            logger.error("No valid token found for user 706266, cannot check NSFW status")
+            return False
+        headers['Authorization'] = 'Bearer {}'.format(token.access_token)
         response = requests.get(api_url, headers=headers)
+        logger.info('Cron service api response: {}'.format(response.json()))
         logger.info('Cron service api response: {}'.format(response.json()['nsfw']))
         return response.json()['nsfw']
 

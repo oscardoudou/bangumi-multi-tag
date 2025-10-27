@@ -3,7 +3,7 @@ name: Deploy Backend
 on:
   push:
     branches: [master]
-  pull_request:
+#  pull_request:
   
 jobs:
   deploy:
@@ -28,6 +28,9 @@ jobs:
         username: ${{ secrets.SERVER_USER }}
         key: ${{ secrets.SERVER_SSH_KEY }}
         script: |
+          # clean up disk space to prevent pull latest images failure
+          docker image prune -f
+
           docker pull ${{ secrets.DOCKERHUB_USER }}/backend:latest
           
           # Run migrations in temporary container, rn only POSTGRES_HOST is needed

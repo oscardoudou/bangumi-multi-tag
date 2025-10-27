@@ -6,7 +6,6 @@ from django.utils import timezone
 from datetime import timedelta
 
 from cron.monitor.spider import Spider as MonitorSpider
-from cron.update.spider import Spider as UpdateSpider
 from cron.usercollection.spider import UserCollectionSpider
 from cron.services import CronService
 from scrapy.signalmanager import dispatcher
@@ -46,6 +45,7 @@ def update_task(subject_id, nsfw):
     # process.start()
     # process.stop()
     from cron.update.spider import runner
+    from cron.update.spider import Spider as UpdateSpider
     d = runner.crawl(UpdateSpider, subject=subject_id, nsfw=nsfw)
     d.addBoth(lambda _: reactor.stop())
     reactor.run()
@@ -174,3 +174,62 @@ def check_and_schedule_token_refreshes():
     
     logger.info(f'Token refresh scheduling complete: {result}')
     return result
+
+
+@shared_task(routing_key='sync', time_limit=600)
+def sync_user_collections_task(user_id):
+    """
+    Trigger collection scraping for all subject types and statuses for a user.
+    
+    Args:
+        user_id (int): Bangumi user ID to sync collections for
+    
+    Returns:
+        dict: Summary of queued tasks
+    """
+    logger.info(f'Starting full collection sync for user {user_id}')
+    
+    subject_types = [1, 2, 3, 4, 6]  # Book, Anime, Music, Game, Real
+    collection_statuses = [1, 2, 3, 4, 5]  # 想看, 看过, 在看, 搁置, 抛弃
+    
+    queued_tasks = []
+    for subject_type in subject_types:
+        for status in collection_statuses:
+            task = collection_task.delay(user_id, subject_type, status)
+            queued_tasks.append({
+                'task_id': task.id,
+                'subject_type': subject_type,
+                'status': status
+            })
+            logger.info(f'Queued collection_task for user {user_id}, type {subject_type}, status {status}')
+    
+    result = {
+        'user_id': user_id,
+        'total_tasks_queued': len(queued_tasks),
+        'tasks': queued_tasks
+    }
+    
+    logger.info(f'Collection sync complete for user {user_id}: {len(queued_tasks)} tasks queued')
+    return result
+
+
+
+
+@shared_task(routing_key='update', time_limit=60)
+def process_user_collection_task(item_data):
+    """
+    Process a user collection item (assumes subject already exists).
+    
+    Args:
+        item_data (dict): The collection item data
+    """
+    from cron.usercollection.pipelines import UserCollectionPipeline
+    
+    subject_id = item_data['subject_id']
+    
+    # Process the collection item
+    pipeline = UserCollectionPipeline()
+    pipeline.process_user_collection(item_data)
+    logger.info(f"Successfully processed collection item for subject {subject_id}")
+    
+    return subject_id
