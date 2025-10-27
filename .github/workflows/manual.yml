@@ -36,7 +36,7 @@ jobs:
           # make it explicity, even SSH for user yz starts in /home/yz/
           # .env is in the root directory, so we need to cd to the root directory
           cd /home/yz/
-          
+
           # Run migrations in temporary container(but with latest image), rn only POSTGRES_HOST is needed
           # needs to be on same network as database, otherwise require pg_dba.conf & postgresql.conf include new network range/ip
           # env var has to manually sourced unlike compose up can read .env
@@ -46,4 +46,5 @@ jobs:
             ${{ secrets.DOCKERHUB_USER }}/backend:latest \
             python manage.py migrate
           
+          docker compose stop bgm-backend bgm-celery-worker
           docker compose up -d bgm-backend bgm-celery-worker
