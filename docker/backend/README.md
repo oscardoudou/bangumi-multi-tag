@@ -75,3 +75,27 @@ as you can see, if there is no step 4, there is really no dependency order. you 
 - Improved scalability with clear separation of concerns
 - More efficient request handling
 - Better security through proper process management
+
+
+## update 10-27
+due to build in workflow timeout a lot. 
+
+instead of  `docker build -f docker/backend/Dockerfile -t backend . ` locally or rely on github workflow to build from 
+ubuntu images from scratch, we create a base image : backend-base, which is relative static compare to rest of the
+ Dockerfile logic.
+
+ And we replace the step now moved to base image with 
+ ```
+ FROM ychz/backend-base:latest
+ ```
+
+build base image
+
+```sql
+docker build -f docker/base/Dockerfile -t ychz/backend-base:latest .
+```
+
+push base image, so we have it in dockerhub
+```sql
+$ docker push ychz/backend-base:latest
+```
