@@ -3,7 +3,7 @@ name: Deploy Backend
 on:
   push:
     branches: [master]
-  # pull_request:
+  pull_request:
   
 jobs:
   deploy:
@@ -46,5 +46,12 @@ jobs:
             ${{ secrets.DOCKERHUB_USER }}/backend:latest \
             python manage.py migrate
           
+          # Stop and remove old containers
           docker compose stop bgm-backend bgm-celery-worker
+          docker compose rm -f bgm-backend bgm-celery-worker
+          
+          # Bring containers back up with new image
           docker compose up -d bgm-backend bgm-celery-worker
+          
+          # Restart nginx to refresh DNS resolution and connection to new backend containers
+          docker compose restart bgm-nginx
