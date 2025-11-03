@@ -5,6 +5,7 @@ from django.contrib.auth import login
 import requests
 from bangumi_scraper.settings import HEADERS
 from oauth.services import OAuthTokenService
+from usercollections.models import UserProfile
 import logging
 
 logger = logging.getLogger(__name__)
@@ -29,7 +30,13 @@ def oauth_callback(request):
             token.user = user
             token.save()
         
-        # Step 4: Login user (creates session)
+        # Step 4: Create or get UserProfile
+        profile, profile_created = UserProfile.objects.get_or_create(
+            bgm_user_id=token.bgm_user_id,
+            defaults={}
+        )
+        
+        # Step 5: Login user (creates session)
         login(request, user)
         
         # Step 5: Auto-trigger collection sync

@@ -9,6 +9,7 @@ class UserSubjectCollection(scrapy.Item):
     comment = scrapy.Field()
     tags = scrapy.Field()
 
-class UserIdName(scrapy.Item):
+class UserProfile(scrapy.Item):
     user_id = scrapy.Field()
     user_name = scrapy.Field()
+    avatar_url = scrapy.Field()

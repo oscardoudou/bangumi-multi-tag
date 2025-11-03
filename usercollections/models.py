@@ -38,3 +38,17 @@ class UserCollectionMarking(models.Model):
 
     def __str__(self):
         return f'User {self.user_id} marked {self.subject} with {self.tag}'
+
+class UserProfile(models.Model):
+    """Profile information for BGM users"""
+    bgm_user_id = models.IntegerField(unique=True, db_index=True, primary_key=True)
+    bgm_username = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    avatar_url = models.URLField(max_length=500, null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        db_table = 'userprofile'
+    
+    def __str__(self):
+        username_display = self.bgm_username if self.bgm_username else "N/A (uses user_id)"
+        return f'Profile for user {self.bgm_user_id} (username: {username_display})'

@@ -16,7 +16,7 @@ from scrapy.exporters import CsvItemExporter
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
 django.setup()
 from subjects.models import Subject
-from usercollections.models import UserCollectionSubject, UserCollectionMarking
+from usercollections.models import UserCollectionSubject, UserCollectionMarking, UserProfile
 from tags.models import Tag
 
 logger = logging.getLogger(__name__)
@@ -36,6 +36,9 @@ class UserCollectionPipeline(BangumiScraperPipeline):
     def process_item(self, item, spider):
         exporter = self._exporter_for_item(item)
         exporter.export_item(item)
+        
+        if item.__class__.__name__ == 'UserProfile':
+            self.process_user_profile(item)
         
         if item.__class__.__name__ == 'UserSubjectCollection':
             try:
@@ -154,4 +157,27 @@ class UserCollectionPipeline(BangumiScraperPipeline):
             ).delete()
         
         logger.info('---------------update user collection marking end---------------')
+    
+    def process_user_profile(self, item):
+        """Update UserProfile model with username when UserProfile item is processed during redirect"""
+        user_id = item['user_id']
+        user_name = item['user_name']
+        avatar_url = item['avatar_url']
+        
+        try:
+            profile = UserProfile.objects.get(bgm_user_id=user_id)
+            profile.bgm_username = user_name
+            profile.avatar_url = avatar_url
+            profile.save()
+            logger.info(f"Updated username to {user_name} for user_id {user_id}")
+        except UserProfile.DoesNotExist:
+            # Legacy user handling: create profile directly
+            UserProfile.objects.create(
+                bgm_user_id=user_id,
+                bgm_username=user_name,
+                avatar_url=avatar_url
+            )
+            logger.info(f"Created profile with username {user_name} for legacy user_id {user_id}")
+        
+        return item
     
