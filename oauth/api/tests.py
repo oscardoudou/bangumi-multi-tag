@@ -4,6 +4,7 @@ from django.urls import reverse
 from unittest.mock import patch
 from datetime import timedelta
 from oauth.models import UserOauthToken, User
+from usercollections.models import UserProfile
 from django.utils import timezone
 from django.contrib.sessions.models import Session as DjangoSession
 
@@ -46,7 +47,8 @@ class OauthApiTest(TestCase):
         mock_exchange.return_value = self.token
         user_count_before = User.objects.count()
         session_count_before = DjangoSession.objects.count()
-        
+        userprofile_count_before = UserProfile.objects.count()
+
         response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
         # verify the response is 200
         self.assertEqual(response.status_code, 200)
@@ -58,9 +60,11 @@ class OauthApiTest(TestCase):
         # verify the user and session are created
         user_count_after = User.objects.count()
         session_count_after = DjangoSession.objects.count()
+        userprofile_count_after = UserProfile.objects.count()
+
         self.assertEqual(user_count_after, user_count_before + 1)
         self.assertEqual(session_count_after, session_count_before + 1)
-
+        self.assertEqual(userprofile_count_after, userprofile_count_before + 1)
         # get the last created user and session and inspect their values
         user = User.objects.order_by('-id').first()
         session = DjangoSession.objects.get(session_key=response.cookies['sessionid'].value)
@@ -167,3 +171,34 @@ class OauthApiTest(TestCase):
         self.assertTrue(response.json()['authenticated'])
         self.assertEqual(response.json()['user_id'], self.bgm_user_id)
         self.assertTrue(response.json()['has_valid_token'])
+
+    @patch('oauth.services.OAuthTokenService.exchange_code_for_token')
+    def test_oauth_callback_creates_userprofile(self, mock_exchange):
+        """Test that OAuth callback creates UserProfile"""
+        mock_exchange.return_value = self.token
+        
+        response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
+        
+        self.assertEqual(response.status_code, 200)
+        
+        # Verify UserProfile was created
+        profile = UserProfile.objects.get(bgm_user_id=self.bgm_user_id)
+        self.assertEqual(profile.bgm_user_id, self.bgm_user_id)
+        self.assertIsNone(profile.bgm_username)  # Not set during OAuth
+    
+    @patch('oauth.services.OAuthTokenService.exchange_code_for_token')
+    def test_oauth_callback_get_existing_userprofile(self, mock_exchange):
+        """Test that OAuth callback gets existing UserProfile"""
+        existing_profile = UserProfile.objects.create(
+            bgm_user_id=self.bgm_user_id,
+            bgm_username="existinguser"
+        )
+        
+        mock_exchange.return_value = self.token
+        response = self.client.get(reverse('oauth_callback'), {'code': 'test_code'})
+        
+        self.assertEqual(response.status_code, 200)
+        
+        # Verify existing profile is not overwritten
+        profile = UserProfile.objects.get(bgm_user_id=self.bgm_user_id)
+        self.assertEqual(profile.bgm_username, "existinguser")

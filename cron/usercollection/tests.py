@@ -8,9 +8,9 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from subjects.models import Subject
 from tags.models import Tag, Category
-from usercollections.models import UserCollectionSubject, UserCollectionMarking
+from usercollections.models import UserCollectionSubject, UserCollectionMarking, UserProfile
 from cron.usercollection.pipelines import UserCollectionPipeline
-from cron.usercollection.items import UserSubjectCollection
+from cron.usercollection.items import UserSubjectCollection, UserProfile as UserProfileItem
 
 # Add project root to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -259,4 +259,93 @@ class UserCollectionPipelineTest(TestCase):
         self.assertEqual(result, item)
         
         # No UserCollectionSubject should be created
-        self.assertEqual(UserCollectionSubject.objects.count(), 0)  
+        self.assertEqual(UserCollectionSubject.objects.count(), 0)
+
+
+class UserProfilePipelineTest(TestCase):
+    def setUp(self):
+        self.pipeline = UserCollectionPipeline()
+        self.pipeline.item_to_exporter = {}
+        self.spider = MagicMock()
+        self.spider.name = 'test_spider'
+        
+        self.user_id = 12345
+        self.user_name = "testuser"
+        self.avatar_url = "lain.bgm.tv/pic/user/c/000/12/34/12345.jpg"
+    
+    def test_process_userprofile_creates_profile(self):
+        """Test processing UserProfile item creates profile"""
+        item = UserProfileItem(
+            user_id=self.user_id,
+            user_name=self.user_name,
+            avatar_url=self.avatar_url
+        )
+        
+        self.pipeline.process_user_profile(item)
+        
+        # Verify profile was created
+        profile = UserProfile.objects.get(bgm_user_id=self.user_id)
+        self.assertEqual(profile.bgm_username, self.user_name)
+        self.assertEqual(profile.avatar_url, self.avatar_url)
+    
+    def test_process_userprofile_updates_existing_profile(self):
+        """Test processing UserProfile item updates existing profile"""
+        # Create existing profile
+        profile = UserProfile.objects.create(bgm_user_id=self.user_id)
+        
+        item = UserProfileItem(
+            user_id=self.user_id,
+            user_name=self.user_name,
+            avatar_url=self.avatar_url
+        )
+        
+        self.pipeline.process_user_profile(item)
+        
+        # Verify profile was updated
+        profile.refresh_from_db()
+        self.assertEqual(profile.bgm_username, self.user_name)
+        self.assertEqual(profile.avatar_url, self.avatar_url)
+    
+    def test_process_userprofile_without_avatar(self):
+        """Test processing UserProfile item without avatar_url"""
+        item = UserProfileItem(
+            user_id=self.user_id,
+            user_name=self.user_name,
+            avatar_url=None
+        )
+        
+        self.pipeline.process_user_profile(item)
+        
+        profile = UserProfile.objects.get(bgm_user_id=self.user_id)
+        self.assertEqual(profile.bgm_username, self.user_name)
+        self.assertIsNone(profile.avatar_url)
+    
+    def test_process_item_handles_userprofile(self):
+        """Test process_item calls process_user_profile for UserProfile items"""
+        item = UserProfileItem(
+            user_id=self.user_id,
+            user_name=self.user_name,
+            avatar_url=self.avatar_url
+        )
+        
+        with patch.object(self.pipeline, 'process_user_profile') as mock_process:
+            result = self.pipeline.process_item(item, self.spider)
+            mock_process.assert_called_once_with(item)
+            self.assertEqual(result, item)
+    
+    def test_process_userprofile_strips_avatar_url_protocol(self):
+        """Test that avatar_url is stored without protocol prefix"""
+        # Avatar URL with // prefix
+        item = UserProfileItem(
+            user_id=self.user_id,
+            user_name=self.user_name,
+            avatar_url="//lain.bgm.tv/pic/user/c/000/12/34/12345.jpg"
+        )
+        
+        self.pipeline.process_user_profile(item)
+        
+        profile = UserProfile.objects.get(bgm_user_id=self.user_id)
+        # Should be stored without leading //
+        self.assertEqual(profile.avatar_url, "lain.bgm.tv/pic/user/c/000/12/34/12345.jpg")
+        self.assertFalse(profile.avatar_url.startswith("//"))
+        self.assertFalse(profile.avatar_url.startswith("https://"))
