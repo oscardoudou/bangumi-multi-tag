@@ -37,10 +37,10 @@ class UserCollectionSpider(scrapy.Spider):
 
     def parse(self, response, **kwargs):
         # from scrapy.shell import inspect_response
-        print('user_id: {}'.format(response.meta['user_id']))
-        print("headers: {}".format(response.request.headers))
-        print("request url: {}".format(response.request.url))
-        print("response url: {}".format(response.url))
+        logger.debug('user_id: {}'.format(response.meta['user_id']))
+        logger.debug("headers: {}".format(response.request.headers))
+        logger.debug("request url: {}".format(response.request.url))
+        logger.debug("response url: {}".format(response.url))
         headers = response.request.headers
         # inspect_response(response, self)
         user_id = response.meta['user_id']

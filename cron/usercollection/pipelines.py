@@ -98,7 +98,7 @@ class UserCollectionPipeline(BangumiScraperPipeline):
         
         tag_name_id_lut = {}
         tag_id_name_lut = {}
-        logger.info('---------------update user collection marking start---------------')
+        logger.debug('---------------update user collection marking start---------------')
         
         # get existing tag id name mapping for later bulk update
         existing_tags = Tag.objects.filter(name__in=tags_dict.keys(), cat=cat).values('id', 'name')
@@ -156,7 +156,7 @@ class UserCollectionPipeline(BangumiScraperPipeline):
                 tag_id__in=delete_markings_tag_ids
             ).delete()
         
-        logger.info('---------------update user collection marking end---------------')
+        logger.debug('---------------update user collection marking end---------------')
     
     def process_user_profile(self, item):
         """Update UserProfile model with username when UserProfile item is processed during redirect"""
