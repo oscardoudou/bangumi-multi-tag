@@ -178,6 +178,11 @@ LOGGING = {
             'level': 'INFO',
             'handlers': ['file'],
             'propagate': False
+        },
+        'cron.tasks': {
+            'level': 'INFO',
+            'handlers': ['file'],
+            'propagate': False  # Also propagate to root
         }
     },
     "formatters": {

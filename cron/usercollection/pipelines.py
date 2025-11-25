@@ -164,20 +164,18 @@ class UserCollectionPipeline(BangumiScraperPipeline):
         user_name = item['user_name']
         avatar_url = item['avatar_url']
         
-        try:
-            profile = UserProfile.objects.get(bgm_user_id=user_id)
-            profile.bgm_username = user_name
-            profile.avatar_url = avatar_url
-            profile.save()
+        # Use update_or_create to handle race condition - multiple concurrent tasks may try to create same profile
+        profile, created = UserProfile.objects.update_or_create(
+            bgm_user_id=user_id,
+            defaults={
+                'bgm_username': user_name,
+                'avatar_url': avatar_url
+            }
+        )
+        if created:
+            logger.info(f"Created profile with username {user_name} for user_id {user_id}")
+        else:
             logger.info(f"Updated username to {user_name} for user_id {user_id}")
-        except UserProfile.DoesNotExist:
-            # Legacy user handling: create profile directly
-            UserProfile.objects.create(
-                bgm_user_id=user_id,
-                bgm_username=user_name,
-                avatar_url=avatar_url
-            )
-            logger.info(f"Created profile with username {user_name} for legacy user_id {user_id}")
         
         return item
     
