@@ -761,3 +761,20 @@ See `docker/backend/README.md` for detailed architecture information.
 ## COOKIE
 instead of just getting cookie using document.cookie, copy the actual cookie used when request made to an nsfw subject on bangumi.tv site.
 
+## .env
+on local dev
+```
+export COOKIE='chii_sec_id=b0oqZYYoqKEzgBu5rAkait4Kc8tGRF6rBUkfYzk; _ga=GA1.1.536771561.1755048119; chii_cookietime=2592000; __utmc=1; __utma=1.765775667.1755048119.1758938268.1759107377.9; __utmz=1.1759107377.9.9.utmcsr=google|utmccn=(organic)|utmcmd=organic|utmctr=(not%20provided); chii_auth=ULS%2FIOHQmGdKfav2Z3V3NMh10i9MHJhFqoLsVHFFF%2FKOTdp1pa4EBFtCS8iy09CLR8ZW1d1xzxnJw3rU50q%2FYq20GMJa59Xsafmy; chii_theme=dark; chii_sid=HIukk5; _ga_1109JLGMHN=GS2.1.s1761269064$o39$g1$t1761274318$j52$l0$h0'
+export DB_HOST=host.docker.internal
+export DOMAIN_ADDRESS=db52e4b6f97d.ngrok-free.app
+```
+
+on server
+```
+export BACKEND_IMAGE=ychz/backend:latest
+export FRONTEND_IMAGE=ychz/frontend:latest
+export NGINX_IMAGE=ychz/nginx-custom:latest
+export DB_HOST=172.19.0.1
+export DOMAIN_ADDRESS=188.166.250.138
+export COOKIE='chii_sec_id=b0oqZYYoqKEzgBu5rAkait4Kc8tGRF6rBUkfYzk; _ga=GA1.1.536771561.1755048119; chii_cookietime=2592000; __utmc=1; __utma=1.765775667.1755048119.1758938268.1759107377.9; __utmz=1.1759107377.9.9.utmcsr=google|utmccn=(organic)|utmcmd=organic|utmctr=(not%20provided); chii_auth=ULS%2FIOHQmGdKfav2Z3V3NMh10i9MHJhFqoLsVHFFF%2FKOTdp1pa4EBFtCS8iy09CLR8ZW1d1xzxnJw3rU50q%2FYq20GMJa59Xsafmy; chii_theme=dark; chii_sid=HIukk5; _ga_1109JLGMHN=GS2.1.s1761269064$o39$g1$t1761274318$j52$l0$h0'
+```
