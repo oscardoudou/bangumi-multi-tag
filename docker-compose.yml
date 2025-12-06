@@ -3,7 +3,7 @@ services:
   bgm-nginx:
     image: ${NGINX_IMAGE:-nginx:1.11.0}
     ports:
-      - 8001:443
+      - 443:443
     volumes:
       - frontend_build:/usr/local/frontend/build
       # cert files need to exist on server at /home/yz/docker/nginx/

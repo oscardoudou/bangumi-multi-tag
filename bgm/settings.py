@@ -178,6 +178,11 @@ LOGGING = {
             'level': 'INFO',
             'handlers': ['file'],
             'propagate': False
+        },
+        'cron.tasks': {
+            'level': 'INFO',
+            'handlers': ['file'],
+            'propagate': False  # Also propagate to root
         }
     },
     "formatters": {
@@ -201,10 +206,17 @@ REDIS_KEY_EXPIRE_TIME = 86400 if not TESTING else 5  # 1 days in seconds
 REDIS_EVENT_KEY_EXPIRE_TIME = 90
 REDIS_LIST_SIZE_LIMIT = 100 if not TESTING else 4
 
-# Cache configuration for django-ratelimit
+# Cache configuration
 CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': f'redis://{REDIS_HOST}:{REDIS_PORT}/0',  # Use Redis DB 0 for default cache
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        },
+        'TIMEOUT': 300,  # 5 minutes default timeout
+    },
     'ratelimit': {
-
         'BACKEND': 'django_redis.cache.RedisCache',
         'LOCATION': f'redis://{REDIS_HOST}:{REDIS_PORT}/3',  # Use different Redis DB
         'OPTIONS': {

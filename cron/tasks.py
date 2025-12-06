@@ -1,4 +1,5 @@
 import logging
+import time
 from celery import shared_task
 from scrapy import signals
 from twisted.internet import reactor
@@ -16,12 +17,13 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
-@shared_task(routing_key='usercollection', time_limit=5)
-def collection_task(user_id, subject_type, status):
+@shared_task(bind=True, routing_key='usercollection', time_limit=60)
+def collection_task(self, user_id, subject_type, status):
     """ 
     Celery task to scrape user collection data for a specific user, subject type, and status.
     
     Args:
+        self: Task instance (from bind=True)
         user_id (str): User ID to scrape collections for
         subject_type (int): Subject type (1=Book, 2=Anime, 3=Music, 4=Game, 6=Real)
         status (int): Collection status (1=想看, 2=看过, 3=在看, 4=搁置, 5=抛弃)
@@ -29,12 +31,17 @@ def collection_task(user_id, subject_type, status):
     Returns:
         dict: Summary of the task execution
     """
-    logger.info(f'Starting collection task for user {user_id}, subject_type {subject_type}, status {status}')
+    start_time = time.time()
+    task_id = self.request.id
+    logger.info(f'[TASK_START] collection_task[{task_id}] for user {user_id}, subject_type {subject_type}, status {status}')
 
     from cron.usercollection.spider import runner
     d = runner.crawl(UserCollectionSpider, user_id=user_id, subject_type=subject_type, status=status)
     d.addBoth(lambda _: reactor.stop())
     reactor.run()
+    
+    elapsed_time = time.time() - start_time
+    logger.info(f'[TASK_SUCCESS] collection_task[{task_id}] completed in {elapsed_time:.2f}s for user {user_id}, subject_type {subject_type}, status {status}')
     return user_id
 
 

@@ -16,7 +16,7 @@ from scrapy.exporters import CsvItemExporter
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bgm.settings")
 django.setup()
 from subjects.models import Subject
-from usercollections.models import UserCollectionSubject, UserCollectionMarking
+from usercollections.models import UserCollectionSubject, UserCollectionMarking, UserProfile
 from tags.models import Tag
 
 logger = logging.getLogger(__name__)
@@ -36,6 +36,9 @@ class UserCollectionPipeline(BangumiScraperPipeline):
     def process_item(self, item, spider):
         exporter = self._exporter_for_item(item)
         exporter.export_item(item)
+        
+        if item.__class__.__name__ == 'UserProfile':
+            self.process_user_profile(item)
         
         if item.__class__.__name__ == 'UserSubjectCollection':
             try:
@@ -95,7 +98,7 @@ class UserCollectionPipeline(BangumiScraperPipeline):
         
         tag_name_id_lut = {}
         tag_id_name_lut = {}
-        logger.info('---------------update user collection marking start---------------')
+        logger.debug('---------------update user collection marking start---------------')
         
         # get existing tag id name mapping for later bulk update
         existing_tags = Tag.objects.filter(name__in=tags_dict.keys(), cat=cat).values('id', 'name')
@@ -153,5 +156,26 @@ class UserCollectionPipeline(BangumiScraperPipeline):
                 tag_id__in=delete_markings_tag_ids
             ).delete()
         
-        logger.info('---------------update user collection marking end---------------')
+        logger.debug('---------------update user collection marking end---------------')
+    
+    def process_user_profile(self, item):
+        """Update UserProfile model with username when UserProfile item is processed during redirect"""
+        user_id = item['user_id']
+        user_name = item['user_name']
+        avatar_url = item['avatar_url']
+        
+        # Use update_or_create to handle race condition - multiple concurrent tasks may try to create same profile
+        profile, created = UserProfile.objects.update_or_create(
+            bgm_user_id=user_id,
+            defaults={
+                'bgm_username': user_name,
+                'avatar_url': avatar_url
+            }
+        )
+        if created:
+            logger.info(f"Created profile with username {user_name} for user_id {user_id}")
+        else:
+            logger.info(f"Updated username to {user_name} for user_id {user_id}")
+        
+        return item
     

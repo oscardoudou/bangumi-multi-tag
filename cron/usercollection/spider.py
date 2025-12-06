@@ -1,9 +1,14 @@
 import json
+import re
 import scrapy
+import logging
 from oauth.services import OAuthTokenService
-from cron.usercollection.items import UserSubjectCollection, UserIdName
+from cron.usercollection.items import UserSubjectCollection, UserProfile as UserProfileItem
 from bangumi_scraper.settings import HEADERS
 from scrapy.crawler import CrawlerRunner
+from usercollections.services import UserProfileService
+
+logger = logging.getLogger(__name__)
 
 # users/ychz/collections?subject_type=4&type=3&limit=30&offset=0'
 class UserCollectionSpider(scrapy.Spider):
@@ -20,19 +25,22 @@ class UserCollectionSpider(scrapy.Spider):
     def start_requests(self):
         for user_id in self.user_ids:
             token = OAuthTokenService.get_valid_token(user_id)
-            print(token)
             HEADERS['accept'] = 'application/json'
             HEADERS['Authorization'] = f'Bearer {token.access_token}'
-            url = self.task_url_template.format(user=user_id)
+            
+            # Check if we have username cached in UserProfile
+            user_identifier = UserProfileService.get_user_identifier(user_id)
+            
+            url = self.task_url_template.format(user=user_identifier)
             yield scrapy.Request(url=url, headers=HEADERS, callback=self.parse,
-                                 meta={'user_id': user_id})
+                                 meta={'user_id': user_id, 'user_identifier': user_identifier})
 
     def parse(self, response, **kwargs):
         # from scrapy.shell import inspect_response
-        print('user_id: {}'.format(response.meta['user_id']))
-        print("headers: {}".format(response.request.headers))
-        print("request url: {}".format(response.request.url))
-        print("response url: {}".format(response.url))
+        logger.debug('user_id: {}'.format(response.meta['user_id']))
+        logger.debug("headers: {}".format(response.request.headers))
+        logger.debug("request url: {}".format(response.request.url))
+        logger.debug("response url: {}".format(response.url))
         headers = response.request.headers
         # inspect_response(response, self)
         user_id = response.meta['user_id']
@@ -40,17 +48,33 @@ class UserCollectionSpider(scrapy.Spider):
         # Handle redirect for user ID resolution
         if response.meta.get('is_redirect'):
             user_name = response.url.rsplit('/', 1)[-1]
-            yield UserIdName(user_id=user_id, user_name=user_name)
-            yield scrapy.Request(url=self.task_url_template.format(user_name), headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id, 'user_name': user_name})
+            user_identifier = user_name  # Extract username from redirect URL
+            
+            # Extract avatar URL from response HTML
+            avatar_url = None
+            avatar_selector = response.css('span.avatarNeue::attr(style)')
+            if avatar_selector:
+                style_attr = avatar_selector.get()
+                # Extract URL from style="background-image:url('//lain.bgm.tv/...')"
+                url_match = re.search(r"url\('([^']+)'\)", style_attr)
+                if url_match:
+                    # Remove leading // and return as plain URL
+                    avatar_url = url_match.group(1).lstrip('/')
+            
+            yield UserProfileItem(user_id=user_id, user_name=user_name, avatar_url=avatar_url)
+            yield scrapy.Request(url=self.task_url_template.format(user=user_identifier), headers=headers, callback=self.parse,
+                                 meta={'user_id': user_id, 'user_identifier': user_identifier})
             return
             
-        # Handle non-200 responses (e.g., user not found)
+        # Handle non-200 responses
         if response.status != 200:
-            # Try to resolve user ID to username
             yield scrapy.Request(url='https://bgm.tv/user/{}'.format(user_id), headers=headers, callback=self.parse,
                                  meta={'user_id': user_id, 'is_redirect': True})
             return
+        
+        # Extract user_identifier from meta (always provided by start_requests or previous requests)
+        user_identifier = response.meta['user_identifier']
+        
         api_json = json.loads(response.text)
         offset = api_json['offset']
         total = api_json['total']
@@ -60,7 +84,7 @@ class UserCollectionSpider(scrapy.Spider):
             new_offset = min(offset + 30, total)
             new_offset_url = base_url + 'offset={}'.format(new_offset)
             yield scrapy.Request(url=new_offset_url, headers=headers, callback=self.parse,
-                                 meta={'user_id': user_id})
+                                 meta={'user_id': user_id, 'user_identifier': user_identifier})
 
         for collection in api_json['data']:
             collection_subject_id = collection['subject_id']
