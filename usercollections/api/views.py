@@ -7,10 +7,14 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def get_rate_limit_key(request):
+def get_rate_limit_key(group, request):
     """
     Generate rate limit key based on user and subject_type for per-type rate limiting.
     Returns None to skip rate limiting if user is not authenticated or subject_type is missing.
+    
+    Args:
+        group: Rate limit group name (from django-ratelimit, can be ignored)
+        request: Django request object
     """
     if not request.user.is_authenticated:
         return None  # Skip rate limiting for unauthenticated
