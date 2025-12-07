@@ -39,10 +39,10 @@ def oauth_callback(request):
         # Step 5: Login user (creates session)
         login(request, user)
         
-        # Step 5: Auto-trigger collection sync
+        # Step 5: Auto-trigger collection sync (only Book, Anime, Game)
         from cron.tasks import sync_user_collections_task
-        sync_user_collections_task.delay(token.bgm_user_id)
-        logger.info(f"Auto-triggered collection sync for user {token.bgm_user_id}")
+        sync_user_collections_task.delay(token.bgm_user_id, subject_types=[1, 2, 4])
+        logger.info(f"Auto-triggered collection sync for user {token.bgm_user_id} (Book, Anime, Game only)")
         
         return Response({
             'success': True, 
