@@ -73,8 +73,17 @@ class SubjectViewSet(viewsets.GenericViewSet):
                                                       order_options)
         
         if user_collection:
-            # For user collections, prefetch user-specific markings
+            # For user collections, prefetch both public tags and user-specific markings
+            # 'tags' field uses marking_set (public tags)
+            # 'private_tags' field uses user_tags (user-specific tags)
+            # Prefetch marking_set to avoid N+1 queries when serializer accesses tags field from SubjectSerializer,
+            # select_related('tag') avoids N+1 queries when accessing tag.name from MarkingSerializer
+
             page = self.paginate_queryset(ordered_subjects.prefetch_related(
+                Prefetch(
+                    'marking_set',
+                    queryset=Marking.objects.select_related('tag')
+                ),
                 Prefetch(
                     'usercollectionmarking_set',
                     queryset=UserCollectionMarking.objects.filter(user_id=user_id).select_related('tag'),

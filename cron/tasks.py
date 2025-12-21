@@ -184,19 +184,29 @@ def check_and_schedule_token_refreshes():
 
 
 @shared_task(routing_key='sync', time_limit=600)
-def sync_user_collections_task(user_id):
+def sync_user_collections_task(user_id, subject_types=None):
     """
-    Trigger collection scraping for all subject types and statuses for a user.
+    Trigger collection scraping for specified subject types and all statuses for a user.
     
     Args:
         user_id (int): Bangumi user ID to sync collections for
+        subject_types (list, optional): List of subject types to sync. 
+            Defaults to [1, 2, 4] (Book, Anime, Game) if not provided.
+            Subject types: 1=Book, 2=Anime, 3=Music, 4=Game, 6=Real
     
     Returns:
         dict: Summary of queued tasks
     """
-    logger.info(f'Starting full collection sync for user {user_id}')
+    # Default to Book, Anime, Game if not specified
+    if subject_types is None:
+        subject_types = [1, 2, 4]  # Book, Anime, Game
     
-    subject_types = [1, 2, 3, 4, 6]  # Book, Anime, Music, Game, Real
+    # Ensure subject_types is a list (handle single value case)
+    if not isinstance(subject_types, list):
+        subject_types = [subject_types]
+    
+    logger.info(f'Starting collection sync for user {user_id} with subject types: {subject_types}')
+    
     collection_statuses = [1, 2, 3, 4, 5]  # 想看, 看过, 在看, 搁置, 抛弃
     
     queued_tasks = []
@@ -212,11 +222,12 @@ def sync_user_collections_task(user_id):
     
     result = {
         'user_id': user_id,
+        'subject_types': subject_types,
         'total_tasks_queued': len(queued_tasks),
         'tasks': queued_tasks
     }
     
-    logger.info(f'Collection sync complete for user {user_id}: {len(queued_tasks)} tasks queued')
+    logger.info(f'Collection sync complete for user {user_id}: {len(queued_tasks)} tasks queued for {len(subject_types)} subject type(s)')
     return result
 
 
