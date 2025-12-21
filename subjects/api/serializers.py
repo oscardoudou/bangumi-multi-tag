@@ -66,7 +66,9 @@ class SubjectSerializer(serializers.ModelSerializer):
         super().__init__(*args, **kwargs)
         
         if user_collection_mode:
-            # In user collection mode, we use a different source for tags
+            # In user collection mode,  we add 'private_tags' for user-specific tags (user_tags) source from UserCollectionMarking
+            # frontend currently only use private_tags, ignore original 'tags' field
+            # but we keep 'tags' as public tags (marking_set) for future use, eg highlight overlapped tags
             self.fields['private_tags'] = UserCollectionMarkingSerializer(
                 source='user_tags', many=True
             )
