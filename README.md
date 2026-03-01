@@ -17,11 +17,6 @@ This first diagram is intentionally **runtime-focused** (not repo-focused): traf
 
 ![First-glance system architecture](docs/diagram.png)
 
-> Notes:
-> - Framing as **Message Queue** is fully acceptable; this is a system-design abstraction. The implementation here is Redis as broker.
-> - Having API/cron tasks as producers is also normal; a dedicated producer service is optional, not required.
-> - `bgm.tv` is shown in an **External systems** boundary to clearly indicate third-party ownership.
-
 ## 1) Monitor/update tasks (timeline incremental update)
 
 The monitor flow tracks recent timeline events and computes **incremental subject IDs** using Redis event keys.
