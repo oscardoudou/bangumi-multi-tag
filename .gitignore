@@ -1,5 +1,5 @@
 *.html
-#*.pem
+*.pem
 static/
 local_settings.py
 Terminal Saved Output
