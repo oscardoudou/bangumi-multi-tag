@@ -237,7 +237,9 @@ def sync_user_collections_task(user_id, subject_types=None):
 def process_user_collection_task(item_data):
     """
     Process a user collection item (assumes subject already exists).
-    
+    currently only used when encountering subject not found error in usercollection pipeline/when process usercollection item
+    basically does same as process_user_collection in usercollection pipeline, 
+    just wrap it in a task so it can wait 10s after subject is created by update_task
     Args:
         item_data (dict): The collection item data
     """
