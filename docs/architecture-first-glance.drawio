@@ -1,86 +1,111 @@
-<mxfile host="app.diagrams.net" modified="2026-03-01T00:00:00.000Z" agent="codex" version="22.1.0" type="device">
-  <diagram id="first-glance" name="First Glance Architecture">
-    <mxGraphModel dx="1420" dy="840" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36" version="29.6.0">
+  <diagram name="CityHunter Architecture" id="cityhunter-arch">
+    <mxGraphModel dx="1884" dy="834" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-
-        <mxCell id="clientBox" value="Client" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#6c8ebf;fillColor=#dae8fc;" vertex="1" parent="1">
-          <mxGeometry x="20" y="120" width="180" height="110" as="geometry"/>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;" value="Multi Tag Search App With Data Auto Update Pipline — Architecture" vertex="1">
+          <mxGeometry height="40" width="530" x="370" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="platformBox" value="Your System (cityhunter.me)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#82b366;fillColor=#d5e8d4;" vertex="1" parent="1">
-          <mxGeometry x="230" y="20" width="1060" height="760" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-101" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#6c8ebf;fillColor=#dae8fc;" value="Client" vertex="1">
+          <mxGeometry height="110" width="180" x="410" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="externalBox" value="External Systems (not owned)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#b85450;fillColor=#f8cecc;" vertex="1" parent="1">
-          <mxGeometry x="1320" y="250" width="250" height="190" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-102" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#82b366;fillColor=#d5e8d4;" value="Your System (cityhunter.me)" vertex="1">
+          <mxGeometry height="760" width="1060" x="620" y="80" as="geometry" />
         </mxCell>
-
-        <mxCell id="user" value="User Browser" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="65" y="155" width="90" height="50" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-103" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#b85450;fillColor=#f8cecc;" value="External Systems (not owned)" vertex="1">
+          <mxGeometry height="190" width="250" x="1720" y="100" as="geometry" />
         </mxCell>
-
-        <mxCell id="nginx" value="bgm-nginx&#xa;serve SPA/static + proxy /api/*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="300" y="80" width="220" height="80" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-104" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#6c8ebf;" value="User Browser" vertex="1">
+          <mxGeometry height="50" width="90" x="455" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="spa" value="React App&#xa;(built static files)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="580" y="80" width="200" height="80" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-105" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="bgm-nginx&#xa;serve SPA/static + proxy /api/*" vertex="1">
+          <mxGeometry height="80" width="220" x="670" y="200" as="geometry" />
         </mxCell>
-        <mxCell id="frontendSvc" value="bgm-frontend&#xa;(build artifact producer)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="580" y="190" width="200" height="70" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-106" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="React App&#xa;(built static files)" vertex="1">
+          <mxGeometry height="80" width="200" x="1020" y="195" as="geometry" />
         </mxCell>
-        <mxCell id="api" value="bgm-backend&#xa;(Django API)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="580" y="300" width="200" height="80" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-107" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="bgm-frontend&#xa;(build artifact producer)" vertex="1">
+          <mxGeometry height="70" width="200" x="680" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="worker" value="bgm-celery-worker&#xa;(worker + beat)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="580" y="460" width="200" height="80" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-108" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="bgm-backend&#xa;(Django API)" vertex="1">
+          <mxGeometry height="80" width="200" x="670" y="310" as="geometry" />
         </mxCell>
-
-        <mxCell id="pg" value="PostgreSQL&#xa;(host machine)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="910" y="290" width="180" height="100" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-109" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="bgm-celery-worker&#xa;(worker + beat)" vertex="1">
+          <mxGeometry height="80" width="200" x="1360" y="320" as="geometry" />
         </mxCell>
-        <mxCell id="cache" value="Redis Cache" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="910" y="420" width="180" height="80" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-110" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;" value="PostgreSQL&#xa;(host machine)" vertex="1">
+          <mxGeometry height="100" width="180" x="1040" y="620" as="geometry" />
         </mxCell>
-        <mxCell id="mq" value="Message Queue&#xa;(Redis-backed broker)" style="shape=process;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="910" y="540" width="220" height="80" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-111" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;" value="Redis Cache" vertex="1">
+          <mxGeometry height="80" width="180" x="680" y="610" as="geometry" />
         </mxCell>
-
-        <mxCell id="q1" value="sync queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="510" width="110" height="40" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-112" parent="1" style="shape=process;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Message Queue&#xa;(Redis-backed broker)" vertex="1">
+          <mxGeometry height="80" width="220" x="1030" y="320" as="geometry" />
         </mxCell>
-        <mxCell id="q2" value="default queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="560" width="110" height="40" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-113" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;dashed=1;" value="sync queue" vertex="1">
+          <mxGeometry height="40" width="110" x="950" y="450" as="geometry" />
         </mxCell>
-        <mxCell id="q3" value="update queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="610" width="110" height="40" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-114" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;dashed=1;" value="default queue" vertex="1">
+          <mxGeometry height="40" width="110" x="1070" y="450" as="geometry" />
         </mxCell>
-
-        <mxCell id="bgm" value="bgm.tv / api.bgm.tv&#xa;(data source + OAuth provider)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="1350" y="300" width="190" height="90" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-115" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;dashed=1;" value="update queue" vertex="1">
+          <mxGeometry height="40" width="110" x="1190" y="450" as="geometry" />
         </mxCell>
-        <mxCell id="scrapy" value="Scrapy Crawlers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="300" y="610" width="190" height="70" as="geometry"/>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-116" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" value="bgm.tv / api.bgm.tv&#xa;(data source + OAuth provider)" vertex="1">
+          <mxGeometry height="90" width="190" x="1750" y="150" as="geometry" />
         </mxCell>
-
-        <mxCell id="e1" style="endArrow=block;html=1;" edge="1" source="user" target="nginx" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" value="/ and /static" style="endArrow=block;html=1;" edge="1" source="nginx" target="spa" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" value="shared frontend_build volume" style="dashed=1;endArrow=open;html=1;" edge="1" source="frontendSvc" target="spa" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e4" value="/api/*" style="endArrow=block;html=1;" edge="1" source="nginx" target="api" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <mxCell id="e5" value="query/write" style="endArrow=block;html=1;" edge="1" source="api" target="pg" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e6" value="cache get/set" style="endArrow=block;html=1;" edge="1" source="api" target="cache" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e7" value="enqueue tasks" style="endArrow=block;html=1;" edge="1" source="api" target="mq" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e8" value="deliver tasks" style="endArrow=block;html=1;" edge="1" source="mq" target="worker" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e9" value="update domain data" style="endArrow=block;html=1;" edge="1" source="worker" target="pg" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <mxCell id="e10" value="routes" style="dashed=1;endArrow=open;html=1;" edge="1" source="mq" target="q1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e11" value="routes" style="dashed=1;endArrow=open;html=1;" edge="1" source="mq" target="q2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e12" value="routes" style="dashed=1;endArrow=open;html=1;" edge="1" source="mq" target="q3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <mxCell id="e13" value="OAuth exchange" style="endArrow=block;html=1;" edge="1" source="api" target="bgm" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e14" value="OAuth refresh + collection sync" style="endArrow=block;html=1;" edge="1" source="worker" target="bgm" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e15" value="crawl" style="endArrow=block;html=1;" edge="1" source="scrapy" target="bgm" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e16" value="persist" style="endArrow=block;html=1;" edge="1" source="scrapy" target="pg" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-117" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Scrapy Crawlers" vertex="1">
+          <mxGeometry height="70" width="190" x="1420" y="635" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-118" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-104" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-105">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-119" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-105" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-106" value="/ and /static">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-120" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-107" style="dashed=1;endArrow=open;html=1;" target="4CWuU5erqASm-ifLhOu5-106" value="shared frontend_build volume">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-121" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-105" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-108" value="/api/*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-122" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-108" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-110" value="query/write">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-123" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-108" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-111" value="cache get/set">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-124" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-108" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-112" value="enqueue tasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-125" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-112" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-109" value="deliver tasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-126" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-109" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-110" value="update domain data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-127" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-112" style="dashed=1;endArrow=open;html=1;" target="4CWuU5erqASm-ifLhOu5-113" value="routes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-128" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-112" style="dashed=1;endArrow=open;html=1;" target="4CWuU5erqASm-ifLhOu5-114" value="routes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-129" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-112" style="dashed=1;endArrow=open;html=1;" target="4CWuU5erqASm-ifLhOu5-115" value="routes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-130" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-108" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-116" value="OAuth exchange">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-131" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-109" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-116" value="OAuth refresh + collection sync">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-132" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-117" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-116" value="crawl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4CWuU5erqASm-ifLhOu5-133" edge="1" parent="1" source="4CWuU5erqASm-ifLhOu5-117" style="endArrow=block;html=1;" target="4CWuU5erqASm-ifLhOu5-110" value="persist">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
