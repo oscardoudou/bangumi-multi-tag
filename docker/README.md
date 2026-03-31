@@ -163,6 +163,21 @@ notice in backend/Dockerfile last line, I compromise the binding IP, as I can't
 figure out the fixed ip of backend container, it sometimes is 172.29.X.X sometimes   
 is 172.30.X.X .   
 
+#### Frontend changes not reflected after `docker compose up -d`
+
+The stack mounts a **named volume** `frontend_build` on both `bgm-frontend` and `bgm-nginx` at `/usr/local/frontend/build` (see `docker-compose.yml` in the repo root). Whatever is in that volume is what nginx serves; it **overrides** the same path inside a newly pulled or rebuilt frontend image.
+
+`docker compose down` stops containers but **does not remove named volumes** unless you pass `-v`. So after you build or pull a new frontend image, the browser can still show an old UI until the volume is cleared or repopulated.
+
+**Fix (pick one):**
+
+- Remove the volume when tearing down: `docker compose down -v` then `docker compose up -d` (this drops **all** named volumes declared in that compose file—only use if that is acceptable).
+- Or remove only the frontend build volume while the stack is down, e.g. `docker volume rm <project>_frontend_build`.
+
+The `<project>` prefix is the Compose project name (defaults to the directory name where you run `compose`, or whatever you set with `COMPOSE_PROJECT_NAME` / `docker compose -p`). List candidates with `docker volume ls | grep frontend`.
+
+The separate **frontend** repository’s GitHub Actions `manual.yml` removes `yz_frontend_build` on deploy when the project name there is `yz`; locally your volume name may differ—always confirm with `docker volume ls` before `docker volume rm`.
+
 ### debug in docker compose 
 #### scrapy debug
 search is working but spider is broken, if you spin up celery now, you will get same error I assume. 
